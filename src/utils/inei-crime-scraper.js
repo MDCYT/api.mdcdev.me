@@ -1,17 +1,47 @@
-const fetch = require('node-fetch');
+const axios = require('axios');
 
-const INEI_BASE_URL =
-  'https://arcgis3.inei.gob.pe:6443/arcgis/rest/services/Datacrim/DATACRIM005_AGS_PUNTOSDELITOS_CIUDADANO/MapServer';
-const LAYER_ID = 2;
+const DATACRIM_PROXY_URL =
+  process.env.INEI_DATACRIM_URL || 'https://datacrim.inei.gob.pe/ciudadano/api/v1/datacrim';
+const DEFAULT_DATASET = process.env.INEI_DATACRIM_DATASET || 'cb_delitos_2025';
 
-// BBOX para Lima (aprox. cobertura amplia)
-const DEFAULT_BBOX = '-8581965.894278033,-1358384.4002980646,-8571054.508490337,-1349355.2763318904';
+const DEFAULT_HEADERS = {
+  'User-Agent':
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+  Referer: 'https://datacrim.inei.gob.pe/ciudadano/',
+  Accept: 'application/json',
+};
+
+// Coordenadas aproximadas (WGS84: [minLon, minLat, maxLon, maxLat]) por departamento
+const DEPARTMENT_BOUNDS = {
+  '01': [-78.7, -6.9, -77.1, -3.0], // Amazonas
+  '02': [-78.7, -10.8, -76.7, -8.0], // Ancash
+  '03': [-73.9, -14.8, -72.0, -13.1], // Apurimac
+  '04': [-75.1, -17.3, -70.8, -14.6], // Arequipa
+  '05': [-75.2, -15.6, -72.8, -12.1], // Ayacucho
+  '06': [-79.5, -7.8, -77.7, -4.6], // Cajamarca
+  '07': [-77.22, -12.09, -77.08, -11.82], // Callao
+  '08': [-73.9, -15.4, -70.3, -11.2], // Cusco
+  '09': [-75.8, -14.1, -74.2, -11.9], // Huancavelica
+  '10': [-77.3, -10.5, -74.6, -8.3], // Huanuco
+  '11': [-76.5, -15.5, -74.6, -13.0], // Ica
+  '12': [-76.5, -12.7, -73.4, -10.6], // Junin
+  '13': [-79.7, -9.0, -76.9, -6.9], // La Libertad
+  '14': [-80.7, -7.2, -79.1, -5.5], // Lambayeque
+  '15': [-77.22, -12.35, -76.72, -11.75], // Lima Metropolitana y Callao
+  '16': [-77.8, -8.7, -69.9, -0.04], // Loreto
+  '17': [-72.4, -13.4, -68.6, -9.8], // Madre de Dios
+  '18': [-71.5, -17.9, -70.0, -15.9], // Moquegua
+  '19': [-76.7, -11.1, -74.1, -9.4], // Pasco
+  '20': [-81.4, -6.4, -79.2, -4.1], // Piura
+  '21': [-71.2, -17.3, -68.8, -13.0], // Puno
+  '22': [-77.8, -8.8, -75.5, -5.4], // San Martin
+  '23': [-71.2, -18.4, -69.4, -16.8], // Tacna
+  '24': [-81.1, -4.2, -80.1, -3.4], // Tumbes
+  '25': [-76.0, -11.5, -70.5, -7.3], // Ucayali
+};
 
 /**
  * Convierte coordenadas Web Mercator (EPSG:3857) a WGS84 (EPSG:4326)
- * @param {number} x - Coordenada X en Web Mercator
- * @param {number} y - Coordenada Y en Web Mercator
- * @returns {Object} - {longitude, latitude} en WGS84
  */
 function webMercatorToWGS84(x, y) {
   const earthRadius = 6378137.0;
@@ -20,265 +50,243 @@ function webMercatorToWGS84(x, y) {
   return { longitude, latitude };
 }
 
+function extractCoordinates(feature) {
+  const geom = feature?.geometry;
+  if (!geom || !geom.coordinates) return null;
+
+  let lon = null;
+  let lat = null;
+
+  if (geom.type === 'Point' && Array.isArray(geom.coordinates)) {
+    [lon, lat] = geom.coordinates;
+  } else if (geom.type === 'MultiPoint' && Array.isArray(geom.coordinates[0])) {
+    [lon, lat] = geom.coordinates[0];
+  }
+
+  if (typeof lon !== 'number' || typeof lat !== 'number' || Number.isNaN(lon) || Number.isNaN(lat)) {
+    return null;
+  }
+
+  if (Math.abs(lon) > 180 || Math.abs(lat) > 90) {
+    const converted = webMercatorToWGS84(lon, lat);
+    lon = converted.longitude;
+    lat = converted.latitude;
+  }
+
+  return { longitude: lon, latitude: lat };
+}
+
+function normalizeFeature(feature) {
+  const coords = extractCoordinates(feature);
+  if (!coords) return null;
+
+  const props = feature.properties || {};
+  const crimeType = props.especifico || props.DELITO_ESP || props.modalidad || props.generico || null;
+  const deptCode = props.ccdd || props.CCDD || props.cod_depart || null;
+  const provCode = props.ccpp || props.CCPP || props.cod_provin || null;
+  const distCode = props.ccdi || props.CCDI || props.cod_distri || null;
+  const ubigeo = props.ubigeo_hecho || props.UBIGEO || props.ubigeo || null;
+
+  return {
+    x: coords.longitude,
+    y: coords.latitude,
+    longitude: coords.longitude,
+    latitude: coords.latitude,
+    attributes: {
+      OBJECTID: props.id_denuncia || props.objectid_1 || props.OBJECTID || props.id_denunci || null,
+      UBIGEO: ubigeo,
+      DELITO_ESP: crimeType,
+      CCDD: deptCode,
+      NOMBDEP: props.nombdep || props.NOMBDEP || null,
+      CCPP: provCode,
+      NOMBPROV: props.nombprov || props.NOMBPROV || null,
+      CCDI: distCode,
+      NOMBDIST: props.nombdist || props.NOMBDIST || null,
+      CAPITAL: props.via || props.CAPITAL || null,
+      geom_STAre: null,
+      geom_STLen: null,
+      PROCEDEN_D: props.fuente || props.PROCEDEN_D || null,
+      NUCLEO_URB: props.ubicacion || props.NUCLEO_URB || null,
+      ZONA__INFL: props.modalidad || props.ZONA__INFL || null,
+    },
+  };
+}
+
 /**
- * Obtiene puntos de delitos desde el servicio ArcGIS del INEI
- * @param {Object} options - Opciones de consulta
- * @returns {Promise<Array>} Array de puntos de delitos
+ * Consulta puntos de delitos desde el proxy WFS de DATACRIM INEI
+ * @param {Object} options
+ * @param {string} [options.bbox] - "minLon,minLat,maxLon,maxLat" en WGS84
+ * @param {string} [options.dataset] - Dataset GeoServer (default: cb_delitos_2025)
+ * @returns {Promise<{points: Array, totalFeatures: number}>}
+ */
+async function queryDatacrimWfs(options = {}) {
+  const { bbox = null, dataset = DEFAULT_DATASET, timeout = 30000 } = options;
+
+  const params = new URLSearchParams({
+    tipo: 'wfs',
+    dataset,
+  });
+
+  if (bbox) {
+    params.set('bbox', bbox);
+  }
+
+  const url = `${DATACRIM_PROXY_URL}?${params.toString()}`;
+
+  let lastError;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const response = await axios.get(url, {
+        timeout,
+        headers: {
+          ...DEFAULT_HEADERS,
+          ...(attempt > 1 ? { 'Accept-Encoding': 'identity', Connection: 'close' } : {}),
+        },
+        responseType: 'json',
+        validateStatus: () => true,
+      });
+
+      if (response.status < 200 || response.status >= 300) {
+        throw new Error(`INEI DATACRIM retorno status ${response.status}`);
+      }
+
+      const data = typeof response.data === 'string' ? JSON.parse(response.data) : response.data;
+      if (data?.error) {
+        throw new Error(`INEI DATACRIM error: ${typeof data.error === 'string' ? data.error : JSON.stringify(data.error)}`);
+      }
+
+      const features = Array.isArray(data?.features) ? data.features : [];
+      const points = features.map(normalizeFeature).filter(Boolean);
+
+      return {
+        points,
+        totalFeatures: Number(data?.totalFeatures ?? data?.numberMatched ?? points.length),
+      };
+    } catch (error) {
+      lastError = error;
+      if (attempt < 3) {
+        await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+      }
+    }
+  }
+
+  throw lastError;
+}
+
+/**
+ * Obtiene puntos de delitos (compatible con llamadas existentes)
  */
 async function fetchCrimePoints(options = {}) {
-  const {
-    bbox = null,
-    where = '1=1',
-    spatialRel = 'esriSpatialRelIntersects',
-    outFields = '*',
-    returnGeometry = true,
-    maxRecords = 5000,
-  } = options;
+  const { bbox = null, dataset = DEFAULT_DATASET } = options;
+  const { points } = await queryDatacrimWfs({ bbox, dataset });
+  return points;
+}
 
-  try {
-    const params = new URLSearchParams({
-      f: 'pjson',
-      where: where,
-      spatialRel: spatialRel,
-      outFields: outFields,
-      returnGeometry: returnGeometry.toString(),
-      resultRecordCount: maxRecords.toString(),
-    });
+/**
+ * Obtiene puntos de delitos por bounding box en WGS84
+ */
+async function fetchCrimePointsByBounds(minLat, maxLat, minLon, maxLon, options = {}) {
+  const bbox = `${minLon},${minLat},${maxLon},${maxLat}`;
+  const { points } = await queryDatacrimWfs({ bbox, dataset: options.dataset || DEFAULT_DATASET });
+  return points;
+}
 
-    // Solo agregar geometría si se especifica bbox
-    if (bbox) {
-      params.set('geometry', bbox);
-      params.set('geometryType', 'esriGeometryEnvelope');
-      params.set('inSR', '102100'); // Web Mercator
-    }
+/**
+ * Obtiene puntos dividiendo un bounding box en una cuadricula (evita el tope de 5000 del proxy WFS)
+ */
+async function fetchCrimePointsByGrid([minLon, minLat, maxLon, maxLat], gridSize = 4, options = {}) {
+  const dataset = options.dataset || DEFAULT_DATASET;
+  const delayMs = options.delayMs ?? 300;
+  const lonStep = (maxLon - minLon) / gridSize;
+  const latStep = (maxLat - minLat) / gridSize;
+  const allPoints = [];
 
-    const url = `${INEI_BASE_URL}/${LAYER_ID}/query?${params.toString()}`;
-    console.log('INEI: Consultando puntos de delitos...');
+  for (let row = 0; row < gridSize; row++) {
+    for (let col = 0; col < gridSize; col++) {
+      const cellMinLon = minLon + col * lonStep;
+      const cellMaxLon = cellMinLon + lonStep;
+      const cellMinLat = minLat + row * latStep;
+      const cellMaxLat = cellMinLat + latStep;
+      const bbox = `${cellMinLon.toFixed(6)},${cellMinLat.toFixed(6)},${cellMaxLon.toFixed(6)},${cellMaxLat.toFixed(6)}`;
 
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: {
-        'User-Agent':
-          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-        Accept: 'application/json',
-      },
-      timeout: 30000,
-    });
-
-    if (!response.ok) {
-      throw new Error(`INEI API retornó status ${response.status}`);
-    }
-
-    const data = await response.json();
-
-    if (data.error) {
-      throw new Error(`INEI API error: ${JSON.stringify(data.error)}`);
-    }
-
-    const features = Array.isArray(data.features) ? data.features : [];
-
-    // Procesar y normalizar los datos
-    const points = features
-      .filter((f) => f.geometry && typeof f.geometry.x === 'number' && typeof f.geometry.y === 'number')
-      .map((f) => {
-        // Las coordenadas pueden venir en diferentes sistemas de referencia
-        let longitude = f.geometry.x;
-        let latitude = f.geometry.y;
-
-        // Si las coordenadas están en Web Mercator (valores muy grandes), convertir a WGS84
-        if (Math.abs(longitude) > 180 || Math.abs(latitude) > 90) {
-          const converted = webMercatorToWGS84(longitude, latitude);
-          longitude = converted.longitude;
-          latitude = converted.latitude;
+      try {
+        const { points } = await queryDatacrimWfs({ bbox, dataset });
+        if (points.length > 0) {
+          allPoints.push(...points);
         }
+      } catch (error) {
+        console.warn(`INEI: error consultando celda ${row},${col}:`, error.message);
+      }
 
-        return {
-          x: longitude,
-          y: latitude,
-          longitude: longitude,
-          latitude: latitude,
-          attributes: f.attributes || {},
-        };
-      });
-
-    console.log(`INEI: Se obtuvieron ${points.length} puntos de delitos`);
-    return points;
-  } catch (error) {
-    console.error('Error obteniendo puntos de delitos del INEI:', error.message);
-    throw error;
-  }
-}
-
-/**
- * Obtiene puntos de delitos por departamento
- * @param {string} deptCode - Código de departamento (ej: '15' para Lima)
- * @returns {Promise<Array>} Array de puntos de delitos
- */
-async function fetchCrimePointsByDepartment(deptCode) {
-  return fetchCrimePoints({
-    where: `CCDD='${deptCode}'`,
-  });
-}
-
-/**
- * Obtiene puntos de delitos por tipo de delito
- * @param {string} crimeType - Tipo de delito
- * @returns {Promise<Array>} Array de puntos de delitos
- */
-async function fetchCrimePointsByCrimeType(crimeType) {
-  return fetchCrimePoints({
-    where: `DELITO_ESP LIKE '%${crimeType}%'`,
-  });
-}
-
-/**
- * Obtiene puntos de delitos en un área específica (bounding box)
- * @param {Object} bounds - {minLon, minLat, maxLon, maxLat} en WGS84
- * @returns {Promise<Array>} Array de puntos de delitos
- */
-async function fetchCrimePointsByBounds(bounds) {
-  const { minLon, minLat, maxLon, maxLat } = bounds;
-
-  // Convertir WGS84 a Web Mercator para la consulta
-  const earthRadius = 6378137.0;
-  const xMin = minLon * (Math.PI / 180) * earthRadius;
-  const xMax = maxLon * (Math.PI / 180) * earthRadius;
-  const yMin = Math.log(Math.tan((90 + minLat) * (Math.PI / 360))) * earthRadius;
-  const yMax = Math.log(Math.tan((90 + maxLat) * (Math.PI / 360))) * earthRadius;
-
-  const bbox = `${xMin},${yMin},${xMax},${yMax}`;
-
-  return fetchCrimePoints({ bbox });
-}
-
-/**
- * Obtiene información del servicio (metadata)
- */
-async function fetchServiceInfo() {
-  try {
-    const url = `${INEI_BASE_URL}/${LAYER_ID}?f=pjson`;
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: {
-        'User-Agent':
-          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-        Accept: 'application/json',
-      },
-      timeout: 15000,
-    });
-
-    if (!response.ok) {
-      throw new Error(`INEI API retornó status ${response.status}`);
+      if (delayMs > 0) {
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
+      }
     }
-
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error('Error obteniendo información del servicio INEI:', error.message);
-    throw error;
   }
+
+  return allPoints;
 }
 
 /**
- * Obtiene TODOS los puntos de delitos usando paginación automática
- * @param {Object} options - Opciones de consulta
- * @returns {Promise<Array>} Array completo de puntos de delitos
+ * Obtiene puntos de delitos por codigo de departamento (ej: '15' para Lima)
+ */
+async function fetchCrimePointsByDepartment(deptCode, options = {}) {
+  const code = String(deptCode).padStart(2, '0');
+  const bounds = DEPARTMENT_BOUNDS[code];
+
+  if (!bounds) {
+    console.warn(`INEI: codigo de departamento no reconocido (${code}), consultando muestra nacional`);
+    return fetchCrimePoints(options);
+  }
+
+  // Lima tiene gran densidad: usar cuadricula 4x4 por defecto (hasta 80k puntos)
+  const gridSize = options.gridSize || (code === '15' ? 4 : 2);
+  console.log(`INEI: descargando delitos para departamento ${code} (cuadricula ${gridSize}x${gridSize})...`);
+
+  const points = await fetchCrimePointsByGrid(bounds, gridSize, options);
+  const filtered = points.filter((p) => !p.attributes?.CCDD || String(p.attributes.CCDD).padStart(2, '0') === code || (code === '15' && p.attributes.CCDD === '07'));
+
+  console.log(`INEI: ${filtered.length} puntos obtenidos para departamento ${code}`);
+  return filtered;
+}
+
+/**
+ * Obtiene puntos de delitos filtrados por tipo de delito
+ */
+async function fetchCrimePointsByCrimeType(crimeType, options = {}) {
+  const points = await fetchCrimePoints(options);
+  const target = String(crimeType || '').toLowerCase();
+  return points.filter((p) => String(p.attributes?.DELITO_ESP || '').toLowerCase().includes(target));
+}
+
+/**
+ * Obtiene todos los puntos configurados (por departamentos o nacional)
  */
 async function fetchAllCrimePoints(options = {}) {
-  const { where = '1=1', pageSize = 1000 } = options; // ArcGIS tiene límite de 1000 por request
-  
-  let allPoints = [];
-  let offset = 0;
-  let hasMore = true;
-  let page = 1;
+  const rawDepts = options.departments || process.env.INEI_DEPARTMENTS || '15';
+  const depts = Array.isArray(rawDepts)
+    ? rawDepts
+    : String(rawDepts).split(',').map((d) => d.trim()).filter(Boolean);
 
-  console.log('INEI: Obteniendo todos los registros con paginación...');
-
-  try {
-    while (hasMore) {
-      console.log(`   Página ${page} (offset: ${offset})...`);
-      
-      const params = new URLSearchParams({
-        f: 'pjson',
-        where: where,
-        outFields: '*',
-        returnGeometry: 'true',
-        resultOffset: offset.toString(),
-        resultRecordCount: pageSize.toString(),
-      });
-
-      const url = `${INEI_BASE_URL}/${LAYER_ID}/query?${params.toString()}`;
-      
-      const response = await fetch(url, {
-        method: 'GET',
-        headers: {
-          'User-Agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-          Accept: 'application/json',
-        },
-        timeout: 30000,
-      });
-
-      if (!response.ok) {
-        throw new Error(`INEI API retornó status ${response.status}`);
-      }
-
-      const data = await response.json();
-
-      if (data.error) {
-        throw new Error(`INEI API error: ${JSON.stringify(data.error)}`);
-      }
-
-      const features = Array.isArray(data.features) ? data.features : [];
-      
-      if (features.length === 0) {
-        hasMore = false;
-        break;
-      }
-
-      // Procesar y normalizar los datos
-      const points = features
-        .filter((f) => f.geometry && typeof f.geometry.x === 'number' && typeof f.geometry.y === 'number')
-        .map((f) => {
-          let longitude = f.geometry.x;
-          let latitude = f.geometry.y;
-
-          // Si las coordenadas están en Web Mercator, convertir a WGS84
-          if (Math.abs(longitude) > 180 || Math.abs(latitude) > 90) {
-            const converted = webMercatorToWGS84(longitude, latitude);
-            longitude = converted.longitude;
-            latitude = converted.latitude;
-          }
-
-          return {
-            x: longitude,
-            y: latitude,
-            longitude: longitude,
-            latitude: latitude,
-            attributes: f.attributes || {},
-          };
-        });
-
-      allPoints = allPoints.concat(points);
-      console.log(`   ✓ ${points.length} registros obtenidos (total acumulado: ${allPoints.length})`);
-
-      // Si obtuvimos menos registros que el tamaño de página, ya no hay más
-      if (features.length < pageSize) {
-        hasMore = false;
-      } else {
-        offset += pageSize;
-        page++;
-        // Pequeño delay para no sobrecargar el servidor
-        await new Promise(resolve => setTimeout(resolve, 500));
-      }
+  if (depts.length === 1 && depts[0] === '*') {
+    const allCodes = Object.keys(DEPARTMENT_BOUNDS);
+    const allPoints = [];
+    for (const code of allCodes) {
+      const pts = await fetchCrimePointsByDepartment(code, { ...options, gridSize: code === '15' ? 4 : 1 });
+      allPoints.push(...pts);
     }
-
-    console.log(`INEI: Total de ${allPoints.length} puntos obtenidos`);
+    console.log(`INEI: total de ${allPoints.length} puntos obtenidos (nacional)`);
     return allPoints;
-  } catch (error) {
-    console.error('Error obteniendo todos los puntos de delitos del INEI:', error.message);
-    throw error;
   }
+
+  const allPoints = [];
+  for (const code of depts) {
+    const pts = await fetchCrimePointsByDepartment(code, options);
+    allPoints.push(...pts);
+  }
+
+  console.log(`INEI: total de ${allPoints.length} puntos obtenidos`);
+  return allPoints;
 }
 
 module.exports = {
@@ -286,9 +294,11 @@ module.exports = {
   fetchCrimePointsByDepartment,
   fetchCrimePointsByCrimeType,
   fetchCrimePointsByBounds,
-  fetchServiceInfo,
+  fetchCrimePointsByGrid,
   fetchAllCrimePoints,
+  queryDatacrimWfs,
   webMercatorToWGS84,
-  INEI_BASE_URL,
-  LAYER_ID,
+  DATACRIM_PROXY_URL,
+  DEFAULT_DATASET,
+  DEPARTMENT_BOUNDS,
 };

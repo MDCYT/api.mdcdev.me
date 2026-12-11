@@ -64,7 +64,7 @@ async function backfillMissingGeo() {
     updated += 1;
   }
 
-  console.log(`🧭 Geocoding backfill: ${updated} revisados, ${geocoded} geocodificados.`);
+  console.log(`Bomberos: geocoding backfill (${updated} revisados, ${geocoded} geocodificados)`);
 }
 
 function startPeriodicBackfill() {
@@ -87,7 +87,7 @@ function startPeriodicBackfill() {
  */
 async function updateBomberosData() {
   if (isUpdating) {
-    console.log('⏳ Actualización ya en progreso, saltando...');
+    console.log('Bomberos: actualizacion ya en progreso, saltando...');
     return;
   }
 
@@ -96,24 +96,24 @@ async function updateBomberosData() {
   updateError = null;
 
   try {
-    console.log('\n🔥 Iniciando actualización de incidentes de bomberos...');
+    console.log('Bomberos: iniciando actualizacion de incidentes...');
     
     const emergencias = await parseBomberos24HorasReal();
     
     if (emergencias && emergencias.length > 0) {
-      console.log(`💾 Guardando ${emergencias.length} incidentes en la BD...`);
+      console.log(`Bomberos: guardando ${emergencias.length} incidentes en BD...`);
       await batchUpsertIncidentes(emergencias);
 
       await backfillMissingGeo();
       
       lastSuccessfulUpdate = new Date();
-      console.log(`✅ Actualización completada exitosamente. ${emergencias.length} incidentes guardados.`);
+      console.log(`Bomberos: actualizacion completada (${emergencias.length} incidentes guardados)`);
     } else {
       throw new Error('No se recibieron datos de la API');
     }
   } catch (error) {
     updateError = error.message || 'Error desconocido';
-    console.error('❌ Error durante la actualización:', error.message);
+    console.error('Bomberos: error durante la actualizacion:', error.message);
   } finally {
     isUpdating = false;
   }
@@ -123,7 +123,7 @@ async function updateBomberosData() {
  * Inicia el proceso de actualización periódica
  */
 function startPeriodicUpdate() {
-  console.log(`🕐 Iniciando actualizaciones periódicas cada ${UPDATE_INTERVAL / 60000} minutos...`);
+  console.log(`Bomberos: actualizaciones cada ${UPDATE_INTERVAL / 60000} minutos`);
   
   // Realizar primera actualización inmediatamente
   updateBomberosData();
@@ -136,7 +136,7 @@ function startPeriodicUpdate() {
 
 // Iniciar las actualizaciones en background cuando se carga el módulo
 if (!global.bomberosUpdateStarted) {
-  console.log('🚀 Iniciando sistemas de Bomberos...');
+  console.log('Bomberos: iniciando sistemas...');
   startPeriodicProxyUpdate();
   startPeriodicUpdate();
   startPeriodicBackfill();

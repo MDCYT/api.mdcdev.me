@@ -117,12 +117,12 @@ async function parseBomberos24HorasReal() {
         attempText += ' - Conexión directa';
       }
 
-      console.log(`🔥 ${attempText}`);
+      console.log(`Bomberos: ${attempText}`);
 
       const response = await axios.get(BOMBEROS_API_URL, requestOptions);
 
       if (response.status < 200 || response.status >= 300) {
-        console.error(`   ❌ Error: ${response.status}`);
+        console.error(`Bomberos: error HTTP ${response.status}`);
         if (attempt < MAX_RETRIES) {
           await new Promise(resolve => setTimeout(resolve, 1000 * attempt));
           continue;
@@ -136,7 +136,7 @@ async function parseBomberos24HorasReal() {
       const emergencias = [];
 
       // Buscar tabla y parsear filas
-      console.log('📋 Parseando filas de la tabla...');
+      console.log('Bomberos: parseando filas de la tabla...');
       $('table tbody tr').each((index, element) => {
         try {
           const $row = $(element);
@@ -185,7 +185,7 @@ async function parseBomberos24HorasReal() {
         }
       });
 
-      console.log(`✨ Total de emergencias parseadas: ${emergencias.length}`);
+      console.log(`Bomberos: total de emergencias parseadas: ${emergencias.length}`);
 
       for (const emergencia of emergencias) {
         if (!isValidCoord(emergencia.latitud, emergencia.longitud)) {
@@ -216,7 +216,7 @@ async function parseBomberos24HorasReal() {
       
       throw new Error('No se encontraron datos de emergencias después de todos los reintentos');
     } catch (error) {
-      console.error(`   ❌ Error en intento ${attempt}:`, error.message);
+      console.error(`Bomberos: error en intento ${attempt}:`, error.message);
       if (attempt === MAX_RETRIES) {
         throw error;
       }

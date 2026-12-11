@@ -46,7 +46,7 @@ async function requestJsonWithRetry(url, headers = {}, timeout = 30000, maxAttem
  */
 async function fetchProxiesFromAPI() {
   if (isUpdatingProxies) {
-    console.log('⏳ Actualización de proxies ya en progreso...');
+    console.log('Proxies: actualizacion ya en progreso...');
     return cachedProxies;
   }
 
@@ -56,7 +56,7 @@ async function fetchProxiesFromAPI() {
     const proxyApiUrl = process.env.PROXY_API_URL ||
       'https://api.proxyscrape.com/v4/free-proxy-list/get?request=display_proxies&proxy_format=protocolipport&format=json';
 
-    console.log('🌐 Obteniendo proxies desde ProxyScrape...');
+    console.log('Proxies: obteniendo lista desde ProxyScrape...');
 
     const data = await requestJsonWithRetry(
       proxyApiUrl,
@@ -81,15 +81,15 @@ async function fetchProxiesFromAPI() {
     cachedProxies = validProxies;
     lastProxyUpdate = new Date();
 
-    console.log(`✅ ${validProxies.length} proxies cargados en RAM (${data.shown_records}/${data.total_records} disponibles)`);
+    console.log(`Proxies: ${validProxies.length} cargados en RAM (${data.shown_records}/${data.total_records} disponibles)`);
 
     return validProxies;
   } catch (error) {
-    console.error('❌ Error al obtener proxies:', error.message);
+    console.error('Proxies: error al obtener proxies:', error.message);
 
     // Si falló y tenemos proxies en caché, mantener los viejos
     if (cachedProxies.length > 0) {
-      console.log(`⚠️  Usando ${cachedProxies.length} proxies en caché`);
+      console.log(`Proxies: usando ${cachedProxies.length} proxies en cache`);
       return cachedProxies;
     }
 
@@ -132,7 +132,7 @@ function startPeriodicProxyUpdate() {
 
   const intervalMs = parseInt(process.env.PROXY_UPDATE_INTERVAL) || 3600000; // 1 hora por defecto
 
-  console.log(`🕐 Actualizaciones de proxies cada ${intervalMs / 60000} minutos`);
+  console.log(`Proxies: actualizaciones cada ${intervalMs / 60000} minutos`);
 
   // Actualizar inmediatamente
   fetchProxiesFromAPI();

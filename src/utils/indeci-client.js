@@ -1,6 +1,6 @@
 const axios = require('axios');
 
-const DEFAULT_INDECI_URL = 'https://geosinpad.indeci.gob.pe/indeci/rest/services/Emergencias/EMERGENCIAS_SINPAD/FeatureServer/0/query?where=FECHA%3E=CURRENT_TIMESTAMP-1&outFields=*&returnGeometry=true&f=json';
+const DEFAULT_INDECI_URL = 'https://geosinpad.indeci.gob.pe/indeci/rest/services/Emergencias/EMERGENCIAS_SINPAD/MapServer/0/query?where=FECHA%3E=CURRENT_TIMESTAMP-1&outFields=*&returnGeometry=true&f=json';
 
 /**
  * Determina el tipo de emergencia para INDECI
@@ -78,6 +78,9 @@ async function fetchIndeciEmergencias() {
   }
 
   const data = typeof response.data === 'string' ? JSON.parse(response.data) : response.data;
+  if (data?.error) {
+    throw new Error(`INDECI ArcGIS error ${data.error.code || ''}: ${data.error.message || JSON.stringify(data.error)}`.trim());
+  }
   if (!data.features || data.features.length === 0) {
     return [];
   }

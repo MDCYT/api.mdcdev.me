@@ -1,5 +1,5 @@
 const { Router } = require('express');
-const fetch = require('node-fetch');
+const axios = require('axios');
 
 const router = Router();
 
@@ -462,9 +462,25 @@ const cameras = [
   }
 ];
 
+function isLocalhostUrl(url) {
+  return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(String(url || '').trim());
+}
+
 function getBaseUrl(req) {
-  if (process.env.BASE_URL) return process.env.BASE_URL.replace(/\/$/, '');
-  return `${req.protocol}://${req.get('host')}`;
+  const forwardedHost = req.headers['x-forwarded-host']?.split(',')[0]?.trim();
+  const host = forwardedHost || req.get('host');
+  const forwardedProto = req.headers['x-forwarded-proto']?.split(',')[0]?.trim();
+  const protocol = forwardedProto || req.protocol || 'http';
+  const reqOrigin = host ? `${protocol}://${host}` : null;
+
+  const envBase = process.env.BASE_URL ? process.env.BASE_URL.trim().replace(/\/$/, '') : null;
+
+  // Si BASE_URL apunta a localhost pero el request llega por un dominio real (ej: api.mdcdev.me), priorizar el Host real
+  if (envBase && (!isLocalhostUrl(envBase) || !reqOrigin || isLocalhostUrl(reqOrigin))) {
+    return envBase;
+  }
+
+  return reqOrigin || envBase || 'https://api.mdcdev.me';
 }
 
 function getProxyUrl(req, id) {
@@ -472,21 +488,21 @@ function getProxyUrl(req, id) {
   return `${baseUrl}/v2/peru/cameras/${id}.m3u8`;
 }
 
-
-
 async function isStreamActive(url) {
   try {
-    const res = await fetch(url, {
+    const res = await axios.get(url, {
       headers: {
         'User-Agent': 'MDCDEV-camera-check/1.0',
       },
       timeout: 15000,
-      size: 1024 * 128,
+      maxContentLength: 1024 * 128,
+      responseType: 'text',
+      validateStatus: () => true,
     });
 
-    if (!res.ok) return false;
+    if (res.status < 200 || res.status >= 300) return false;
 
-    const body = await res.text();
+    const body = typeof res.data === 'string' ? res.data : '';
     return body.includes('#EXTM3U');
   } catch (error) {
     return false;
@@ -500,7 +516,7 @@ async function updateCameraStatuses() {
       camera.estado = 'Operativo';
       continue;
     }
-    
+
     const active = await isStreamActive(camera.urlStream);
     camera.estado = active ? 'Operativo' : 'En Mantenimiento';
   }
@@ -508,9 +524,12 @@ async function updateCameraStatuses() {
 
 function startCameraStatusUpdater() {
   updateCameraStatuses().catch(() => {});
-  setInterval(() => {
+  const timer = setInterval(() => {
     updateCameraStatuses().catch(() => {});
   }, CAMERA_STATUS_INTERVAL_MS);
+  if (typeof timer.unref === 'function') {
+    timer.unref();
+  }
 }
 
 if (!global.camerasStatusStarted) {
@@ -520,11 +539,15 @@ if (!global.camerasStatusStarted) {
 
 router.get('/', (req, res) => {
   const baseUrl = getBaseUrl(req);
-  const payload = cameras.map((camera) => ({
-    ...camera,
-    proxyStream: getProxyUrl(req, camera.id),
-    urlStream: undefined,
-  }));
+  const payload = cameras.map(({ urlStream, ...camera }) => {
+    if (camera.specialCamera) {
+      return camera;
+    }
+    return {
+      ...camera,
+      proxyStream: getProxyUrl(req, camera.id),
+    };
+  });
 
   res.json({
     success: true,
@@ -541,6 +564,14 @@ router.get('/:id.m3u8', (req, res) => {
     return res.status(404).json({
       success: false,
       error: 'Camara no encontrada',
+    });
+  }
+
+  if (camera.specialCamera) {
+    return res.status(400).json({
+      success: false,
+      error: 'Esta camara usa un proveedor externo y no tiene proxyStream directo',
+      specialCamera: camera.specialCamera,
     });
   }
 

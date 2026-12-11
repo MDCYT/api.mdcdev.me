@@ -13,23 +13,28 @@ const pool = mysql.createPool({
   enableKeepAlive: true,
 });
 
+function truncate(value, maxLen) {
+  if (value === null || value === undefined) return null;
+  const str = String(value).trim();
+  if (!str) return null;
+  return str.length > maxLen ? str.slice(0, maxLen) : str;
+}
+
 /**
  * Inicializa la base de datos creando las tablas necesarias
  */
 async function initializeDatabase() {
   const connection = await pool.getConnection();
   try {
-    // Primero, verificar si la tabla existe
     const [tables] = await connection.query(`
-      SELECT COUNT(*) as count 
-      FROM information_schema.tables 
+      SELECT COUNT(*) as count
+      FROM information_schema.tables
       WHERE table_schema = DATABASE() AND table_name = 'crime_points'
     `);
 
     const tableExists = tables[0].count > 0;
 
     if (!tableExists) {
-      // Crear tabla principal de puntos de delitos
       await connection.query(`
         CREATE TABLE crime_points (
           id                  INT AUTO_INCREMENT PRIMARY KEY,
@@ -58,15 +63,12 @@ async function initializeDatabase() {
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
       `);
 
-      // Crear índice único más completo (coordenadas + tipo + núcleo urbano)
       await connection.query(`
-        CREATE UNIQUE INDEX idx_unique_crime 
+        CREATE UNIQUE INDEX idx_unique_crime
         ON crime_points(longitude, latitude, crime_type(50), urban_nucleus(50))
       `);
 
-      console.log('✓ Tabla crime_points creada');
-    } else {
-      console.log('✓ Tabla crime_points ya existe');
+      console.log('INEI: tabla crime_points creada');
     }
   } finally {
     connection.release();
@@ -74,7 +76,7 @@ async function initializeDatabase() {
 }
 
 /**
- * Inserta o actualiza puntos de delitos
+ * Inserta puntos de delitos en lotes usando INSERT IGNORE
  * @param {Array} crimePoints - Array de puntos de delitos
  * @returns {Promise<Object>} Resultado con contadores
  */
@@ -84,68 +86,125 @@ async function upsertCrimePoints(crimePoints) {
   }
 
   const connection = await pool.getConnection();
+  const BATCH_SIZE = 500;
   let inserted = 0;
-  let updated = 0;
   let duplicated = 0;
   let failed = 0;
 
   try {
+    const validRows = [];
     for (const point of crimePoints) {
+      const attrs = point.attributes || {};
+      const lon = Number(point.longitude ?? point.x);
+      const lat = Number(point.latitude ?? point.y);
+
+      if (!Number.isFinite(lon) || !Number.isFinite(lat)) {
+        failed++;
+        continue;
+      }
+
+      const sourceIdNum = attrs.OBJECTID != null ? parseInt(attrs.OBJECTID, 10) : null;
+      validRows.push([
+        Number.isFinite(sourceIdNum) ? sourceIdNum : null,
+        truncate(attrs.UBIGEO, 10),
+        lon,
+        lat,
+        truncate(attrs.DELITO_ESP, 100),
+        truncate(attrs.CCDD, 5),
+        truncate(attrs.NOMBDEP, 50),
+        truncate(attrs.CCPP, 5),
+        truncate(attrs.NOMBPROV, 50),
+        truncate(attrs.CCDI, 5),
+        truncate(attrs.NOMBDIST, 50),
+        truncate(attrs.CAPITAL, 50),
+        attrs.geom_STAre ?? null,
+        attrs.geom_STLen ?? null,
+        truncate(attrs.PROCEDEN_D, 100),
+        truncate(attrs.NUCLEO_URB, 100),
+        truncate(attrs.ZONA__INFL, 100),
+      ]);
+    }
+
+    const query = `
+      INSERT IGNORE INTO crime_points (
+        source_id, ubigeo_code, longitude, latitude, crime_type,
+        dept_code, dept_name, prov_code, prov_name, dist_code,
+        dist_name, capital_name, geom_area, geom_length, origin_desc,
+        urban_nucleus, influence_zone
+      ) VALUES ?
+    `;
+
+    for (let i = 0; i < validRows.length; i += BATCH_SIZE) {
+      const batch = validRows.slice(i, i + BATCH_SIZE);
       try {
-        const attrs = point.attributes || {};
-
-        // Usar INSERT IGNORE para ignorar duplicados sin actualizar
-        const query = `
-          INSERT IGNORE INTO crime_points (
-            source_id, ubigeo_code, longitude, latitude, crime_type,
-            dept_code, dept_name, prov_code, prov_name, dist_code,
-            dist_name, capital_name, geom_area, geom_length, origin_desc,
-            urban_nucleus, influence_zone
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        `;
-
-        const values = [
-          attrs.OBJECTID || null,
-          attrs.UBIGEO || null,
-          point.x || point.longitude,
-          point.y || point.latitude,
-          attrs.DELITO_ESP || null,
-          attrs.CCDD || null,
-          attrs.NOMBDEP || null,
-          attrs.CCPP || null,
-          attrs.NOMBPROV || null,
-          attrs.CCDI || null,
-          attrs.NOMBDIST || null,
-          attrs.CAPITAL || null,
-          attrs.geom_STAre || null,
-          attrs.geom_STLen || null,
-          attrs.PROCEDEN_D || null,
-          attrs.NUCLEO_URB || null,
-          attrs.ZONA__INFL || null,
-        ];
-
-        const [result] = await connection.query(query, values);
-        
-        if (result.affectedRows === 1) {
-          inserted++;
-        } else if (result.affectedRows === 0) {
-          // Si affectedRows es 0, significa que fue duplicado e ignorado
-          duplicated++;
-        }
+        const [result] = await connection.query(query, [batch]);
+        const batchInserted = result.affectedRows || 0;
+        inserted += batchInserted;
+        duplicated += Math.max(0, batch.length - batchInserted);
       } catch (error) {
-        if (error.code === 'ER_DUP_ENTRY') {
-          duplicated++;
-        } else {
-          failed++;
-          console.error('Error insertando punto:', error.message);
-        }
+        failed += batch.length;
+        console.error('INEI: error insertando lote de puntos:', error.message);
       }
     }
 
-    return { inserted, updated, duplicated, failed };
+    return { inserted, updated: 0, duplicated, failed };
   } finally {
     connection.release();
   }
+}
+
+function buildWhereClause(filters = {}) {
+  const {
+    crimeType,
+    deptCode,
+    provCode,
+    distCode,
+    ubigeo,
+    minLat,
+    maxLat,
+    minLon,
+    maxLon,
+  } = filters;
+
+  let where = 'WHERE 1=1';
+  const params = [];
+
+  if (crimeType) {
+    where += ' AND crime_type LIKE ?';
+    params.push(`%${crimeType}%`);
+  }
+
+  if (deptCode) {
+    where += ' AND dept_code = ?';
+    params.push(deptCode);
+  }
+
+  if (provCode) {
+    where += ' AND prov_code = ?';
+    params.push(provCode);
+  }
+
+  if (distCode) {
+    where += ' AND dist_code = ?';
+    params.push(distCode);
+  }
+
+  if (ubigeo) {
+    where += ' AND ubigeo_code = ?';
+    params.push(ubigeo);
+  }
+
+  if (
+    Number.isFinite(minLat) &&
+    Number.isFinite(maxLat) &&
+    Number.isFinite(minLon) &&
+    Number.isFinite(maxLon)
+  ) {
+    where += ' AND latitude BETWEEN ? AND ? AND longitude BETWEEN ? AND ?';
+    params.push(minLat, maxLat, minLon, maxLon);
+  }
+
+  return { where, params };
 }
 
 /**
@@ -154,55 +213,9 @@ async function upsertCrimePoints(crimePoints) {
 async function getCrimePoints(filters = {}) {
   const connection = await pool.getConnection();
   try {
-    const {
-      limit = 100,
-      offset = 0,
-      crimeType,
-      deptCode,
-      provCode,
-      distCode,
-      ubigeo,
-      minLat,
-      maxLat,
-      minLon,
-      maxLon,
-    } = filters;
-
-    let query = 'SELECT * FROM crime_points WHERE 1=1';
-    const params = [];
-
-    if (crimeType) {
-      query += ' AND crime_type LIKE ?';
-      params.push(`%${crimeType}%`);
-    }
-
-    if (deptCode) {
-      query += ' AND dept_code = ?';
-      params.push(deptCode);
-    }
-
-    if (provCode) {
-      query += ' AND prov_code = ?';
-      params.push(provCode);
-    }
-
-    if (distCode) {
-      query += ' AND dist_code = ?';
-      params.push(distCode);
-    }
-
-    if (ubigeo) {
-      query += ' AND ubigeo_code = ?';
-      params.push(ubigeo);
-    }
-
-    // Filtro por bounding box
-    if (minLat !== undefined && maxLat !== undefined && minLon !== undefined && maxLon !== undefined) {
-      query += ' AND latitude BETWEEN ? AND ? AND longitude BETWEEN ? AND ?';
-      params.push(minLat, maxLat, minLon, maxLon);
-    }
-
-    query += ' ORDER BY id DESC LIMIT ? OFFSET ?';
+    const { limit = 100, offset = 0 } = filters;
+    const { where, params } = buildWhereClause(filters);
+    const query = `SELECT * FROM crime_points ${where} ORDER BY id DESC LIMIT ? OFFSET ?`;
     params.push(limit, offset);
 
     const [rows] = await connection.query(query, params);
@@ -219,7 +232,7 @@ async function getCrimeStats() {
   const connection = await pool.getConnection();
   try {
     const [statsRows] = await connection.query(`
-      SELECT 
+      SELECT
         COUNT(*) as total_points,
         COUNT(DISTINCT crime_type) as total_crime_types,
         COUNT(DISTINCT dept_code) as total_departments,
@@ -230,10 +243,10 @@ async function getCrimeStats() {
     `);
 
     const [crimeTypes] = await connection.query(`
-      SELECT crime_type, COUNT(*) as count 
-      FROM crime_points 
-      GROUP BY crime_type 
-      ORDER BY count DESC 
+      SELECT crime_type, COUNT(*) as count
+      FROM crime_points
+      GROUP BY crime_type
+      ORDER BY count DESC
       LIMIT 10
     `);
 
@@ -247,42 +260,13 @@ async function getCrimeStats() {
 }
 
 /**
- * Cuenta puntos de delitos con filtros
+ * Cuenta puntos de delitos con filtros (incluyendo bbox si se especifica)
  */
 async function countCrimePoints(filters = {}) {
   const connection = await pool.getConnection();
   try {
-    const { crimeType, deptCode, provCode, distCode, ubigeo } = filters;
-
-    let query = 'SELECT COUNT(*) as count FROM crime_points WHERE 1=1';
-    const params = [];
-
-    if (crimeType) {
-      query += ' AND crime_type LIKE ?';
-      params.push(`%${crimeType}%`);
-    }
-
-    if (deptCode) {
-      query += ' AND dept_code = ?';
-      params.push(deptCode);
-    }
-
-    if (provCode) {
-      query += ' AND prov_code = ?';
-      params.push(provCode);
-    }
-
-    if (distCode) {
-      query += ' AND dist_code = ?';
-      params.push(distCode);
-    }
-
-    if (ubigeo) {
-      query += ' AND ubigeo_code = ?';
-      params.push(ubigeo);
-    }
-
-    const [rows] = await connection.query(query, params);
+    const { where, params } = buildWhereClause(filters);
+    const [rows] = await connection.query(`SELECT COUNT(*) as count FROM crime_points ${where}`, params);
     return rows[0].count || 0;
   } finally {
     connection.release();
@@ -296,10 +280,10 @@ async function getCrimeTypes() {
   const connection = await pool.getConnection();
   try {
     const [rows] = await connection.query(`
-      SELECT DISTINCT crime_type, COUNT(*) as count 
-      FROM crime_points 
-      WHERE crime_type IS NOT NULL 
-      GROUP BY crime_type 
+      SELECT DISTINCT crime_type, COUNT(*) as count
+      FROM crime_points
+      WHERE crime_type IS NOT NULL
+      GROUP BY crime_type
       ORDER BY count DESC
     `);
     return rows || [];
@@ -315,9 +299,8 @@ async function getCrimeTypes() {
 async function cleanOldRecords(keepCount = 10000) {
   const connection = await pool.getConnection();
   try {
-    // Eliminar registros excepto los últimos N
     const [result] = await connection.query(
-      `DELETE FROM crime_points 
+      `DELETE FROM crime_points
        WHERE id NOT IN (
          SELECT id FROM (
            SELECT id FROM crime_points ORDER BY id DESC LIMIT ?
@@ -332,6 +315,7 @@ async function cleanOldRecords(keepCount = 10000) {
 }
 
 module.exports = {
+  pool,
   initializeDatabase,
   upsertCrimePoints,
   getCrimePoints,

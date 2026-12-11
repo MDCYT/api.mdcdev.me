@@ -79,7 +79,7 @@ class DB {
                 socket: {
                     reconnectStrategy: (retries) => {
                         if (retries > 3) {
-                            console.warn(`⚠️  Redis reconexión fallida después de ${retries} intentos. Usando memoria RAM como fallback.`);
+                            console.warn(`Redis: reconexion fallida tras ${retries} intentos, usando memoria RAM como fallback.`);
                             return false;
                         }
                         return Math.min(retries * 50, 500);
@@ -91,28 +91,28 @@ class DB {
 
             client.on('error', (error) => {
                 if (!isRedisConnected) {
-                    console.error(`❌ Error conectando a Redis (DB ${database}):`, error.message);
+                    console.error(`Redis (DB ${database}): error de conexion:`, error.message);
                 }
             });
 
             client.on('connect', () => {
                 isRedisConnected = true;
-                console.log(`✅ Redis conectado exitosamente (DB ${database})`);
+                console.log(`Redis (DB ${database}): conectado`);
             });
 
             client.on('reconnecting', () => {
-                console.warn(`🔄 Intentando reconectar a Redis (DB ${database})...`);
+                console.warn(`Redis (DB ${database}): intentando reconectar...`);
             });
 
             // Conectar el cliente solo una vez con timeout
             client.connect()
                 .then(() => {
                     isRedisConnected = true;
-                    console.log(`✅ Conexión a Redis establecida (DB ${database})`);
+                    console.log(`Redis (DB ${database}): conexion establecida`);
                 })
                 .catch((err) => {
-                    console.warn(`⚠️  No se pudo conectar a Redis (DB ${database}). Usando memoria RAM temporalmente.`);
-                    console.warn(`⚠️  ADVERTENCIA: La memoria RAM no persiste. Por favor, asegúrate de que Redis esté disponible.`);
+                    console.warn(`Redis (DB ${database}): no se pudo conectar, usando memoria RAM temporalmente.`);
+                    console.warn(`Redis: la memoria RAM no persiste, asegurate de que Redis este disponible.`);
                     isRedisConnected = false;
                     // Crear un MemoryStore como fallback
                     clientCache[database] = new MemoryStore("");
@@ -130,7 +130,7 @@ class DB {
         try {
             await this.client.set(`${this.prefix}-${key}`, JSON.stringify(value));
         } catch (err) {
-            console.warn(`⚠️  Error al guardar en Redis, usando memoria RAM:`, err.message);
+            console.warn(`Redis: error al guardar, usando memoria RAM:`, err.message);
             // Fallback a MemoryStore si Redis falla
             if (!(this.client instanceof MemoryStore)) {
                 this.client = new MemoryStore(this.prefix);
@@ -143,7 +143,7 @@ class DB {
         try {
             return JSON.parse(await this.client.get(`${this.prefix}-${key}`));
         } catch (err) {
-            console.warn(`⚠️  Error al obtener de Redis, usando memoria RAM:`, err.message);
+            console.warn(`Redis: error al leer, usando memoria RAM:`, err.message);
             if (!(this.client instanceof MemoryStore)) {
                 this.client = new MemoryStore(this.prefix);
             }
@@ -156,7 +156,7 @@ class DB {
         try {
             await this.client.del(`${this.prefix}-${key}`);
         } catch (err) {
-            console.warn(`⚠️  Error al eliminar de Redis:`, err.message);
+            console.warn(`Redis: error al eliminar:`, err.message);
             if (!(this.client instanceof MemoryStore)) {
                 this.client = new MemoryStore(this.prefix);
             }
@@ -168,7 +168,7 @@ class DB {
         try {
             return await this.client.exists(`${this.prefix}-${key}`);
         } catch (err) {
-            console.warn(`⚠️  Error al verificar existencia en Redis:`, err.message);
+            console.warn(`Redis: error al verificar existencia:`, err.message);
             if (!(this.client instanceof MemoryStore)) {
                 this.client = new MemoryStore(this.prefix);
             }
@@ -180,7 +180,7 @@ class DB {
         try {
             return await this.client.keys('*');
         } catch (err) {
-            console.warn(`⚠️  Error al obtener keys de Redis:`, err.message);
+            console.warn(`Redis: error al obtener keys:`, err.message);
             if (!(this.client instanceof MemoryStore)) {
                 this.client = new MemoryStore(this.prefix);
             }
@@ -192,7 +192,7 @@ class DB {
         try {
             await this.client.flushDb();
         } catch (err) {
-            console.warn(`⚠️  Error al limpiar Redis:`, err.message);
+            console.warn(`Redis: error al limpiar:`, err.message);
             if (!(this.client instanceof MemoryStore)) {
                 this.client = new MemoryStore(this.prefix);
             }
@@ -204,7 +204,7 @@ class DB {
         try {
             await this.client.quit();
         } catch (err) {
-            console.warn(`⚠️  Error al cerrar conexión a Redis:`, err.message);
+            console.warn(`Redis: error al cerrar conexion:`, err.message);
         }
     }
 
@@ -212,7 +212,7 @@ class DB {
         try {
             await this.client.expire(`${this.prefix}-${key}`, seconds);
         } catch (err) {
-            console.warn(`⚠️  Error al establecer expiración en Redis:`, err.message);
+            console.warn(`Redis: error al establecer expiracion:`, err.message);
             if (!(this.client instanceof MemoryStore)) {
                 this.client = new MemoryStore(this.prefix);
             }
@@ -224,7 +224,7 @@ class DB {
         try {
             return await this.client.sendCommand(args);
         } catch (err) {
-            console.warn(`⚠️  Error al ejecutar comando en Redis:`, err.message);
+            console.warn(`Redis: error al ejecutar comando:`, err.message);
             throw err;
         }
     }

@@ -538,14 +538,14 @@ async function fillMissingEarthquakeData(limit = 100, delayMs = 1000) {
           const success = await updateEarthquakeExtraData(earthquake.code, details);
           if (success) {
             updated++;
-            console.log(`✓ Actualizado ${codeToFetch}`);
+            console.log(`IGP: actualizado ${codeToFetch}`);
           } else {
             failed++;
-            console.warn(`✗ No se pudo actualizar ${codeToFetch}`);
+            console.warn(`IGP: no se pudo actualizar ${codeToFetch}`);
           }
         } else {
           failed++;
-          console.warn(`✗ No se obtuvieron detalles para ${codeToFetch}`);
+          console.warn(`IGP: no se obtuvieron detalles para ${codeToFetch}`);
         }
 
         // Delay para no sobrecargar la API

@@ -1,15 +1,133 @@
 const { Router } = require('express');
 const {
+  initializeDatabase,
+  upsertCrimePoints,
   getCrimePoints,
   getCrimeStats,
   countCrimePoints,
   getCrimeTypes,
 } = require('../../../../../utils/inei-crime-db');
+const {
+  fetchAllCrimePoints,
+  fetchCrimePointsByBounds,
+} = require('../../../../../utils/inei-crime-scraper');
 
 const router = Router();
 
+const UPDATE_INTERVAL = parseInt(process.env.INEI_UPDATE_INTERVAL, 10) || 24 * 60 * 60 * 1000; // 24 horas
+let isUpdating = false;
+
+async function syncIneiCrimeData(force = false) {
+  if (isUpdating) return;
+  isUpdating = true;
+
+  try {
+    await initializeDatabase();
+    const existingCount = await countCrimePoints();
+
+    if (!force && existingCount > 0) {
+      console.log(`INEI: tabla crime_points ya cuenta con ${existingCount} registros`);
+      return;
+    }
+
+    console.log('INEI: iniciando descarga de puntos de delitos...');
+    const points = await fetchAllCrimePoints();
+    if (points.length === 0) {
+      console.warn('INEI: no se obtuvieron puntos de delitos desde DATACRIM');
+      return;
+    }
+
+    const result = await upsertCrimePoints(points);
+    console.log(
+      `INEI: actualizacion completada (${result.inserted} insertados, ${result.duplicated} duplicados, ${result.failed} fallidos)`
+    );
+  } catch (error) {
+    console.error('INEI: error durante la actualizacion:', error.message);
+  } finally {
+    isUpdating = false;
+  }
+}
+
+if (!global.ineiCrimeUpdateStarted) {
+  global.ineiCrimeUpdateStarted = true;
+  console.log(`INEI: actualizaciones cada ${Math.round(UPDATE_INTERVAL / 3600000)} horas`);
+
+  // Si la tabla esta vacia al arrancar, poblarla en segundo plano
+  syncIneiCrimeData(false);
+
+  const timer = setInterval(() => {
+    syncIneiCrimeData(true);
+  }, UPDATE_INTERVAL);
+
+  if (typeof timer.unref === 'function') {
+    timer.unref();
+  }
+}
+
+async function fetchLiveBboxFallback(filters) {
+  if (
+    !Number.isFinite(filters.minLat) ||
+    !Number.isFinite(filters.maxLat) ||
+    !Number.isFinite(filters.minLon) ||
+    !Number.isFinite(filters.maxLon)
+  ) {
+    return null;
+  }
+
+  try {
+    const livePoints = await fetchCrimePointsByBounds(
+      filters.minLat,
+      filters.maxLat,
+      filters.minLon,
+      filters.maxLon
+    );
+
+    if (!livePoints || livePoints.length === 0) {
+      return null;
+    }
+
+    // Guardar en segundo plano para futuras consultas
+    upsertCrimePoints(livePoints).catch((err) => {
+      console.warn('INEI: error guardando fallback bbox en BD:', err.message);
+    });
+
+    const filtered = livePoints.filter((p) => {
+      const attrs = p.attributes || {};
+      if (filters.crimeType && !String(attrs.DELITO_ESP || '').toLowerCase().includes(filters.crimeType.toLowerCase())) {
+        return false;
+      }
+      if (filters.deptCode && String(attrs.CCDD || '') !== String(filters.deptCode)) return false;
+      if (filters.provCode && String(attrs.CCPP || '') !== String(filters.provCode)) return false;
+      if (filters.distCode && String(attrs.CCDI || '') !== String(filters.distCode)) return false;
+      if (filters.ubigeo && String(attrs.UBIGEO || '') !== String(filters.ubigeo)) return false;
+      return true;
+    });
+
+    return filtered.map((p) => ({
+      source_id: p.attributes?.OBJECTID ?? null,
+      ubigeo_code: p.attributes?.UBIGEO ?? null,
+      longitude: p.longitude,
+      latitude: p.latitude,
+      crime_type: p.attributes?.DELITO_ESP ?? null,
+      dept_code: p.attributes?.CCDD ?? null,
+      dept_name: p.attributes?.NOMBDEP ?? null,
+      prov_code: p.attributes?.CCPP ?? null,
+      prov_name: p.attributes?.NOMBPROV ?? null,
+      dist_code: p.attributes?.CCDI ?? null,
+      dist_name: p.attributes?.NOMBDIST ?? null,
+      capital_name: p.attributes?.CAPITAL ?? null,
+      origin_desc: p.attributes?.PROCEDEN_D ?? null,
+      urban_nucleus: p.attributes?.NUCLEO_URB ?? null,
+      influence_zone: p.attributes?.ZONA__INFL ?? null,
+    }));
+  } catch (error) {
+    console.warn('INEI: fallback WFS en vivo fallido:', error.message);
+    return null;
+  }
+}
+
 /**
- * GET /v2/peru/inei/crime
+ * GET /v2/peru/inei/criminals
  * Obtiene puntos de delitos con filtros
  */
 router.get('/', async (req, res) => {
@@ -28,23 +146,20 @@ router.get('/', async (req, res) => {
       max_lon,
     } = req.query;
 
-    // Validar límite
-    const parsedLimit = Math.min(Math.max(parseInt(limit) || 100, 1), 1000);
-    const parsedOffset = Math.max(parseInt(offset) || 0, 0);
+    const parsedLimit = Math.min(Math.max(parseInt(limit, 10) || 100, 1), 1000);
+    const parsedOffset = Math.max(parseInt(offset, 10) || 0, 0);
 
     const filters = {
       limit: parsedLimit,
       offset: parsedOffset,
     };
 
-    // Aplicar filtros opcionales
     if (crime_type) filters.crimeType = crime_type;
     if (dept_code) filters.deptCode = dept_code;
     if (prov_code) filters.provCode = prov_code;
     if (dist_code) filters.distCode = dist_code;
     if (ubigeo) filters.ubigeo = ubigeo;
 
-    // Filtro por bounding box
     if (min_lat && max_lat && min_lon && max_lon) {
       filters.minLat = parseFloat(min_lat);
       filters.maxLat = parseFloat(max_lat);
@@ -52,8 +167,16 @@ router.get('/', async (req, res) => {
       filters.maxLon = parseFloat(max_lon);
     }
 
-    const points = await getCrimePoints(filters);
-    const total = await countCrimePoints(filters);
+    let points = await getCrimePoints(filters);
+    let total = await countCrimePoints(filters);
+
+    if (total === 0 && filters.minLat !== undefined) {
+      const liveRows = await fetchLiveBboxFallback(filters);
+      if (liveRows && liveRows.length > 0) {
+        total = liveRows.length;
+        points = liveRows.slice(parsedOffset, parsedOffset + parsedLimit);
+      }
+    }
 
     res.json({
       success: true,
@@ -84,7 +207,7 @@ router.get('/', async (req, res) => {
 });
 
 /**
- * GET /v2/peru/inei/crime/stats
+ * GET /v2/peru/inei/criminals/stats
  * Obtiene estadísticas de delitos
  */
 router.get('/stats', async (req, res) => {
@@ -106,7 +229,7 @@ router.get('/stats', async (req, res) => {
 });
 
 /**
- * GET /v2/peru/inei/crime/types
+ * GET /v2/peru/inei/criminals/types
  * Obtiene tipos de delitos disponibles
  */
 router.get('/types', async (req, res) => {
@@ -129,36 +252,26 @@ router.get('/types', async (req, res) => {
 });
 
 /**
- * GET /v2/peru/inei/crime/heatmap
+ * GET /v2/peru/inei/criminals/heatmap
  * Obtiene datos optimizados para mapa de calor
- * 
- * Parámetros opcionales:
- * - limit: Máximo de registros (default: 5000, máximo: 20000)
- * - offset: Paginación (default: 0)
- * - crime_type: Filtrar por tipo de delito
- * - dept_code: Filtrar por departamento
- * - prov_code: Filtrar por provincia
- * - dist_code: Filtrar por distrito
- * - min_lat, max_lat, min_lon, max_lon: Rango de coordenadas
  */
 router.get('/heatmap', async (req, res) => {
   try {
-    const { 
+    const {
       limit = 5000,
       offset = 0,
-      crime_type, 
+      crime_type,
       dept_code,
       prov_code,
       dist_code,
       min_lat,
       max_lat,
       min_lon,
-      max_lon
+      max_lon,
     } = req.query;
 
-    // Validar límite (máximo 20000)
-    const parsedLimit = Math.min(Math.max(parseInt(limit) || 5000, 1), 20000);
-    const parsedOffset = Math.max(parseInt(offset) || 0, 0);
+    const parsedLimit = Math.min(Math.max(parseInt(limit, 10) || 5000, 1), 20000);
+    const parsedOffset = Math.max(parseInt(offset, 10) || 0, 0);
 
     const filters = {
       limit: parsedLimit,
@@ -170,7 +283,6 @@ router.get('/heatmap', async (req, res) => {
     if (prov_code) filters.provCode = prov_code;
     if (dist_code) filters.distCode = dist_code;
 
-    // Filtro por bounding box
     if (min_lat && max_lat && min_lon && max_lon) {
       filters.minLat = parseFloat(min_lat);
       filters.maxLat = parseFloat(max_lat);
@@ -178,15 +290,22 @@ router.get('/heatmap', async (req, res) => {
       filters.maxLon = parseFloat(max_lon);
     }
 
-    const points = await getCrimePoints(filters);
-    const total = await countCrimePoints(filters);
+    let points = await getCrimePoints(filters);
+    let total = await countCrimePoints(filters);
 
-    // Simplificar datos para heatmap (solo coordenadas y tipo)
+    if (total === 0 && filters.minLat !== undefined) {
+      const liveRows = await fetchLiveBboxFallback(filters);
+      if (liveRows && liveRows.length > 0) {
+        total = liveRows.length;
+        points = liveRows.slice(parsedOffset, parsedOffset + parsedLimit);
+      }
+    }
+
     const heatmapData = points.map((p) => ({
-      lat: p.latitude,
-      lon: p.longitude,
+      lat: Number(p.latitude),
+      lon: Number(p.longitude),
       type: p.crime_type,
-      intensity: 1, // Puede ajustarse según necesidad
+      intensity: 1,
     }));
 
     res.json({
@@ -217,7 +336,7 @@ router.get('/heatmap', async (req, res) => {
 });
 
 /**
- * GET /v2/peru/inei/crime/by-location
+ * GET /v2/peru/inei/criminals/by-location
  * Obtiene delitos por ubicación (departamento, provincia, distrito)
  */
 router.get('/by-location', async (req, res) => {
@@ -231,7 +350,7 @@ router.get('/by-location', async (req, res) => {
       });
     }
 
-    const parsedLimit = Math.min(Math.max(parseInt(limit) || 100, 1), 1000);
+    const parsedLimit = Math.min(Math.max(parseInt(limit, 10) || 100, 1), 1000);
 
     const filters = {
       deptCode: dept_code,
