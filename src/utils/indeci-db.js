@@ -36,14 +36,39 @@ async function getIndeciSchema(connection) {
   return schemaPromise;
 }
 
+function extractRawUniqueId(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  if (raw.properties?.id != null) return `COEN-${raw.properties.id}`;
+  if (raw.properties?.['Código SINPAD']) return String(raw.properties['Código SINPAD']);
+  if (raw.attributes?.IDE_SINPAD != null) return String(raw.attributes.IDE_SINPAD);
+  return null;
+}
+
 function normalizeRow(row) {
   if (!row) return row;
+
+  let parsedRaw = row.raw;
+  if (typeof parsedRaw === 'string') {
+    try {
+      parsedRaw = JSON.parse(parsedRaw);
+    } catch {
+      parsedRaw = row.raw;
+    }
+  }
+
+  const props = parsedRaw && typeof parsedRaw === 'object' ? parsedRaw.properties : null;
+  const locationParts = [row.district, row.province, row.department ?? row.region].filter(Boolean);
+
   return {
     ...row,
+    raw: parsedRaw,
     sinpad_code: row.sinpad_code ?? row.sinpad_id ?? null,
     type: row.type ?? row.event_type ?? null,
     region: row.region ?? row.department ?? null,
-    location: row.location ?? row.district ?? null,
+    location: row.location ?? (locationParts.length > 0 ? locationParts.join(', ') : null),
+    ...(props?.document ? { document: props.document } : {}),
+    ...(props?.documentName ? { document_name: props.documentName } : {}),
+    ...(props?.Icono ? { icon: props.Icono } : {}),
   };
 }
 
@@ -84,7 +109,7 @@ async function deduplicateIndeciRecords() {
     for (const row of rows) {
       try {
         const raw = typeof row.raw === 'string' ? JSON.parse(row.raw) : row.raw;
-        const ideSinpad = raw?.attributes?.IDE_SINPAD;
+        const ideSinpad = extractRawUniqueId(raw);
 
         if (ideSinpad) {
           // Trackear todos los IDs para este IDE_SINPAD
@@ -148,7 +173,7 @@ async function countIndeciDuplicates() {
     for (const row of rows) {
       try {
         const raw = typeof row.raw === 'string' ? JSON.parse(row.raw) : row.raw;
-        const ideSinpad = raw?.attributes?.IDE_SINPAD;
+        const ideSinpad = extractRawUniqueId(raw);
 
         if (ideSinpad) {
           if (!ideMap[ideSinpad]) {
@@ -271,7 +296,7 @@ async function getIndeciByHoursRange(hours = 24) {
   const connection = await pool.getConnection();
   try {
     const [rows] = await connection.query(
-      'SELECT * FROM indeci_incidentes WHERE occurred_at >= DATE_SUB(NOW(), INTERVAL ? HOUR) ORDER BY occurred_at DESC LIMIT 2000',
+      'SELECT * FROM indeci_incidentes WHERE occurred_at >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL ? HOUR) ORDER BY occurred_at DESC LIMIT 2000',
       [hours]
     );
     return rows.map(normalizeRow);
@@ -284,7 +309,7 @@ async function getIndeciByDaysRange(days = 1) {
   const connection = await pool.getConnection();
   try {
     const [rows] = await connection.query(
-      'SELECT * FROM indeci_incidentes WHERE occurred_at >= DATE_SUB(NOW(), INTERVAL ? DAY) ORDER BY occurred_at DESC LIMIT 5000',
+      'SELECT * FROM indeci_incidentes WHERE occurred_at >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL ? DAY) ORDER BY occurred_at DESC LIMIT 5000',
       [days]
     );
     return rows.map(normalizeRow);
