@@ -1,4 +1,4 @@
-const fetch = require('node-fetch');
+const axios = require('axios');
 const { load } = require('cheerio');
 const { HttpsProxyAgent } = require('https-proxy-agent');
 const { getRandomProxy, getCachedProxies } = require('./proxy-manager');
@@ -74,15 +74,18 @@ async function parseBomberos24HorasReal() {
 
   for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
     try {
-      let fetchOptions = {
+      let requestOptions = {
         headers: {
           'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
           'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
           'Accept-Language': 'es-PE,es;q=0.9',
           'Referer': 'https://sgonorte.bomberosperu.gob.pe/',
           'Cache-Control': 'no-cache',
+          ...(attempt > 1 ? { 'Accept-Encoding': 'identity', Connection: 'close' } : {}),
         },
         timeout: 30000,
+        responseType: 'text',
+        validateStatus: () => true,
       };
 
       let attempText = `Intento ${attempt}/${MAX_RETRIES}`;
@@ -91,7 +94,7 @@ async function parseBomberos24HorasReal() {
       if (attempt > 1 && getCachedProxies().length > 0) {
         let proxy = null;
         let retryProxy = 0;
-        
+
         // Buscar un proxy no usado
         while (retryProxy < 5 && !proxy) {
           const candidate = getRandomProxy();
@@ -106,7 +109,8 @@ async function parseBomberos24HorasReal() {
           const proxyUrl = /^(http|https):\/\//i.test(proxy)
             ? proxy
             : `http://${proxy}`;
-          fetchOptions.agent = new HttpsProxyAgent(proxyUrl);
+          requestOptions.httpsAgent = new HttpsProxyAgent(proxyUrl);
+          requestOptions.proxy = false;
           attempText += ` (proxy: ${proxy.substring(0, 40)}...)`;
         }
       } else if (attempt === 1) {
@@ -115,9 +119,9 @@ async function parseBomberos24HorasReal() {
 
       console.log(`🔥 ${attempText}`);
 
-      const response = await fetch(BOMBEROS_API_URL, fetchOptions);
+      const response = await axios.get(BOMBEROS_API_URL, requestOptions);
 
-      if (!response.ok) {
+      if (response.status < 200 || response.status >= 300) {
         console.error(`   ❌ Error: ${response.status}`);
         if (attempt < MAX_RETRIES) {
           await new Promise(resolve => setTimeout(resolve, 1000 * attempt));
@@ -126,7 +130,7 @@ async function parseBomberos24HorasReal() {
         throw new Error(`Error al obtener datos: ${response.status}`);
       }
 
-      const html = await response.text();
+      const html = response.data;
       const $ = load(html);
 
       const emergencias = [];

@@ -1,9 +1,45 @@
-const fetch = require('node-fetch');
+const axios = require('axios');
 
 let cachedProxies = [];
 let lastProxyUpdate = null;
 let isUpdatingProxies = false;
 let proxyUpdateIntervalId = null;
+
+async function requestJsonWithRetry(url, headers = {}, timeout = 30000, maxAttempts = 3) {
+  let lastError;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const response = await axios.get(url, {
+        timeout,
+        headers: {
+          ...headers,
+          // En reintentos desactivar compresion y keep-alive para evitar "Premature close"
+          ...(attempt > 1 ? { 'Accept-Encoding': 'identity', Connection: 'close' } : {}),
+        },
+        responseType: 'json',
+        validateStatus: () => true,
+      });
+
+      if (response.status < 200 || response.status >= 300) {
+        throw new Error(`Error en API de proxies: ${response.status}`);
+      }
+
+      if (typeof response.data === 'string') {
+        return JSON.parse(response.data);
+      }
+
+      return response.data;
+    } catch (error) {
+      lastError = error;
+      if (attempt < maxAttempts) {
+        await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+      }
+    }
+  }
+
+  throw lastError;
+}
 
 /**
  * Obtiene proxies desde la API de ProxyScrape
@@ -17,25 +53,22 @@ async function fetchProxiesFromAPI() {
   isUpdatingProxies = true;
 
   try {
-    const proxyApiUrl = process.env.PROXY_API_URL || 
+    const proxyApiUrl = process.env.PROXY_API_URL ||
       'https://api.proxyscrape.com/v4/free-proxy-list/get?request=display_proxies&proxy_format=protocolipport&format=json';
 
     console.log('🌐 Obteniendo proxies desde ProxyScrape...');
 
-    const response = await fetch(proxyApiUrl, {
-      timeout: 30000,
-      headers: {
+    const data = await requestJsonWithRetry(
+      proxyApiUrl,
+      {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+        Accept: 'application/json',
       },
-    });
+      30000,
+      3
+    );
 
-    if (!response.ok) {
-      throw new Error(`Error en API de proxies: ${response.status}`);
-    }
-
-    const data = await response.json();
-
-    if (!data.proxies || data.proxies.length === 0) {
+    if (!data?.proxies || data.proxies.length === 0) {
       throw new Error('No proxies disponibles en la API');
     }
 
@@ -53,7 +86,7 @@ async function fetchProxiesFromAPI() {
     return validProxies;
   } catch (error) {
     console.error('❌ Error al obtener proxies:', error.message);
-    
+
     // Si falló y tenemos proxies en caché, mantener los viejos
     if (cachedProxies.length > 0) {
       console.log(`⚠️  Usando ${cachedProxies.length} proxies en caché`);

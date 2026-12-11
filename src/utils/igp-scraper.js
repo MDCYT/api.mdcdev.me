@@ -1,6 +1,48 @@
-const fetch = require('node-fetch');
+const axios = require('axios');
 
 const IGP_API_BASE = process.env.IGP_API_URL || 'https://ultimosismo.igp.gob.pe/api/ultimo-sismo';
+
+const DEFAULT_HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+  Accept: 'application/json',
+  'Accept-Language': 'es-PE,es;q=0.9',
+};
+
+async function fetchIgpJson(url, timeout = 25000, maxAttempts = 3) {
+  let lastError;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const response = await axios.get(url, {
+        timeout,
+        headers: {
+          ...DEFAULT_HEADERS,
+          // Evitar errores de "Premature close" con streams gzip en reintentos
+          ...(attempt > 1 ? { 'Accept-Encoding': 'identity', Connection: 'close' } : {}),
+        },
+        responseType: 'json',
+        validateStatus: () => true,
+      });
+
+      if (response.status < 200 || response.status >= 300) {
+        throw new Error(`IGP API retornó status ${response.status}`);
+      }
+
+      if (typeof response.data === 'string') {
+        return JSON.parse(response.data);
+      }
+
+      return response.data;
+    } catch (error) {
+      lastError = error;
+      if (attempt < maxAttempts) {
+        await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+      }
+    }
+  }
+
+  throw lastError;
+}
 
 /**
  * Obtiene los últimos sismos del API del IGP
@@ -14,21 +56,7 @@ async function fetchLatestEarthquakes(year = null) {
 
     console.log(`IGP: obteniendo sismos de ${targetYear} desde ${url}`);
 
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-        'Accept': 'application/json',
-        'Accept-Language': 'es-PE,es;q=0.9',
-      },
-      timeout: 15000,
-    });
-
-    if (!response.ok) {
-      throw new Error(`IGP API retornó status ${response.status}`);
-    }
-
-    const data = await response.json();
+    const data = await fetchIgpJson(url, 25000, 3);
 
     if (!Array.isArray(data)) {
       console.warn('IGP: respuesta no es un array:', data);
@@ -54,21 +82,7 @@ async function fetchEarthquakeDetails(code) {
 
     console.log(`IGP: obteniendo detalles del sismo ${code}`);
 
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-        'Accept': 'application/json',
-        'Accept-Language': 'es-PE,es;q=0.9',
-      },
-      timeout: 15000,
-    });
-
-    if (!response.ok) {
-      throw new Error(`IGP API retornó status ${response.status}`);
-    }
-
-    const data = await response.json();
+    const data = await fetchIgpJson(url, 20000, 3);
     console.log(`IGP: detalles obtenidos para ${code}`);
     return data;
   } catch (error) {
@@ -87,21 +101,7 @@ async function fetchLastEarthquake() {
 
     console.log('IGP: obteniendo último sismo');
 
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-        'Accept': 'application/json',
-        'Accept-Language': 'es-PE,es;q=0.9',
-      },
-      timeout: 15000,
-    });
-
-    if (!response.ok) {
-      throw new Error(`IGP API retornó status ${response.status}`);
-    }
-
-    const data = await response.json();
+    const data = await fetchIgpJson(url, 20000, 3);
     console.log('IGP: último sismo obtenido');
     return data;
   } catch (error) {
@@ -118,7 +118,7 @@ async function fetchLastEarthquake() {
 async function fetchAndEnrichEarthquakes(year = null) {
   try {
     const targetYear = year || new Date().getUTCFullYear();
-    
+
     // Obtener lista de sismos
     const sismos = await fetchLatestEarthquakes(targetYear);
 
@@ -141,7 +141,7 @@ async function fetchAndEnrichEarthquakes(year = null) {
           ...sismos[i],
           ...details,
         };
-        
+
         // Pequeño delay para no sobrecargar el API
         await new Promise(resolve => setTimeout(resolve, 500));
       } catch (error) {

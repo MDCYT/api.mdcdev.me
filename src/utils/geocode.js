@@ -1,4 +1,4 @@
-const fetch = require('node-fetch');
+const axios = require('axios');
 
 const cache = new Map();
 let lastRequestAt = 0;
@@ -85,16 +85,17 @@ async function geocodeApprox({ location, district, region, country = 'Peru' }) {
     }
     lastRequestAt = Date.now();
 
-    const res = await fetch(url.toString(), {
+    const res = await axios.get(url.toString(), {
       headers: {
         'User-Agent': process.env.GEOCODE_USER_AGENT || 'MDCDEV-incident-geocoder/1.0 (contact: you@example.com)'
       },
       timeout: 30000,
+      validateStatus: () => true,
     });
 
-    if (!res.ok) continue;
+    if (res.status < 200 || res.status >= 300) continue;
 
-    const data = await res.json();
+    const data = res.data;
     if (!Array.isArray(data) || data.length === 0) continue;
 
     const hit = data[0];

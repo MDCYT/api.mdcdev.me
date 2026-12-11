@@ -13,6 +13,40 @@ const pool = mysql.createPool({
   enableKeepAlive: true,
 });
 
+let schemaPromise = null;
+
+/**
+ * Detecta el esquema real de `indeci_incidentes` para soportar tanto:
+ * - Esquema init_mariadb.sql / VPS: id (INT AI), sinpad_id, event_type, description, department, province, district, latitude, longitude, occurred_at, raw
+ * - Esquema legacy: id (VARCHAR), sinpad_code, type, description, location, district, province, region, occurred_at, latitude, longitude, affected_people, object_id, raw_timestamp_ms, raw
+ */
+async function getIndeciSchema(connection) {
+  if (!schemaPromise) {
+    schemaPromise = (async () => {
+      const [cols] = await connection.query('SHOW COLUMNS FROM indeci_incidentes');
+      const colNames = new Set(cols.map((c) => c.Field));
+      const usesSinpadIdSchema = colNames.has('sinpad_id') && !colNames.has('sinpad_code');
+      return { usesSinpadIdSchema };
+    })().catch((err) => {
+      schemaPromise = null;
+      throw err;
+    });
+  }
+
+  return schemaPromise;
+}
+
+function normalizeRow(row) {
+  if (!row) return row;
+  return {
+    ...row,
+    sinpad_code: row.sinpad_code ?? row.sinpad_id ?? null,
+    type: row.type ?? row.event_type ?? null,
+    region: row.region ?? row.department ?? null,
+    location: row.location ?? row.district ?? null,
+  };
+}
+
 /**
  * Convierte fecha ISO 8601 a formato MySQL DATETIME
  */
@@ -42,30 +76,30 @@ async function deduplicateIndeciRecords() {
   try {
     // Obtener todos los registros con su created_at para preservar el más viejo
     const [rows] = await connection.query('SELECT id, raw, created_at FROM indeci_incidentes WHERE raw IS NOT NULL');
-    
+
     const ideMap = {}; // IDE_SINPAD -> {id, created_at}
     const allIdsByIde = {}; // IDE_SINPAD -> array de todos los IDs
-    
+
     // Agrupar por IDE_SINPAD extraído del raw
     for (const row of rows) {
       try {
         const raw = typeof row.raw === 'string' ? JSON.parse(row.raw) : row.raw;
         const ideSinpad = raw?.attributes?.IDE_SINPAD;
-        
+
         if (ideSinpad) {
           // Trackear todos los IDs para este IDE_SINPAD
           if (!allIdsByIde[ideSinpad]) {
             allIdsByIde[ideSinpad] = [];
           }
           allIdsByIde[ideSinpad].push(row.id);
-          
+
           // Mantener el registro más viejo
           if (!ideMap[ideSinpad]) {
             ideMap[ideSinpad] = row;
           } else {
             const existingDate = new Date(ideMap[ideSinpad].created_at);
             const currentDate = new Date(row.created_at);
-            
+
             if (currentDate < existingDate) {
               ideMap[ideSinpad] = row;
             }
@@ -75,7 +109,7 @@ async function deduplicateIndeciRecords() {
         // Saltar si hay error parseando raw
       }
     }
-    
+
     // Identificar IDs a ELIMINAR (solo de los grupos que tienen duplicados)
     const idsToDelete = [];
     for (const ideSinpad in allIdsByIde) {
@@ -86,7 +120,7 @@ async function deduplicateIndeciRecords() {
         idsToDelete.push(...otherIds);
       }
     }
-    
+
     // Eliminar solo los IDs duplicados identificados
     let totalDeleted = 0;
     if (idsToDelete.length > 0) {
@@ -95,7 +129,7 @@ async function deduplicateIndeciRecords() {
       const result = await connection.query(deleteQuery, idsToDelete);
       totalDeleted = result[0]?.affectedRows || 0;
     }
-    
+
     console.log(`INDECI: eliminados ${totalDeleted} registros duplicados (mantenidos los más viejos por IDE_SINPAD)`);
     return totalDeleted;
   } finally {
@@ -107,15 +141,15 @@ async function countIndeciDuplicates() {
   const connection = await pool.getConnection();
   try {
     const [rows] = await connection.query('SELECT id, raw, created_at FROM indeci_incidentes WHERE raw IS NOT NULL');
-    
+
     const ideMap = {}; // IDE_SINPAD -> array de {id, created_at}
-    
+
     // Agrupar por IDE_SINPAD extraído del raw
     for (const row of rows) {
       try {
         const raw = typeof row.raw === 'string' ? JSON.parse(row.raw) : row.raw;
         const ideSinpad = raw?.attributes?.IDE_SINPAD;
-        
+
         if (ideSinpad) {
           if (!ideMap[ideSinpad]) {
             ideMap[ideSinpad] = [];
@@ -126,7 +160,7 @@ async function countIndeciDuplicates() {
         // Saltar si hay error parseando raw
       }
     }
-    
+
     // Retornar solo los que tienen duplicados con detalles
     return Object.entries(ideMap)
       .filter(([_, records]) => records.length > 1)
@@ -143,52 +177,89 @@ async function countIndeciDuplicates() {
 async function batchUpsertIndeci(incidentes) {
   const connection = await pool.getConnection();
   try {
+    const schema = await getIndeciSchema(connection);
+
     for (const incidente of incidentes) {
-      const query = `
-        INSERT INTO indeci_incidentes (
-          id, sinpad_code, type, description, location, district, province, region,
-          occurred_at, latitude, longitude, affected_people, object_id, raw_timestamp_ms, raw
-        )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ON DUPLICATE KEY UPDATE
-          sinpad_code = VALUES(sinpad_code),
-          type = VALUES(type),
-          description = VALUES(description),
-          location = VALUES(location),
-          district = VALUES(district),
-          province = VALUES(province),
-          region = VALUES(region),
-          latitude = VALUES(latitude),
-          longitude = VALUES(longitude),
-          affected_people = CASE
-            WHEN VALUES(affected_people) <> 0 AND affected_people <> VALUES(affected_people)
-              THEN VALUES(affected_people)
-            ELSE affected_people
-          END,
-          object_id = VALUES(object_id),
-          raw_timestamp_ms = VALUES(raw_timestamp_ms),
-          raw = VALUES(raw)
-      `;
+      if (schema.usesSinpadIdSchema) {
+        const query = `
+          INSERT INTO indeci_incidentes (
+            sinpad_id, event_type, description, department, province, district,
+            occurred_at, latitude, longitude, raw
+          )
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          ON DUPLICATE KEY UPDATE
+            event_type = VALUES(event_type),
+            description = VALUES(description),
+            department = VALUES(department),
+            province = VALUES(province),
+            district = VALUES(district),
+            occurred_at = VALUES(occurred_at),
+            latitude = VALUES(latitude),
+            longitude = VALUES(longitude),
+            raw = VALUES(raw)
+        `;
 
-      const values = [
-        incidente.id,
-        incidente.sinpad_code,
-        incidente.type,
-        incidente.description,
-        incidente.location,
-        incidente.district,
-        incidente.province,
-        incidente.region,
-        convertToMySQLDatetime(incidente.occurred_at),
-        incidente.latitude,
-        incidente.longitude,
-        incidente.affected_people,
-        incidente.object_id,
-        incidente.raw_timestamp_ms,
-        JSON.stringify(incidente.raw || {}),
-      ];
+        const values = [
+          incidente.sinpad_code || incidente.id,
+          incidente.type || incidente.event_type,
+          incidente.description,
+          incidente.region || incidente.department || null,
+          incidente.province || null,
+          incidente.district || null,
+          convertToMySQLDatetime(incidente.occurred_at),
+          incidente.latitude,
+          incidente.longitude,
+          JSON.stringify(incidente.raw || {}),
+        ];
 
-      await connection.query(query, values);
+        await connection.query(query, values);
+      } else {
+        const query = `
+          INSERT INTO indeci_incidentes (
+            id, sinpad_code, type, description, location, district, province, region,
+            occurred_at, latitude, longitude, affected_people, object_id, raw_timestamp_ms, raw
+          )
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          ON DUPLICATE KEY UPDATE
+            sinpad_code = VALUES(sinpad_code),
+            type = VALUES(type),
+            description = VALUES(description),
+            location = VALUES(location),
+            district = VALUES(district),
+            province = VALUES(province),
+            region = VALUES(region),
+            latitude = VALUES(latitude),
+            longitude = VALUES(longitude),
+            affected_people = CASE
+              WHEN VALUES(affected_people) <> 0 AND affected_people <> VALUES(affected_people)
+                THEN VALUES(affected_people)
+              ELSE affected_people
+            END,
+            object_id = VALUES(object_id),
+            raw_timestamp_ms = VALUES(raw_timestamp_ms),
+            raw = VALUES(raw)
+        `;
+
+        const values = [
+          incidente.id,
+          incidente.sinpad_code,
+          incidente.type,
+          incidente.description,
+          incidente.location,
+          incidente.district,
+          incidente.province,
+          incidente.region,
+          convertToMySQLDatetime(incidente.occurred_at),
+          incidente.latitude,
+          incidente.longitude,
+          incidente.affected_people,
+          incidente.object_id,
+          incidente.raw_timestamp_ms,
+          JSON.stringify(incidente.raw || {}),
+        ];
+
+        await connection.query(query, values);
+      }
     }
     return true;
   } finally {
@@ -203,7 +274,7 @@ async function getIndeciByHoursRange(hours = 24) {
       'SELECT * FROM indeci_incidentes WHERE occurred_at >= DATE_SUB(NOW(), INTERVAL ? HOUR) ORDER BY occurred_at DESC LIMIT 2000',
       [hours]
     );
-    return rows;
+    return rows.map(normalizeRow);
   } finally {
     connection.release();
   }
@@ -216,7 +287,7 @@ async function getIndeciByDaysRange(days = 1) {
       'SELECT * FROM indeci_incidentes WHERE occurred_at >= DATE_SUB(NOW(), INTERVAL ? DAY) ORDER BY occurred_at DESC LIMIT 5000',
       [days]
     );
-    return rows;
+    return rows.map(normalizeRow);
   } finally {
     connection.release();
   }
@@ -229,7 +300,7 @@ async function getIndeciByDistrito(distrito) {
       'SELECT * FROM indeci_incidentes WHERE district LIKE ? ORDER BY occurred_at DESC LIMIT 1000',
       [`%${distrito}%`]
     );
-    return rows;
+    return rows.map(normalizeRow);
   } finally {
     connection.release();
   }

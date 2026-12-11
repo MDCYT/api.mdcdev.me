@@ -1,4 +1,4 @@
-const fetch = require('node-fetch');
+const axios = require('axios');
 
 const DEFAULT_INDECI_URL = 'https://geosinpad.indeci.gob.pe/indeci/rest/services/Emergencias/EMERGENCIAS_SINPAD/FeatureServer/0/query?where=FECHA%3E=CURRENT_TIMESTAMP-1&outFields=*&returnGeometry=true&f=json';
 
@@ -63,19 +63,21 @@ function mergeIndeciDateWithCurrentPeruTime(timestampMs, now = new Date()) {
 async function fetchIndeciEmergencias() {
   const url = process.env.INDECI_API_URL || DEFAULT_INDECI_URL;
 
-  const response = await fetch(url, {
+  const response = await axios.get(url, {
     headers: {
       'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
       Referer: 'https://geosinpad.indeci.gob.pe',
+      Accept: 'application/json',
     },
     timeout: 30000,
+    validateStatus: () => true,
   });
 
-  if (!response.ok) {
+  if (response.status < 200 || response.status >= 300) {
     throw new Error(`INDECI API error: ${response.status}`);
   }
 
-  const data = await response.json();
+  const data = typeof response.data === 'string' ? JSON.parse(response.data) : response.data;
   if (!data.features || data.features.length === 0) {
     return [];
   }
