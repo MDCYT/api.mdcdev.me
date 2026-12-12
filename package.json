@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "nodemon src/app.js",
     "start": "node src/app.js",
-    "test": "node --test --test-reporter=spec \"test/**/*.test.js\"",
-    "test:coverage": "node --test --experimental-test-coverage \"test/**/*.test.js\"",
+    "test": "node scripts/run-tests.js --test-reporter=spec",
+    "test:coverage": "node scripts/run-tests.js --experimental-test-coverage",
     "lint": "eslint .",
     "smoke": "node scripts/smoke.js",
     "examples:bomberos": "node examples/bomberos-examples.js",
