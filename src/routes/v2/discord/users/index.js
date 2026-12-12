@@ -1,18 +1,17 @@
 const { Router } = require('express');
 const router = Router();
-const { join } = require('node:path');
 
-const HTTP = require(join(__basedir, 'utils', 'discord', 'HTTP'));
-const {UserFlags} = require(join(__basedir, 'utils', 'discord', 'flags'));
-const { Image } = require(join(__basedir, 'utils', 'discord', 'images'));
-const { Cache } = require(join(__basedir, 'utils', 'cache'));
-const RateLimit = require(join(__basedir, 'utils', 'rate-limit'));
-const { statusCodeHandler } = require(join(__basedir, 'utils', 'status-code-handler'));
-const { responseHandler } = require(join(__basedir, 'utils', 'utils'));
+const HTTP = require('../../../../utils/discord/HTTP');
+const {UserFlags} = require('../../../../utils/discord/flags');
+const { Image } = require('../../../../utils/discord/images');
+const { Cache } = require('../../../../utils/cache');
+const RateLimit = require('../../../../utils/rate-limit');
+const { statusCodeHandler } = require('../../../../utils/status-code-handler');
+const { responseHandler } = require('../../../../utils/utils');
 
 const cache = new Cache("discord-users", 0, 60 * 60 * 24)
 
-const limit = RateLimit(15, 50);
+const limit = RateLimit(15, 50, 'v2-discord-users');
 
 router.get('/:id', limit, async (req, res) => {
     const { id } = req.params;

@@ -2,16 +2,16 @@ const { Router } = require('express');
 const router = Router();
 const { join } = require('node:path');
 
-const RateLimit = require(join(__basedir, 'utils', 'rate-limit'));
-const { Cache } = require(join(__basedir, 'utils', 'cache'));
+const RateLimit = require('../../../utils/rate-limit');
+const { Cache } = require('../../../utils/cache');
 
 const { GlobalFonts, createCanvas } = require('@napi-rs/canvas');
 
 const fs = require('node:fs');
 
-fs.readdirSync(join(__basedir, 'fonts')).forEach(async file => {
+fs.readdirSync(join(__dirname, '..', '..', '..', 'fonts')).forEach(async file => {
     if (file.endsWith(".ttf")) {
-        GlobalFonts.registerFromPath(join(__basedir, 'fonts', file), file.replace(".ttf", ""))
+        GlobalFonts.registerFromPath(join(__dirname, '..', '..', '..', 'fonts', file), file.replace(".ttf", ""))
     }
 });
 
@@ -25,7 +25,7 @@ const colors = [
     "#98FB98"  // Verde menta suave
 ];
 
-const limit = RateLimit(15, 200);
+const limit = RateLimit(15, 200, 'v1-avatar-generator');
 
 router.get('/:text', limit, async (req, res) => {
 

@@ -1,20 +1,19 @@
 const { Router } = require('express');
 const router = Router();
-const { join } = require('node:path');
 const axios = require('axios');
 
-const HTTP = require(join(__basedir, 'utils', 'discord', 'HTTP'));
-const { Image } = require(join(__basedir, 'utils', 'discord', 'images'));
-const { RoleFlags } = require(join(__basedir, 'utils', 'discord', 'flags'));
-const { UserPermissions } = require(join(__basedir, 'utils', 'discord', 'permissions'));
-const RateLimit = require(join(__basedir, 'utils', 'rate-limit'));
-const { statusCodeHandler } = require(join(__basedir, 'utils', 'status-code-handler'));
-const { Cache } = require(join(__basedir, 'utils', 'cache'));
-const { responseHandler } = require(join(__basedir, 'utils', 'utils'));
+const HTTP = require('../../../../utils/discord/HTTP');
+const { Image } = require('../../../../utils/discord/images');
+const { RoleFlags } = require('../../../../utils/discord/flags');
+const { UserPermissions } = require('../../../../utils/discord/permissions');
+const RateLimit = require('../../../../utils/rate-limit');
+const { statusCodeHandler } = require('../../../../utils/status-code-handler');
+const { Cache } = require('../../../../utils/cache');
+const { responseHandler } = require('../../../../utils/utils');
 
 const cache = new Cache("discord-guilds", 3, 60 * 60 * 3)
 
-const limit = RateLimit(60, 50);
+const limit = RateLimit(60, 50, 'v2-discord-guilds');
 
 router.get('/:id', limit, async (req, res) => {
     const { id } = req.params;

@@ -1,18 +1,17 @@
 const { Router } = require('express');
 const router = Router();
-const { join } = require('node:path');
 const axios = require('axios');
 
-const HTTP = require(join(__basedir, 'utils', 'discord', 'HTTP'));
-const { Image } = require(join(__basedir, 'utils', 'discord', 'images'));
-const RateLimit = require(join(__basedir, 'utils', 'rate-limit'));
-const { statusCodeHandler } = require(join(__basedir, 'utils', 'status-code-handler'));
-const { Cache } = require(join(__basedir, 'utils', 'cache'));
-const { responseHandler } = require(join(__basedir, 'utils', 'utils'));
+const HTTP = require('../../../../utils/discord/HTTP');
+const { Image } = require('../../../../utils/discord/images');
+const RateLimit = require('../../../../utils/rate-limit');
+const { statusCodeHandler } = require('../../../../utils/status-code-handler');
+const { Cache } = require('../../../../utils/cache');
+const { responseHandler } = require('../../../../utils/utils');
 
 const cache = new Cache("discord-applications", 1, 60 * 60 * 24)
 
-const limit = RateLimit(60, 50);
+const limit = RateLimit(60, 50, 'v2-discord-invites');
 
 router.get('/:code', limit, async (req, res) => {
     try {

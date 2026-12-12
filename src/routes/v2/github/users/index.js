@@ -1,17 +1,15 @@
 const { Router } = require('express');
 const router = Router();
-const { join } = require('node:path');
 const { Octokit } = require("@octokit/rest");
-const fetch = require('node-fetch');
 
-const package = require(join(__basedir, '..', 'package.json'));
+const package = require('../../../../../package.json');
 
-const { betterGithubProfileData, betterGithubRepositoriesData, betterGithubGistsData, betterGithubCommentData } = require(join(__basedir, 'utils', 'github', 'utils'));
+const { betterGithubProfileData, betterGithubRepositoriesData, betterGithubGistsData, betterGithubCommentData } = require('../../../../utils/github/utils');
 
-const { Cache } = require(join(__basedir, 'utils', 'cache'));
-const RateLimit = require(join(__basedir, 'utils', 'rate-limit'));
-const { statusCodeHandler } = require(join(__basedir, 'utils', 'status-code-handler'));
-const { responseHandler } = require(join(__basedir, 'utils', 'utils'));
+const { Cache } = require('../../../../utils/cache');
+const RateLimit = require('../../../../utils/rate-limit');
+const { statusCodeHandler } = require('../../../../utils/status-code-handler');
+const { responseHandler } = require('../../../../utils/utils');
 
 const userCache = new Cache("github-users", 0, 60 * 60 * 24 * 1.5)
 const userFollowersCache = new Cache("github-users-followers", 0, 60 * 60 * 6)
@@ -33,12 +31,11 @@ const octokit = new Octokit({
         error: console.error
       },
       request: {
-        fetch: fetch,
         userAgent: `${package.name}/${package.version}`,
       }
 });
 
-const limit = RateLimit(15, 50);
+const limit = RateLimit(15, 50, 'v2-github-users');
 
 router.get('/:username', limit, async (req, res) => {
     let { username } = req.params;
@@ -67,7 +64,7 @@ router.get('/:username', limit, async (req, res) => {
 
 });
 
-router.get('/:username/avatar:ext?', limit, async (req, res) => {
+router.get('/:username/avatar{:ext}', limit, async (req, res) => {
     let { username } = req.params;
     username = username.toLowerCase()
     let data = await userCache.get(username);

@@ -12,6 +12,9 @@ const pool = mysql.createPool({
   queueLimit: 0,
   enableKeepAlive: true,
 });
+const { onShutdown } = require('./lifecycle');
+onShutdown('indeci-mysql-pool', () => pool.end());
+
 
 let schemaPromise = null;
 

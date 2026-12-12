@@ -1,5 +1,6 @@
 const { Router } = require('express');
 const axios = require('axios');
+const { scheduleJob } = require('../../../../utils/scheduler');
 
 const router = Router();
 
@@ -523,19 +524,10 @@ async function updateCameraStatuses() {
 }
 
 function startCameraStatusUpdater() {
-  updateCameraStatuses().catch(() => {});
-  const timer = setInterval(() => {
-    updateCameraStatuses().catch(() => {});
-  }, CAMERA_STATUS_INTERVAL_MS);
-  if (typeof timer.unref === 'function') {
-    timer.unref();
-  }
+  scheduleJob('cameras-status', updateCameraStatuses, CAMERA_STATUS_INTERVAL_MS);
 }
 
-if (!global.camerasStatusStarted) {
-  startCameraStatusUpdater();
-  global.camerasStatusStarted = true;
-}
+startCameraStatusUpdater();
 
 router.get('/', (req, res) => {
   const baseUrl = getBaseUrl(req);

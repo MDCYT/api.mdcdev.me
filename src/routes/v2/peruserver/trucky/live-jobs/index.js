@@ -1,23 +1,10 @@
 const { Router } = require('express');
 const axios = require('axios');
 const { Cache } = require('../../../../../utils/cache');
-const {
-  startPeriodicProxyUpdate,
-  getRandomProxy,
-  getCachedProxies,
-} = require('../../../../../utils/proxy-manager');
 
 const router = Router();
 
 const PERUSERVER_COMPANIES_URL = 'https://peruserver.pe/wp-json/psv/v1/companies';
-const TRUCKY_HEADERS = {
-  // User-Agent personalizado según la documentación de Trucky
-  'User-Agent': 'peruserver-bot/1.0 (+https://github.com/mdcyt; extracción de datos de empresas para ranking y análisis en peruserver.de)',
-  Accept: 'application/json, text/plain, */*',
-  Referer: 'https://hub.truckyapp.com/',
-  Origin: 'https://hub.truckyapp.com',
-};
-
 const MAX_DAYS = 10;
 const MIN_DAYS = 1;
 const DEFAULT_DAYS = 3;
@@ -30,8 +17,6 @@ const DEFAULT_COMPANY_BATCH_SIZE = Math.min(
 );
 const SNAPSHOT_TTL_MS = 45 * 1000;
 const SNAPSHOT_DB_MAX_AGE_MS = 90 * 1000;
-const TRUCKY_MAX_RETRIES = Math.max(1, Number.parseInt(process.env.TRUCKY_MAX_RETRIES || '3', 10) || 3);
-const TRUCKY_RETRY_BASE_MS = Math.max(200, Number.parseInt(process.env.TRUCKY_RETRY_BASE_MS || '700', 10) || 700);
 const ROUTE_REDIS_TTL_SECONDS = Math.max(
   3 * 24 * 60 * 60,
   Number.parseInt(process.env.TRUCKY_ROUTE_REDIS_TTL_SECONDS || '259200', 10) || 259200
@@ -56,8 +41,6 @@ const getSupabaseKey = () => (
   process.env.SUPABASE_KEY ||
   ''
 );
-
-startPeriodicProxyUpdate();
 
 const routeCacheGet = async (routeKey) => {
   if (routeFullRedisCache) {
@@ -168,93 +151,6 @@ const parseCsvNumberSet = (rawValue) => {
   );
 };
 
-const parseProxyForAxios = (rawProxy) => {
-  if (!rawProxy) return null;
-
-  try {
-    const withProtocol = /^(http|https):\/\//i.test(rawProxy)
-      ? rawProxy
-      : `http://${rawProxy}`;
-    const url = new URL(withProtocol);
-
-    return {
-      protocol: url.protocol.replace(':', ''),
-      host: url.hostname,
-      port: Number(url.port || (url.protocol === 'https:' ? 443 : 80)),
-      auth: url.username
-        ? {
-            username: decodeURIComponent(url.username),
-            password: decodeURIComponent(url.password || ''),
-          }
-        : undefined,
-    };
-  } catch (error) {
-    return null;
-  }
-};
-
-const getTruckyProxyCandidates = (query) => {
-  const queryProxyRaw = query && query.truckyProxy ? String(query.truckyProxy).trim() : '';
-  const queryProxyListRaw = query && query.truckyProxyList ? String(query.truckyProxyList).trim() : '';
-
-  const queryProxies = queryProxyListRaw
-    ? queryProxyListRaw.split(',').map((item) => item.trim()).filter(Boolean)
-    : [];
-
-  if (queryProxyRaw) {
-    queryProxies.unshift(queryProxyRaw);
-  }
-
-  return queryProxies.filter(Boolean);
-};
-
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-const isRetryableTruckyStatus = (status) => [403, 429, 500, 502, 503, 504].includes(status);
-
-// Permite pasar apiKey para x-access-token y loguea cada intento
-const truckyRequestWithRetry = async ({ url, params, timeout = 12000, proxyCandidates = [], useProxyPool = true, apiKey = null, companyId = null }) => {
-  let lastError = null;
-
-  for (let attempt = 0; attempt < TRUCKY_MAX_RETRIES; attempt += 1) {
-    const poolProxy = useProxyPool && proxyCandidates.length === 0 ? getRandomProxy() : null;
-    const proxyRaw = proxyCandidates.length > 0
-      ? proxyCandidates[attempt % proxyCandidates.length]
-      : poolProxy;
-    const proxy = parseProxyForAxios(proxyRaw);
-
-    // Headers base + x-access-token si hay apiKey
-    const headers = { ...TRUCKY_HEADERS };
-    if (apiKey) headers['x-access-token'] = apiKey;
-
-    const logPrefix = `[Trucky][${companyId || 'no-id'}][try ${attempt + 1}]`;
-    try {
-      console.log(`${logPrefix} GET ${url} ${apiKey ? '[api_key]' : ''}`);
-      const response = await axios.get(url, {
-        params,
-        headers,
-        timeout,
-        proxy: proxy || undefined,
-      });
-      console.log(`${logPrefix} OK (${response.status})`);
-      return response;
-    } catch (error) {
-      lastError = error;
-      const status = Number(error && error.response && error.response.status);
-      const shouldRetry = isRetryableTruckyStatus(status);
-      console.warn(`${logPrefix} FAIL (${status || error.code || error.message})`);
-
-      if (!shouldRetry || attempt === TRUCKY_MAX_RETRIES - 1) {
-        throw error;
-      }
-
-      const waitMs = TRUCKY_RETRY_BASE_MS * (attempt + 1) + Math.floor(Math.random() * 250);
-      await sleep(waitMs);
-    }
-  }
-
-  throw lastError || new Error('Error desconocido consultando Trucky');
-};
 
 const normalizeCompaniesSource = (rawSource) => {
   const source = String(rawSource || 'auto').trim().toLowerCase();
@@ -342,38 +238,6 @@ const saveSnapshotInSupabase = async ({ days, companiesSource }, payload) => {
   }
 };
 
-const mapJob = (item, company) => {
-  const sourceName = String(item.source_city_name || 'Origen no identificado').trim();
-  const destinationName = String(item.destination_city_name || 'Destino no identificado').trim();
-
-  return {
-    id: Number(item.id || 0),
-    companyId: company.id,
-    companyName: company.name,
-    updatedAt: item.updated_at || new Date(0).toISOString(),
-    startedAt: item.started_at || null,
-    status: item.status || 'unknown',
-    source: {
-      key: normalizePointKey(item.source_city_id, sourceName),
-      cityId: item.source_city_id || null,
-      cityName: sourceName,
-    },
-    destination: {
-      key: normalizePointKey(item.destination_city_id, destinationName),
-      cityId: item.destination_city_id || null,
-      cityName: destinationName,
-    },
-    driverName: (item.driver && item.driver.name && String(item.driver.name).trim()) || 'Sin conductor',
-    driverAvatarUrl: item.driver ? item.driver.avatar_url || null : null,
-    driverProfileUrl: item.driver ? item.driver.public_url || null : null,
-    cargoName: (item.cargo_name && String(item.cargo_name).trim()) || 'Carga no especificada',
-    plannedDistanceKm:
-      item.planned_distance_km != null ? Number(item.planned_distance_km) :
-      item.planned_distance != null ? Number(item.planned_distance) :
-      null,
-    publicUrl: item.public_url || `https://hub.truckyapp.com/job/${item.id || ''}`,
-  };
-};
 
 const isWithinLastDays = (item, cutoffMs) => {
   const candidate = item.started_at || item.created_at || item.updated_at;
@@ -892,71 +756,6 @@ const fetchLiveJobsFromSupabase = async ({ cutoffMs, companyMap }) => {
   return jobs;
 };
 
-const fetchCompanyJobs = async (company, cutoffMs, proxyCandidates, useProxyPool) => {
-  const response = await truckyRequestWithRetry({
-    params: {
-      top: 0,
-      page: 1,
-      perPage: 100,
-      status: 'in_progress',
-      sortingField: 'updated_at',
-      sortingDirection: 'desc',
-    },
-    timeout: 12000,
-    proxyCandidates,
-    useProxyPool,
-  });
-
-  const payload = response.data || {};
-  const rows = Array.isArray(payload.data) ? payload.data : [];
-
-  return rows
-    .filter((item) => item.status === 'in_progress')
-    .filter((item) => isWithinLastDays(item, cutoffMs))
-    .map((item) => mapJob(item, company))
-    .filter((job) => job.id > 0);
-};
-
-const collectJobsFromCompanies = async (companies, cutoffMs, options = {}) => {
-  const batchSize = Math.max(1, Number.parseInt(String(options.companyBatchSize || DEFAULT_COMPANY_BATCH_SIZE), 10) || DEFAULT_COMPANY_BATCH_SIZE);
-  const proxyCandidates = Array.isArray(options.proxyCandidates) ? options.proxyCandidates : [];
-  const useProxyPool = options.useProxyPool !== false;
-  const jobs = [];
-  const errors = [];
-  let forbiddenCount = 0;
-
-  for (let index = 0; index < companies.length; index += batchSize) {
-    const chunk = companies.slice(index, index + batchSize);
-
-    const results = await Promise.all(
-      chunk.map(async (company) => {
-        try {
-          const companyJobs = await fetchCompanyJobs(company, cutoffMs, proxyCandidates, useProxyPool);
-          return { companyId: company.id, jobs: companyJobs, error: null };
-        } catch (error) {
-          const statusCode = Number(error && error.response && error.response.status);
-          if (statusCode === 403) forbiddenCount += 1;
-
-          const message = error instanceof Error ? error.message : 'Error desconocido';
-          return { companyId: company.id, jobs: [], error: message };
-        }
-      })
-    );
-
-    for (const result of results) {
-      jobs.push(...result.jobs);
-      if (result.error) {
-        errors.push({ companyId: result.companyId, message: result.error });
-      }
-    }
-  }
-
-  return {
-    jobs,
-    errors,
-    forbiddenCount,
-  };
-};
 
 const buildCoreSnapshot = async ({ days, companiesSource, companyBatchSize, proxyCandidates, useProxyPool }) => {
   const cutoffMs = Date.now() - days * 24 * 60 * 60 * 1000;
@@ -979,51 +778,6 @@ const buildCoreSnapshot = async ({ days, companiesSource, companyBatchSize, prox
     .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
     .slice(0, MAX_JOBS);
   payload.errors = [];
-  return payload;
-
-  if (!companies.length) {
-    return payload;
-  }
-
-  const initialResult = await collectJobsFromCompanies(companies, cutoffMs, {
-    companyBatchSize,
-    proxyCandidates,
-    useProxyPool,
-  });
-  let jobs = initialResult.jobs;
-  let errors = initialResult.errors;
-
-  const forbiddenRatio = companies.length > 0
-    ? initialResult.forbiddenCount / companies.length
-    : 0;
-
-  // Si en modo auto Supabase devuelve muchos 403, reintentar con WordPress en la misma petición.
-  if (
-    payload.companiesSourceRequested === 'auto' &&
-    sourceUsed === 'supabase' &&
-    jobs.length === 0 &&
-    forbiddenRatio >= 0.7
-  ) {
-    const wordpressCompanies = await fetchRegisteredCompaniesFromWordPress();
-
-    if (wordpressCompanies.length > 0) {
-      const fallbackResult = await collectJobsFromCompanies(wordpressCompanies, cutoffMs, {
-        companyBatchSize,
-        proxyCandidates,
-        useProxyPool,
-      });
-      payload.companiesProcessed = wordpressCompanies.length;
-      payload.companiesSourceUsed = 'wordpress';
-      jobs = fallbackResult.jobs;
-      errors = fallbackResult.errors;
-    }
-  }
-
-  payload.jobs = jobs
-    .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
-    .slice(0, MAX_JOBS);
-  payload.errors = errors;
-
   return payload;
 };
 

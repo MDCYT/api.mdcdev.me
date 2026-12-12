@@ -1,57 +1,26 @@
-if (process.env.NODE_ENV !== 'production') require('dotenv').config();
+require('./load-env');
+require('./utils/instrument');
 
 const express = require('express');
 const fs = require('node:fs');
 const { join } = require('node:path');
 const morgan = require('morgan');
-require('./utils/instrument');
+const helmet = require('helmet');
+const cors = require('cors');
+const axios = require('axios');
 
+const config = require('./config');
+const pkg = require('../package.json');
+const { Sentry, sentryEnabled } = require('./utils/instrument');
 const { statusCodeHandler } = require(join(__dirname, 'utils', 'status-code-handler'));
-const errorHandler = require(join(__dirname, 'utils', 'api', 'error-handler'));
+const errorHandler = require('./middleware/error-handler');
 
-const app = express();
-
-const port = process.env.PORT || 3000;
-
-global.__basedir = __dirname;
-
-app.use(morgan('dev', {
-    skip: (req, res) => res.statusCode < 400,
-}));
-
-app.use(errorHandler);
-
-// Replace the X-Powered-By header with our own
-app.use((req, res, next) => {
-    res.setHeader('X-Powered-By', 'Any Dev Code');
-    res.setHeader('X-Developer', 'MDCDEV');
-    res.setHeader('X-Developer-Website', 'https://mdcdev.me');
-    res.setHeader('X-Developer-Github', 'https://github.com/MDCYT');
-    res.setHeader('X-Developer-Twitter', 'https://twitter.com/MDC_DEV');
-    res.setHeader('X-Developer-Discord', 'https://discord.gg/dae');
-    next();
-});
-
-// Allow CORS
-app.use((req, res, next) => {
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS, PUT, PATCH, DELETE');
-    res.setHeader('Access-Control-Allow-Headers', 'X-Requested-With,content-type');
-    res.setHeader('Access-Control-Allow-Credentials', true);
-    next();
-});
-
-app.use(express.json());
-
-// Rutas deshabilitadas
-const DISABLED_ROUTES = process.env.DISABLED_ROUTES
-    ? process.env.DISABLED_ROUTES.split(',').map(r => r.trim())
-    : [];
+axios.defaults.timeout = config.httpTimeoutMs;
 
 //We have a folder called "routes", and inside that folder we have a folders called "v1", "v2", "v3" and more, inside those folders we have a folder called "users", "guilds" and more, inside those folders we have a file called "@me.js", "index.js" and more
 //This is how we require all the files in the "routes" folder
 //The route is the path to the file, and the file is the file that we require
-function requireRoutes(path, fullpath = '') {
+function requireRoutes(app, path, fullpath = '') {
     fs.readdirSync(join(__dirname, path)).forEach(file => {
         if (file.endsWith('.js')) {
             let routePath = '';
@@ -62,7 +31,7 @@ function requireRoutes(path, fullpath = '') {
             }
 
             // Verificar si la ruta esta deshabilitada
-            const isDisabled = DISABLED_ROUTES.some(disabled => routePath.includes(disabled));
+            const isDisabled = config.disabledRoutes.some(disabled => routePath.includes(disabled));
 
             if (isDisabled) {
                 console.log(`Ruta deshabilitada (saltada): ${routePath}`);
@@ -76,25 +45,80 @@ function requireRoutes(path, fullpath = '') {
                 }
             }
         } else {
-            requireRoutes(join(path, file), `${fullpath}/${file}`);
+            requireRoutes(app, join(path, file), `${fullpath}/${file}`);
         }
     });
 }
 
-requireRoutes('routes');
+function createApp() {
+    const app = express();
 
-app.get('/', (req, res) => res.json({ message: 'Welcome to the MDCDEV API', documentation: 'https://docs.api.mdcdev.me' }));
+    app.disable('x-powered-by');
+    app.set('trust proxy', config.trustProxy);
+    app.set('query parser', 'extended');
 
-app.all('*', (req, res) => {
-    statusCodeHandler({ statusCode: 10005 }, res);
-});
+    if (!config.isTest) {
+        app.use(morgan('dev', {
+            skip: (req, res) => res.statusCode < 400,
+        }));
+    }
 
-app.listen(port, () => console.log(`API listening on port ${port}!`));
+    app.use(helmet({
+        crossOriginResourcePolicy: { policy: 'cross-origin' },
+    }));
 
-process.on('unhandledRejection', (reason, promise) => {
-    console.error('Unhandled Rejection at:', promise, 'reason:', reason);
-    // Application specific logging, throwing an error, or other logic here
-});
-process.on('uncaughtException', (err, origin) => {
-    console.error(`Caught exception: ${err}\nException origin: ${origin}`);
-});
+    // Replace the X-Powered-By header with our own
+    app.use((req, res, next) => {
+        res.setHeader('X-Powered-By', 'Any Dev Code');
+        res.setHeader('X-Developer', 'MDCDEV');
+        res.setHeader('X-Developer-Website', 'https://mdcdev.me');
+        res.setHeader('X-Developer-Github', 'https://github.com/MDCYT');
+        res.setHeader('X-Developer-Twitter', 'https://twitter.com/MDC_DEV');
+        res.setHeader('X-Developer-Discord', 'https://discord.gg/dae');
+        next();
+    });
+
+    // Allow CORS
+    app.use(cors({
+        origin: '*',
+        methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+        exposedHeaders: ['RateLimit-Limit', 'RateLimit-Remaining', 'RateLimit-Reset', 'Retry-After'],
+        maxAge: 86400,
+        optionsSuccessStatus: 204,
+    }));
+
+    app.use(express.json({ limit: config.jsonBodyLimit }));
+
+    app.get('/health', (req, res) => {
+        res.status(200).json({
+            status: 'ok',
+            uptime: process.uptime(),
+            timestamp: new Date().toISOString(),
+            version: pkg.version,
+        });
+    });
+
+    requireRoutes(app, 'routes');
+
+    app.get('/', (req, res) => res.json({ message: 'Welcome to the MDCDEV API', documentation: 'https://docs.api.mdcdev.me' }));
+
+    app.use((req, res) => {
+        statusCodeHandler({ statusCode: 10005 }, res);
+    });
+
+    if (sentryEnabled) {
+        Sentry.setupExpressErrorHandler(app);
+    }
+
+    app.use(errorHandler);
+
+    return app;
+}
+
+if (require.main === module) {
+    require('./server').start(createApp());
+}
+
+module.exports = {
+    createApp,
+};

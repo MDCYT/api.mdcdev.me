@@ -1,17 +1,16 @@
 const { Router } = require('express');
 const router = Router();
-const { join } = require('node:path');
 
-const HTTP = require(join(__basedir, 'utils', 'discord', 'HTTP'));
-const { UserFlags } = require(join(__basedir, 'utils', 'discord', 'flags'));
-const { Image } = require(join(__basedir, 'utils', 'discord', 'images'));
-const { Cache } = require(join(__basedir, 'utils', 'cache'));
-const RateLimit = require(join(__basedir, 'utils', 'rate-limit'));
-const { statusCodeHandler } = require(join(__basedir, 'utils', 'status-code-handler'));
+const HTTP = require('../../../utils/discord/HTTP');
+const { UserFlags } = require('../../../utils/discord/flags');
+const { Image } = require('../../../utils/discord/images');
+const { Cache } = require('../../../utils/cache');
+const RateLimit = require('../../../utils/rate-limit');
+const { statusCodeHandler } = require('../../../utils/status-code-handler');
 
 const cache = new Cache("discord-users", 0, 60 * 60 * 24)
 
-const limit = RateLimit(15, 50);
+const limit = RateLimit(15, 50, 'v1-users');
 
 router.get('/:id/avatar', limit, async (req, res) => {
     // Get data from /:id

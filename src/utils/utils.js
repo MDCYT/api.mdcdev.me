@@ -57,7 +57,7 @@ function jsonToXml(json) {
         }
     }
 
-    return jsXml.toXmlString(options, json);
+    return jsXml.toXmlString(json, options);
 }
 
 function responseHandler(acceptHeader, res, data, objectname) {

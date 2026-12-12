@@ -4,7 +4,6 @@
  * Este archivo muestra ejemplos de cómo consultar la API de delitos del INEI
  */
 
-const fetch = require('node-fetch');
 
 const API_BASE = 'http://localhost:3000/v2/peru/inei/crime';
 

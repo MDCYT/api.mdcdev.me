@@ -1,16 +1,15 @@
 const { Router } = require('express');
 const router = Router();
-const { join } = require('node:path');
 const axios = require('axios');
 
-const { getEspecificRollouts } = require(join(__basedir, 'utils', 'discord', 'rollouts'));
-const RateLimit = require(join(__basedir, 'utils', 'rate-limit'));
-const { statusCodeHandler } = require(join(__basedir, 'utils', 'status-code-handler'));
-const { Cache } = require(join(__basedir, 'utils', 'cache'));
+const { getEspecificRollouts } = require('../../../../utils/discord/rollouts');
+const RateLimit = require('../../../../utils/rate-limit');
+const { statusCodeHandler } = require('../../../../utils/status-code-handler');
+const { Cache } = require('../../../../utils/cache');
 
 const cache = new Cache("discord-users-rollouts", 4, 60 * 60 * 1)
 
-const limit = RateLimit(1, 60);
+const limit = RateLimit(1, 60, 'v1-experiments-users');
 
 router.get('/', limit, async (req, res) => {
     let data = await cache.get('guild-rollouts');

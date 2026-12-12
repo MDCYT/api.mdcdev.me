@@ -11,6 +11,7 @@ const {
   fetchAllCrimePoints,
   fetchCrimePointsByBounds,
 } = require('../../../../../utils/inei-crime-scraper');
+const { scheduleJob, scheduleOnce } = require('../../../../../utils/scheduler');
 
 const router = Router();
 
@@ -48,21 +49,11 @@ async function syncIneiCrimeData(force = false) {
   }
 }
 
-if (!global.ineiCrimeUpdateStarted) {
-  global.ineiCrimeUpdateStarted = true;
-  console.log(`INEI: actualizaciones cada ${Math.round(UPDATE_INTERVAL / 3600000)} horas`);
+console.log(`INEI: actualizaciones cada ${Math.round(UPDATE_INTERVAL / 3600000)} horas`);
 
-  // Si la tabla esta vacia al arrancar, poblarla en segundo plano
-  syncIneiCrimeData(false);
-
-  const timer = setInterval(() => {
-    syncIneiCrimeData(true);
-  }, UPDATE_INTERVAL);
-
-  if (typeof timer.unref === 'function') {
-    timer.unref();
-  }
-}
+// Si la tabla esta vacia al arrancar, poblarla en segundo plano
+scheduleOnce('inei-crime-initial-sync', () => syncIneiCrimeData(false), 0);
+scheduleJob('inei-crime-sync', () => syncIneiCrimeData(true), UPDATE_INTERVAL, { runImmediately: false });
 
 async function fetchLiveBboxFallback(filters) {
   if (

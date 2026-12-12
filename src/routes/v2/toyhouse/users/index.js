@@ -1,21 +1,16 @@
 const { Router } = require("express");
 const router = Router();
-const { join } = require("node:path");
-const { firefox, devices } = require("playwright");
+const { firefox, devices } = require("playwright-core");
 const fs = require("fs");
 
-const { Cache } = require(join(__basedir, "utils", "cache"));
-const RateLimit = require(join(__basedir, "utils", "rate-limit"));
-// const { statusCodeHandler } = require(join(
-//   __basedir,
-//   "utils",
-//   "status-code-handler"
-// ));
-const { responseHandler } = require(join(__basedir, "utils", "utils"));
+const { Cache } = require('../../../../utils/cache');
+const RateLimit = require('../../../../utils/rate-limit');
+// const { statusCodeHandler } = require('../../../../utils/status-code-handler');
+const { responseHandler } = require('../../../../utils/utils');
 
 const userCache = new Cache("toyhouse-users", 0, 60 * 60 * 24 * 1.5);
 
-const limit = RateLimit(15, 50);
+const limit = RateLimit(15, 50, 'v2-toyhouse-users');
 
 router.get("/:username", limit, async (req, res) => {
   let { username } = req.params;

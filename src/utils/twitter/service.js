@@ -53,12 +53,8 @@ async function getTweetWithQuoted(id, maxQuotedDepth = 3, currentDepth = 0, visi
         const quotedId = typeof quotedRef === 'string' ? quotedRef : quotedRef.id;
 
         if (currentDepth < maxQuotedDepth && quotedId && !visited.has(quotedId)) {
-            let resolvedQuoted = null;
-            try {
-                resolvedQuoted = await getTweetWithQuoted(quotedId, maxQuotedDepth, currentDepth + 1, new Set(visited));
-            } catch {
-                resolvedQuoted = typeof quotedRef === 'object' ? { ...quotedRef } : null;
-            }
+            const resolvedQuoted = await getTweetWithQuoted(quotedId, maxQuotedDepth, currentDepth + 1, new Set(visited))
+                .catch(() => (typeof quotedRef === 'object' ? { ...quotedRef } : null));
 
             result.quotedID = quotedId;
             if (resolvedQuoted) {

@@ -8,9 +8,10 @@ const {
   getIndeciByDaysRange,
   getIndeciByDistrito,
   getIndeciLastUpdateStatus,
-} = require(require('path').join(global.__basedir, 'utils', 'indeci-db'));
-const { fetchIndeciEmergencias } = require(require('path').join(global.__basedir, 'utils', 'indeci-client'));
-const { startPeriodicProxyUpdate } = require(require('path').join(global.__basedir, 'utils', 'proxy-manager'));
+} = require('../../../../../utils/indeci-db');
+const { fetchIndeciEmergencias } = require('../../../../../utils/indeci-client');
+const { startPeriodicProxyUpdate } = require('../../../../../utils/proxy-manager');
+const { scheduleJob, scheduleOnce } = require('../../../../../utils/scheduler');
 
 let isUpdating = false;
 let lastUpdateTime = null;
@@ -58,28 +59,22 @@ async function updateIndeciData() {
 
 function startPeriodicUpdate() {
   console.log(`INDECI: actualizaciones cada ${UPDATE_INTERVAL / 60000} minutos`);
-  updateIndeciData();
-  setInterval(() => {
-    updateIndeciData();
-  }, UPDATE_INTERVAL);
+  scheduleJob('indeci-update', updateIndeciData, UPDATE_INTERVAL);
 }
 
-if (!global.indeciUpdateStarted) {
-  startPeriodicProxyUpdate();
-  startPeriodicUpdate();
-  global.indeciUpdateStarted = true;
-  
-  // Desduplicar al arrancar para limpiar registros viejos duplicados
-  setTimeout(async () => {
-    try {
-      console.log('INDECI: ejecutando desduplicacion de inicio...');
-      const duplicatesRemoved = await deduplicateIndeciRecords();
-      console.log(`INDECI: desduplicacion inicial completada (${duplicatesRemoved} duplicados eliminados)`);
-    } catch (error) {
-      console.error('INDECI: error en desduplicacion inicial:', error.message);
-    }
-  }, 5000);
-}
+startPeriodicProxyUpdate();
+startPeriodicUpdate();
+
+// Desduplicar al arrancar para limpiar registros viejos duplicados
+scheduleOnce('indeci-startup-dedupe', async () => {
+  try {
+    console.log('INDECI: ejecutando desduplicacion de inicio...');
+    const duplicatesRemoved = await deduplicateIndeciRecords();
+    console.log(`INDECI: desduplicacion inicial completada (${duplicatesRemoved} duplicados eliminados)`);
+  } catch (error) {
+    console.error('INDECI: error en desduplicacion inicial:', error.message);
+  }
+}, 5000);
 
 /**
  * GET /v2/peru/indeci/incidentes

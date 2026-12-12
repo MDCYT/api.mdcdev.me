@@ -10,11 +10,11 @@ const {
   getEarthquakesByReference,
   getEarthquakeLastUpdateStatus,
   getSignificantEarthquakes,
-} = require(require('path').join(global.__basedir, 'utils', 'igp-db'));
+} = require('../../../../utils/igp-db');
 const {
   fetchRecentEarthquakes,
-  fetchAndEnrichEarthquakes,
-} = require(require('path').join(global.__basedir, 'utils', 'igp-scraper'));
+} = require('../../../../utils/igp-scraper');
+const { scheduleJob } = require('../../../../utils/scheduler');
 
 let isUpdating = false;
 let lastUpdateTime = null;
@@ -57,16 +57,10 @@ async function updateEarthquakesData() {
 
 function startPeriodicUpdate() {
   console.log(`IGP: actualizaciones cada ${UPDATE_INTERVAL / 60000} minutos`);
-  updateEarthquakesData();
-  setInterval(() => {
-    updateEarthquakesData();
-  }, UPDATE_INTERVAL);
+  scheduleJob('igp-update', updateEarthquakesData, UPDATE_INTERVAL);
 }
 
-if (!global.igpUpdateStarted) {
-  startPeriodicUpdate();
-  global.igpUpdateStarted = true;
-}
+startPeriodicUpdate();
 
 /**
  * GET /v2/peru/igp

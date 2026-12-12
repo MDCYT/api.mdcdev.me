@@ -1,19 +1,24 @@
-// Import with `import * as Sentry from "@sentry/node"` if you are using ESM
-const Sentry = require("@sentry/node");
-const { nodeProfilingIntegration } = require("@sentry/profiling-node");
+const Sentry = require('@sentry/node');
+const { nodeProfilingIntegration } = require('@sentry/profiling-node');
+const config = require('../config');
+const pkg = require('../../package.json');
 
-if (!process.env.SENTRY_DSN) {
-  throw new Error("SENTRY_DSN is required");
+const sentryEnabled = Boolean(config.sentry.dsn) && !config.isTest && process.env.ENVIRONMENT !== 'development';
+
+if (sentryEnabled) {
+    Sentry.init({
+        dsn: config.sentry.dsn,
+        environment: config.sentry.environment,
+        release: `${pkg.name}@${pkg.version}`,
+        integrations: [nodeProfilingIntegration()],
+        tracesSampleRate: config.sentry.tracesSampleRate,
+        profileSessionSampleRate: config.sentry.profileSessionSampleRate,
+        profileLifecycle: 'trace',
+        sendDefaultPii: false,
+    });
 }
 
-if (!process.env.ENVIRONMENT) {
-  Sentry.init({
-    dsn: process.env.SENTRY_DSN,
-    integrations: [nodeProfilingIntegration()],
-    // Tracing
-    tracesSampleRate: 1.0, //  Capture 100% of the transactions
-
-    // Set sampling rate for profiling - this is relative to tracesSampleRate
-    profilesSampleRate: 1.0,
-  });
-}
+module.exports = {
+    Sentry,
+    sentryEnabled,
+};
