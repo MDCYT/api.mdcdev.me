@@ -1,0 +1,16 @@
+{
+  "departamentos": [
+    {
+      "code": "01",
+      "name": "Amazonas"
+    },
+    {
+      "code": "02",
+      "name": "Ancash"
+    },
+    {
+      "code": "03",
+      "name": "Apurimac"
+    }
+  ]
+}

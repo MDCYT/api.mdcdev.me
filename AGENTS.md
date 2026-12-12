@@ -29,6 +29,7 @@ npm run smoke           # HTTP smoke checks against a running instance
 - Express 5 path syntax: optional segments use `{:ext}`, wildcards via RegExp routes.
 - Do not build outbound URLs from `req.get('host')`/`req.protocol` (SSRF) — the static test `test/routes/no-self-http.test.js` enforces this.
 - Minimal diffs; keep existing response shapes/field names; comments only where the surrounding style has them.
+- Every new route must be added to `src/openapi/paths/*` (bilingual `{en, es}` descriptions) — `test/openapi.test.js` enforces coverage; re-run `node scripts/capture-openapi-examples.js` against a local server to refresh response examples.
 
 ## Running locally against real services
 

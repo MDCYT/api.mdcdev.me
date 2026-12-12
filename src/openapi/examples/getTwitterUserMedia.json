@@ -1,0 +1,853 @@
+[
+  {
+    "bookmarkCount": 0,
+    "card": null,
+    "cardDetails": null,
+    "communityId": null,
+    "communityNote": null,
+    "conversationId": null,
+    "createdAt": null,
+    "createdAtTimestamp": null,
+    "cta": null,
+    "editControl": {
+      "_IsEditControl": "EditControlInitial",
+      "_Typename": "EditControlInitial",
+      "editTweetIds": [
+        "2131790169246458105"
+      ]
+    },
+    "engagement": {
+      "bookmarked": false,
+      "downvoted": false,
+      "liked": false,
+      "retweeted": false
+    },
+    "entities": {
+      "hashtags": [],
+      "mentionedUsers": [],
+      "urls": []
+    },
+    "fullText": "Las ias son el futuro decian https://t.co/ZOVPxuiBRR",
+    "hashtags": [],
+    "id": "2131790169246458105",
+    "inReplyToScreenName": null,
+    "inReplyToStatusId": null,
+    "inReplyToUserId": null,
+    "isNoteTweet": false,
+    "labels": {
+      "aiGenerated": false,
+      "aiGeneratedSource": null,
+      "grokImagine": false,
+      "madeWithGrok": false,
+      "nsfw": false,
+      "paidPartnership": false,
+      "promoted": false,
+      "sensitiveReasons": [],
+      "visibilityLimited": false
+    },
+    "lang": null,
+    "likeCount": 0,
+    "limitedActions": [],
+    "media": [
+      {
+        "id": "2131790117412954112",
+        "idStr": "2131790117412954112",
+        "mediaUrlHttps": "https://pbs.twimg.com/media/HZWj0SwWYAAENSW.png",
+        "originalInfo": {
+          "height": 632,
+          "width": 796
+        },
+        "rawType": "photo",
+        "type": "PHOTO",
+        "url": "https://pbs.twimg.com/media/HZWj0SwWYAAENSW.png"
+      }
+    ],
+    "misc": {
+      "grokTranslation": null,
+      "isTranslatable": false,
+      "possiblySensitive": false,
+      "withheldCopyright": false,
+      "withheldInCountries": []
+    },
+    "poll": null,
+    "quoteCount": 0,
+    "replyCount": 0,
+    "replyTo": null,
+    "retweetCount": 0,
+    "source": null,
+    "stats": {
+      "bookmarks": 0,
+      "likes": 0,
+      "quotes": 0,
+      "replies": 0,
+      "retweets": 0,
+      "views": 15
+    },
+    "subscriberOnly": false,
+    "subscription": null,
+    "text": "Las ias son el futuro decian https://t.co/ZOVPxuiBRR",
+    "tweetBy": {
+      "banner": null,
+      "birthdate": {},
+      "createdAt": null,
+      "createdAtTimestamp": null,
+      "description": "",
+      "favouritesCount": 0,
+      "followersCount": 0,
+      "followingsCount": 0,
+      "fullName": "MDC",
+      "id": "1046126975478374402",
+      "isProtected": false,
+      "isVerified": false,
+      "labels": {
+        "parodyCommentaryFanLabel": "None"
+      },
+      "listedCount": 0,
+      "location": "",
+      "mediaCount": 0,
+      "misc": {
+        "advertising": {
+          "accountType": "none",
+          "serviceLevels": []
+        },
+        "blocking": false,
+        "defaultProfileImage": false,
+        "followedBy": false,
+        "following": false,
+        "isTranslator": false,
+        "tipjarSettings": {},
+        "withheldInCountries": []
+      },
+      "name": "MDC",
+      "pinnedTweet": null,
+      "pinnedTweets": [],
+      "professional": null,
+      "profileBanner": null,
+      "profileImage": "https://abs.twimg.com/sticky/default_profile_images/default_profile_normal.png",
+      "profilePicture": {
+        "original": "https://abs.twimg.com/sticky/default_profile_images/default_profile.png",
+        "shape": "Circle",
+        "url": "https://abs.twimg.com/sticky/default_profile_images/default_profile_normal.png"
+      },
+      "protected": false,
+      "stats": {
+        "followers": {
+          "fastFollowers": 0
+        },
+        "subscriptionsCount": null,
+        "subscriptionsHidden": null
+      },
+      "statusesCount": 0,
+      "url": null,
+      "username": "MDC_DEV",
+      "userName": "MDC_DEV",
+      "verification": {
+        "verified": false,
+        "verifiedType": null
+      }
+    },
+    "urls": [],
+    "user": {
+      "banner": null,
+      "birthdate": {},
+      "createdAt": null,
+      "createdAtTimestamp": null,
+      "description": "",
+      "favouritesCount": 0,
+      "followersCount": 0,
+      "followingsCount": 0,
+      "fullName": "MDC",
+      "id": "1046126975478374402",
+      "isProtected": false,
+      "isVerified": false,
+      "labels": {
+        "parodyCommentaryFanLabel": "None"
+      },
+      "listedCount": 0,
+      "location": "",
+      "mediaCount": 0,
+      "misc": {
+        "advertising": {
+          "accountType": "none",
+          "serviceLevels": []
+        },
+        "blocking": false,
+        "defaultProfileImage": false,
+        "followedBy": false,
+        "following": false,
+        "isTranslator": false,
+        "tipjarSettings": {},
+        "withheldInCountries": []
+      },
+      "name": "MDC",
+      "pinnedTweet": null,
+      "pinnedTweets": [],
+      "professional": null,
+      "profileBanner": null,
+      "profileImage": "https://abs.twimg.com/sticky/default_profile_images/default_profile_normal.png",
+      "profilePicture": {
+        "original": "https://abs.twimg.com/sticky/default_profile_images/default_profile.png",
+        "shape": "Circle",
+        "url": "https://abs.twimg.com/sticky/default_profile_images/default_profile_normal.png"
+      },
+      "protected": false,
+      "stats": {
+        "followers": {
+          "fastFollowers": 0
+        },
+        "subscriptionsCount": null,
+        "subscriptionsHidden": null
+      },
+      "statusesCount": 0,
+      "url": null,
+      "username": "MDC_DEV",
+      "userName": "MDC_DEV",
+      "verification": {
+        "verified": false,
+        "verifiedType": null
+      }
+    },
+    "userMentions": [],
+    "viewCount": 15,
+    "visibility": {
+      "appealable": null,
+      "interstitial": null,
+      "limited": false,
+      "mediaInterstitial": null,
+      "notice": null,
+      "nudges": []
+    }
+  },
+  {
+    "bookmarkCount": 0,
+    "card": null,
+    "cardDetails": null,
+    "communityId": null,
+    "communityNote": null,
+    "conversationId": null,
+    "createdAt": null,
+    "createdAtTimestamp": null,
+    "cta": null,
+    "editControl": {
+      "_IsEditControl": "EditControlInitial",
+      "_Typename": "EditControlInitial",
+      "editTweetIds": [
+        "2131258728452403711"
+      ]
+    },
+    "engagement": {
+      "bookmarked": false,
+      "downvoted": false,
+      "liked": false,
+      "retweeted": false
+    },
+    "entities": {
+      "hashtags": [],
+      "mentionedUsers": [],
+      "urls": []
+    },
+    "fullText": "Same vibes https://t.co/hE2x8eZSch",
+    "hashtags": [],
+    "id": "2131258728452403711",
+    "inReplyToScreenName": null,
+    "inReplyToStatusId": null,
+    "inReplyToUserId": null,
+    "isNoteTweet": false,
+    "labels": {
+      "aiGenerated": false,
+      "aiGeneratedSource": null,
+      "grokImagine": false,
+      "madeWithGrok": false,
+      "nsfw": false,
+      "paidPartnership": false,
+      "promoted": false,
+      "sensitiveReasons": [],
+      "visibilityLimited": false
+    },
+    "lang": null,
+    "likeCount": 1,
+    "limitedActions": [],
+    "media": [
+      {
+        "id": "2131258698068537344",
+        "idStr": "2131258698068537344",
+        "mediaUrlHttps": "https://pbs.twimg.com/media/HZPAfnbWMAA3W5T.png",
+        "originalInfo": {
+          "height": 378,
+          "width": 302
+        },
+        "rawType": "photo",
+        "type": "PHOTO",
+        "url": "https://pbs.twimg.com/media/HZPAfnbWMAA3W5T.png"
+      }
+    ],
+    "misc": {
+      "grokTranslation": null,
+      "isTranslatable": false,
+      "possiblySensitive": false,
+      "withheldCopyright": false,
+      "withheldInCountries": []
+    },
+    "poll": null,
+    "quoteCount": 0,
+    "quoted": {
+      "bookmarkCount": 0,
+      "card": null,
+      "cardDetails": null,
+      "communityId": null,
+      "communityNote": null,
+      "conversationId": null,
+      "createdAt": null,
+      "createdAtTimestamp": null,
+      "cta": null,
+      "editControl": {},
+      "engagement": {
+        "bookmarked": false,
+        "downvoted": false,
+        "liked": false,
+        "retweeted": false
+      },
+      "entities": {
+        "hashtags": [],
+        "mentionedUsers": [],
+        "urls": []
+      },
+      "fullText": "",
+      "hashtags": [],
+      "id": "2131144090146472376",
+      "inReplyToScreenName": null,
+      "inReplyToStatusId": null,
+      "inReplyToUserId": null,
+      "isNoteTweet": false,
+      "labels": {
+        "aiGenerated": false,
+        "aiGeneratedSource": null,
+        "grokImagine": false,
+        "madeWithGrok": false,
+        "nsfw": false,
+        "paidPartnership": false,
+        "promoted": false,
+        "sensitiveReasons": [],
+        "visibilityLimited": false
+      },
+      "lang": null,
+      "likeCount": 0,
+      "limitedActions": [],
+      "media": [],
+      "misc": {
+        "grokTranslation": null,
+        "isTranslatable": false,
+        "possiblySensitive": false,
+        "withheldCopyright": false,
+        "withheldInCountries": []
+      },
+      "poll": null,
+      "quoteCount": 0,
+      "replyCount": 0,
+      "replyTo": null,
+      "retweetCount": 0,
+      "source": null,
+      "stats": {
+        "bookmarks": 0,
+        "likes": 0,
+        "quotes": 0,
+        "replies": 0,
+        "retweets": 0,
+        "views": 0
+      },
+      "subscriberOnly": false,
+      "subscription": null,
+      "text": "",
+      "tweetBy": {
+        "banner": null,
+        "birthdate": {},
+        "createdAt": null,
+        "createdAtTimestamp": null,
+        "description": "",
+        "favouritesCount": 0,
+        "followersCount": 0,
+        "followingsCount": 0,
+        "fullName": null,
+        "id": "2121134765818462208",
+        "isProtected": false,
+        "isVerified": false,
+        "labels": {
+          "parodyCommentaryFanLabel": "None"
+        },
+        "listedCount": 0,
+        "location": "",
+        "mediaCount": 0,
+        "misc": {
+          "advertising": {
+            "accountType": "none",
+            "serviceLevels": []
+          },
+          "defaultProfileImage": false,
+          "isTranslator": false,
+          "tipjarSettings": {},
+          "withheldInCountries": []
+        },
+        "name": null,
+        "pinnedTweet": null,
+        "pinnedTweets": [],
+        "professional": null,
+        "profileBanner": null,
+        "profileImage": "https://abs.twimg.com/sticky/default_profile_images/default_profile_normal.png",
+        "profilePicture": {
+          "original": "https://abs.twimg.com/sticky/default_profile_images/default_profile.png",
+          "shape": "Circle",
+          "url": "https://abs.twimg.com/sticky/default_profile_images/default_profile_normal.png"
+        },
+        "protected": false,
+        "stats": {
+          "followers": {
+            "fastFollowers": 0
+          },
+          "subscriptionsCount": null,
+          "subscriptionsHidden": null
+        },
+        "statusesCount": 0,
+        "url": null,
+        "username": null,
+        "userName": null,
+        "verification": {
+          "verified": false,
+          "verifiedType": null
+        }
+      },
+      "urls": [],
+      "user": {
+        "banner": null,
+        "birthdate": {},
+        "createdAt": null,
+        "createdAtTimestamp": null,
+        "description": "",
+        "favouritesCount": 0,
+        "followersCount": 0,
+        "followingsCount": 0,
+        "fullName": null,
+        "id": "2121134765818462208",
+        "isProtected": false,
+        "isVerified": false,
+        "labels": {
+          "parodyCommentaryFanLabel": "None"
+        },
+        "listedCount": 0,
+        "location": "",
+        "mediaCount": 0,
+        "misc": {
+          "advertising": {
+            "accountType": "none",
+            "serviceLevels": []
+          },
+          "defaultProfileImage": false,
+          "isTranslator": false,
+          "tipjarSettings": {},
+          "withheldInCountries": []
+        },
+        "name": null,
+        "pinnedTweet": null,
+        "pinnedTweets": [],
+        "professional": null,
+        "profileBanner": null,
+        "profileImage": "https://abs.twimg.com/sticky/default_profile_images/default_profile_normal.png",
+        "profilePicture": {
+          "original": "https://abs.twimg.com/sticky/default_profile_images/default_profile.png",
+          "shape": "Circle",
+          "url": "https://abs.twimg.com/sticky/default_profile_images/default_profile_normal.png"
+        },
+        "protected": false,
+        "stats": {
+          "followers": {
+            "fastFollowers": 0
+          },
+          "subscriptionsCount": null,
+          "subscriptionsHidden": null
+        },
+        "statusesCount": 0,
+        "url": null,
+        "username": null,
+        "userName": null,
+        "verification": {
+          "verified": false,
+          "verifiedType": null
+        }
+      },
+      "userMentions": [],
+      "viewCount": 0,
+      "visibility": {
+        "appealable": null,
+        "interstitial": null,
+        "limited": false,
+        "mediaInterstitial": null,
+        "notice": null,
+        "nudges": []
+      }
+    },
+    "replyCount": 0,
+    "replyTo": null,
+    "retweetCount": 0,
+    "source": null,
+    "stats": {
+      "bookmarks": 0,
+      "likes": 1,
+      "quotes": 0,
+      "replies": 0,
+      "retweets": 0,
+      "views": 61
+    },
+    "subscriberOnly": false,
+    "subscription": null,
+    "text": "Same vibes https://t.co/hE2x8eZSch",
+    "tweetBy": {
+      "banner": null,
+      "birthdate": {},
+      "createdAt": null,
+      "createdAtTimestamp": null,
+      "description": "",
+      "favouritesCount": 0,
+      "followersCount": 0,
+      "followingsCount": 0,
+      "fullName": "MDC",
+      "id": "1046126975478374402",
+      "isProtected": false,
+      "isVerified": false,
+      "labels": {
+        "parodyCommentaryFanLabel": "None"
+      },
+      "listedCount": 0,
+      "location": "",
+      "mediaCount": 0,
+      "misc": {
+        "advertising": {
+          "accountType": "none",
+          "serviceLevels": []
+        },
+        "blocking": false,
+        "defaultProfileImage": false,
+        "followedBy": false,
+        "following": false,
+        "isTranslator": false,
+        "tipjarSettings": {},
+        "withheldInCountries": []
+      },
+      "name": "MDC",
+      "pinnedTweet": null,
+      "pinnedTweets": [],
+      "professional": null,
+      "profileBanner": null,
+      "profileImage": "https://abs.twimg.com/sticky/default_profile_images/default_profile_normal.png",
+      "profilePicture": {
+        "original": "https://abs.twimg.com/sticky/default_profile_images/default_profile.png",
+        "shape": "Circle",
+        "url": "https://abs.twimg.com/sticky/default_profile_images/default_profile_normal.png"
+      },
+      "protected": false,
+      "stats": {
+        "followers": {
+          "fastFollowers": 0
+        },
+        "subscriptionsCount": null,
+        "subscriptionsHidden": null
+      },
+      "statusesCount": 0,
+      "url": null,
+      "username": "MDC_DEV",
+      "userName": "MDC_DEV",
+      "verification": {
+        "verified": false,
+        "verifiedType": null
+      }
+    },
+    "urls": [],
+    "user": {
+      "banner": null,
+      "birthdate": {},
+      "createdAt": null,
+      "createdAtTimestamp": null,
+      "description": "",
+      "favouritesCount": 0,
+      "followersCount": 0,
+      "followingsCount": 0,
+      "fullName": "MDC",
+      "id": "1046126975478374402",
+      "isProtected": false,
+      "isVerified": false,
+      "labels": {
+        "parodyCommentaryFanLabel": "None"
+      },
+      "listedCount": 0,
+      "location": "",
+      "mediaCount": 0,
+      "misc": {
+        "advertising": {
+          "accountType": "none",
+          "serviceLevels": []
+        },
+        "blocking": false,
+        "defaultProfileImage": false,
+        "followedBy": false,
+        "following": false,
+        "isTranslator": false,
+        "tipjarSettings": {},
+        "withheldInCountries": []
+      },
+      "name": "MDC",
+      "pinnedTweet": null,
+      "pinnedTweets": [],
+      "professional": null,
+      "profileBanner": null,
+      "profileImage": "https://abs.twimg.com/sticky/default_profile_images/default_profile_normal.png",
+      "profilePicture": {
+        "original": "https://abs.twimg.com/sticky/default_profile_images/default_profile.png",
+        "shape": "Circle",
+        "url": "https://abs.twimg.com/sticky/default_profile_images/default_profile_normal.png"
+      },
+      "protected": false,
+      "stats": {
+        "followers": {
+          "fastFollowers": 0
+        },
+        "subscriptionsCount": null,
+        "subscriptionsHidden": null
+      },
+      "statusesCount": 0,
+      "url": null,
+      "username": "MDC_DEV",
+      "userName": "MDC_DEV",
+      "verification": {
+        "verified": false,
+        "verifiedType": null
+      }
+    },
+    "userMentions": [],
+    "viewCount": 61,
+    "visibility": {
+      "appealable": null,
+      "interstitial": null,
+      "limited": false,
+      "mediaInterstitial": null,
+      "notice": null,
+      "nudges": []
+    }
+  },
+  {
+    "bookmarkCount": 0,
+    "card": null,
+    "cardDetails": null,
+    "communityId": null,
+    "communityNote": null,
+    "conversationId": null,
+    "createdAt": null,
+    "createdAtTimestamp": null,
+    "cta": null,
+    "editControl": {
+      "_IsEditControl": "EditControlInitial",
+      "_Typename": "EditControlInitial",
+      "editTweetIds": [
+        "2131241029705629857"
+      ]
+    },
+    "engagement": {
+      "bookmarked": false,
+      "downvoted": false,
+      "liked": false,
+      "retweeted": false
+    },
+    "entities": {
+      "hashtags": [],
+      "mentionedUsers": [],
+      "urls": []
+    },
+    "fullText": "@CharlieHazbinPe Holas https://t.co/t7xyYAlaGX",
+    "hashtags": [],
+    "id": "2131241029705629857",
+    "inReplyToScreenName": null,
+    "inReplyToStatusId": "2131157624309633268",
+    "inReplyToUserId": "2042038768232701952",
+    "isNoteTweet": false,
+    "labels": {
+      "aiGenerated": false,
+      "aiGeneratedSource": null,
+      "grokImagine": false,
+      "madeWithGrok": false,
+      "nsfw": false,
+      "paidPartnership": false,
+      "promoted": false,
+      "sensitiveReasons": [],
+      "visibilityLimited": false
+    },
+    "lang": null,
+    "likeCount": 0,
+    "limitedActions": [],
+    "media": [
+      {
+        "id": "2131241014807441409",
+        "idStr": "2131241014807441409",
+        "mediaUrlHttps": "https://pbs.twimg.com/media/HZOwaUJXMAEVKoX.jpg",
+        "originalInfo": {
+          "height": 1077,
+          "width": 1920
+        },
+        "rawType": "photo",
+        "type": "PHOTO",
+        "url": "https://pbs.twimg.com/media/HZOwaUJXMAEVKoX.jpg"
+      }
+    ],
+    "misc": {
+      "grokTranslation": null,
+      "isTranslatable": false,
+      "possiblySensitive": false,
+      "withheldCopyright": false,
+      "withheldInCountries": []
+    },
+    "poll": null,
+    "quoteCount": 0,
+    "replyCount": 0,
+    "replyTo": "2131157624309633268",
+    "retweetCount": 0,
+    "source": null,
+    "stats": {
+      "bookmarks": 0,
+      "likes": 0,
+      "quotes": 0,
+      "replies": 0,
+      "retweets": 0,
+      "views": 29
+    },
+    "subscriberOnly": false,
+    "subscription": null,
+    "text": "@CharlieHazbinPe Holas https://t.co/t7xyYAlaGX",
+    "tweetBy": {
+      "banner": null,
+      "birthdate": {},
+      "createdAt": null,
+      "createdAtTimestamp": null,
+      "description": "",
+      "favouritesCount": 0,
+      "followersCount": 0,
+      "followingsCount": 0,
+      "fullName": "MDC",
+      "id": "1046126975478374402",
+      "isProtected": false,
+      "isVerified": false,
+      "labels": {
+        "parodyCommentaryFanLabel": "None"
+      },
+      "listedCount": 0,
+      "location": "",
+      "mediaCount": 0,
+      "misc": {
+        "advertising": {
+          "accountType": "none",
+          "serviceLevels": []
+        },
+        "blocking": false,
+        "defaultProfileImage": false,
+        "followedBy": false,
+        "following": false,
+        "isTranslator": false,
+        "tipjarSettings": {},
+        "withheldInCountries": []
+      },
+      "name": "MDC",
+      "pinnedTweet": null,
+      "pinnedTweets": [],
+      "professional": null,
+      "profileBanner": null,
+      "profileImage": "https://abs.twimg.com/sticky/default_profile_images/default_profile_normal.png",
+      "profilePicture": {
+        "original": "https://abs.twimg.com/sticky/default_profile_images/default_profile.png",
+        "shape": "Circle",
+        "url": "https://abs.twimg.com/sticky/default_profile_images/default_profile_normal.png"
+      },
+      "protected": false,
+      "stats": {
+        "followers": {
+          "fastFollowers": 0
+        },
+        "subscriptionsCount": null,
+        "subscriptionsHidden": null
+      },
+      "statusesCount": 0,
+      "url": null,
+      "username": "MDC_DEV",
+      "userName": "MDC_DEV",
+      "verification": {
+        "verified": false,
+        "verifiedType": null
+      }
+    },
+    "urls": [],
+    "user": {
+      "banner": null,
+      "birthdate": {},
+      "createdAt": null,
+      "createdAtTimestamp": null,
+      "description": "",
+      "favouritesCount": 0,
+      "followersCount": 0,
+      "followingsCount": 0,
+      "fullName": "MDC",
+      "id": "1046126975478374402",
+      "isProtected": false,
+      "isVerified": false,
+      "labels": {
+        "parodyCommentaryFanLabel": "None"
+      },
+      "listedCount": 0,
+      "location": "",
+      "mediaCount": 0,
+      "misc": {
+        "advertising": {
+          "accountType": "none",
+          "serviceLevels": []
+        },
+        "blocking": false,
+        "defaultProfileImage": false,
+        "followedBy": false,
+        "following": false,
+        "isTranslator": false,
+        "tipjarSettings": {},
+        "withheldInCountries": []
+      },
+      "name": "MDC",
+      "pinnedTweet": null,
+      "pinnedTweets": [],
+      "professional": null,
+      "profileBanner": null,
+      "profileImage": "https://abs.twimg.com/sticky/default_profile_images/default_profile_normal.png",
+      "profilePicture": {
+        "original": "https://abs.twimg.com/sticky/default_profile_images/default_profile.png",
+        "shape": "Circle",
+        "url": "https://abs.twimg.com/sticky/default_profile_images/default_profile_normal.png"
+      },
+      "protected": false,
+      "stats": {
+        "followers": {
+          "fastFollowers": 0
+        },
+        "subscriptionsCount": null,
+        "subscriptionsHidden": null
+      },
+      "statusesCount": 0,
+      "url": null,
+      "username": "MDC_DEV",
+      "userName": "MDC_DEV",
+      "verification": {
+        "verified": false,
+        "verifiedType": null
+      }
+    },
+    "userMentions": [],
+    "viewCount": 29,
+    "visibility": {
+      "appealable": null,
+      "interstitial": null,
+      "limited": false,
+      "mediaInterstitial": null,
+      "notice": null,
+      "nudges": []
+    }
+  }
+]

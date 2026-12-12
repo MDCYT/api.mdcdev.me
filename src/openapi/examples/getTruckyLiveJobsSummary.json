@@ -1,0 +1,15 @@
+{
+  "fetchedAt": "2026-12-11T12:00:00.000Z",
+  "days": 7,
+  "companiesSourceRequested": "all",
+  "companiesSourceUsed": "all",
+  "truckyRequestConfig": {
+    "companyBatchSize": 4,
+    "explicitProxiesCount": 0,
+    "useProxyPool": false,
+    "proxyPoolSize": 0
+  },
+  "companiesProcessed": 5,
+  "totalJobs": 1,
+  "errorsCount": 0
+}

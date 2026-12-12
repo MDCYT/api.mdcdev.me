@@ -426,7 +426,8 @@ router.get('/:username/watched', limit, async (req, res) => {
         }
     }
 
-    data = data.data;
+    // GitHub can answer 204 with an empty body instead of []
+    data = Array.isArray(data.data) ? data.data : [];
 
     //Fow every owner, format the data
     data = data.map(repo => {

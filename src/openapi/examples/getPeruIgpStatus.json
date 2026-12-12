@@ -1,0 +1,16 @@
+{
+  "success": true,
+  "updateStatus": {
+    "isUpdating": false,
+    "lastUpdateTime": null,
+    "lastSuccessfulUpdate": null,
+    "error": null,
+    "updateIntervalMinutes": 15
+  },
+  "database": {
+    "totalRecords": 860,
+    "lastUpdate": "2026-12-12T16:10:54.000Z",
+    "lastEarthquake": "2026-12-12T16:05:28.000Z"
+  },
+  "timestamp": "2026-12-12T21:00:48.902Z"
+}

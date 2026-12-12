@@ -1,0 +1,30 @@
+{
+  "ok": true,
+  "jobs": [
+    {
+      "id": 8842137,
+      "status": "in_progress",
+      "publicUrl": "https://hub.truckyapp.com/job/8842137",
+      "source": {
+        "cityId": "lima",
+        "name": "Lima"
+      },
+      "destination": {
+        "cityId": "cusco",
+        "name": "Cusco"
+      },
+      "cargo": {
+        "id": "machinery",
+        "name": "Machinery"
+      },
+      "plannedDistanceKm": 1105,
+      "companyId": 41407,
+      "driver": {
+        "id": 901234,
+        "name": "PeruDriver01"
+      },
+      "startedAt": "2026-12-11T12:00:00.000Z",
+      "updatedAt": "2026-12-11T12:00:00.000Z"
+    }
+  ]
+}

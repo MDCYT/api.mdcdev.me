@@ -1,0 +1,27 @@
+{
+  "distritos": [
+    {
+      "code": "150101",
+      "departamento": "15",
+      "name": "Lima",
+      "provincia": "1501"
+    },
+    {
+      "code": "150102",
+      "departamento": "15",
+      "name": "Ancon",
+      "provincia": "1501"
+    },
+    {
+      "code": "150103",
+      "departamento": "15",
+      "name": "Ate",
+      "provincia": "1501"
+    }
+  ],
+  "provincia": {
+    "code": "1501",
+    "departamento": "15",
+    "name": "Lima"
+  }
+}

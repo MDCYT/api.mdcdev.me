@@ -1,0 +1,206 @@
+[
+  {
+    "buckets": [
+      0,
+      1
+    ],
+    "creationDate": 1677008139,
+    "defaultConfig": {
+      "enabled": false
+    },
+    "description": [
+      "Control",
+      "Treatment 1: enabled"
+    ],
+    "hash": 785391472,
+    "id": "2023-01_global_display_names",
+    "rollout": {
+      "overrides": [],
+      "overridesFormatted": [
+        {
+          "filters": [
+            {
+              "flags": [
+                1
+              ],
+              "type": "user_flag"
+            },
+            {
+              "id": "2023-01_global_display_names",
+              "type": "experiment_enabled"
+            }
+          ],
+          "position": [
+            {
+              "bucket": 1,
+              "rollouts": [
+                {
+                  "end": 10000,
+                  "start": 0
+                }
+              ],
+              "treatment": "Treatment 1: enabled"
+            }
+          ]
+        }
+      ],
+      "populations": [
+        {
+          "filters": [],
+          "position": [
+            {
+              "bucket": -1,
+              "rollouts": [
+                {
+                  "end": 10000,
+                  "start": 0
+                }
+              ],
+              "treatment": "None"
+            }
+          ]
+        }
+      ],
+      "revision": 0
+    },
+    "title": "Global Display Name",
+    "type": "user"
+  },
+  {
+    "buckets": [
+      0,
+      1,
+      2
+    ],
+    "creationDate": 1647455859,
+    "defaultConfig": {
+      "canShow": true,
+      "favoritesEnabled": false
+    },
+    "description": [
+      "Control",
+      "Treatment 1: It is on.",
+      "Treatment 2: It is forced off"
+    ],
+    "hash": 1134868932,
+    "id": "2021-09_favorites_server",
+    "rollout": {
+      "overrides": [],
+      "overridesFormatted": [
+        {
+          "filters": [
+            {
+              "flags": [
+                1
+              ],
+              "type": "user_flag"
+            },
+            {
+              "id": "2021-09_favorites_server",
+              "type": "experiment_enabled"
+            }
+          ],
+          "position": [
+            {
+              "bucket": 1,
+              "rollouts": [
+                {
+                  "end": 10000,
+                  "start": 0
+                }
+              ],
+              "treatment": "Treatment 1: It is on."
+            }
+          ]
+        }
+      ],
+      "populations": [
+        {
+          "filters": [],
+          "position": [
+            {
+              "bucket": -1,
+              "rollouts": [
+                {
+                  "end": 10000,
+                  "start": 0
+                }
+              ],
+              "treatment": "None"
+            }
+          ]
+        }
+      ],
+      "revision": 0
+    },
+    "title": "Enable fancy super-alpha favorites server.",
+    "type": "user"
+  },
+  {
+    "buckets": [
+      0,
+      1
+    ],
+    "creationDate": 1657226585,
+    "defaultConfig": {
+      "enabled": false
+    },
+    "description": [
+      "Control",
+      "Treatment 1: Show Channel Highlights"
+    ],
+    "hash": 4169687140,
+    "id": "2022-07_channel_highlights",
+    "rollout": {
+      "overrides": [],
+      "overridesFormatted": [
+        {
+          "filters": [
+            {
+              "flags": [
+                1
+              ],
+              "type": "user_flag"
+            },
+            {
+              "id": "2022-07_channel_highlights",
+              "type": "experiment_enabled"
+            }
+          ],
+          "position": [
+            {
+              "bucket": 1,
+              "rollouts": [
+                {
+                  "end": 10000,
+                  "start": 0
+                }
+              ],
+              "treatment": "Treatment 1: Show Channel Highlights"
+            }
+          ]
+        }
+      ],
+      "populations": [
+        {
+          "filters": [],
+          "position": [
+            {
+              "bucket": -1,
+              "rollouts": [
+                {
+                  "end": 10000,
+                  "start": 0
+                }
+              ],
+              "treatment": "None"
+            }
+          ]
+        }
+      ],
+      "revision": 0
+    },
+    "title": "Channel Highlights",
+    "type": "user"
+  }
+]

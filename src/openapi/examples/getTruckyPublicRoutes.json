@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "routes": [
+    {
+      "source": "Lima",
+      "destination": "Cusco",
+      "jobs": 34,
+      "totalKm": 37570
+    }
+  ],
+  "timestamp": 1780651200,
+  "timestampHuman": "2026-12-11T12:00:00.000Z"
+}

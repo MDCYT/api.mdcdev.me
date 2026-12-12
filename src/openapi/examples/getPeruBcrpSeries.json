@@ -1,0 +1,22 @@
+{
+  "code": "PD04639PD",
+  "data": [
+    {
+      "label": "01.Dic.26",
+      "period": "2026-12-01",
+      "value": 3.468
+    },
+    {
+      "label": "02.Dic.26",
+      "period": "2026-12-02",
+      "value": 3.471
+    },
+    {
+      "label": "03.Dic.26",
+      "period": "2026-12-03",
+      "value": 3.473
+    }
+  ],
+  "name": "Tipo de cambio - TC Sistema bancario SBS (S/ por US$) - Compra",
+  "title": "Tipo de cambio"
+}

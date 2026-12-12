@@ -1,0 +1,59 @@
+{
+  "message": "API de Sismos del IGP Perú",
+  "description": "Obtén información sobre sismos registrados por el Instituto Geofísico del Perú",
+  "endpoints": {
+    "GET /": "Documentación de este API (esta respuesta)",
+    "GET /earthquakes": "Obtiene sismos recientes (default: últimas 24 horas)",
+    "GET /earthquakes/latest": "Obtiene el último sismo registrado",
+    "GET /earthquakes/:code": "Obtiene detalles de un sismo específico por código",
+    "GET /earthquakes/reference/:reference": "Obtiene sismos por referencia/región",
+    "GET /earthquakes/significant": "Obtiene sismos significativos (magnitud >= 4.0)",
+    "POST /earthquakes/update": "Actualiza manualmente los sismos (emergencia)",
+    "GET /status": "Estado de las actualizaciones automáticas"
+  },
+  "parameters": {
+    "GET /earthquakes": {
+      "rango": "horas | dias (default: horas)",
+      "cantidad": "número de horas o días (default: 24)",
+      "magnitud_minima": "magnitud mínima a filtrar (optional)"
+    },
+    "GET /earthquakes/significant": {
+      "magnitud_minima": "magnitud mínima (default: 4.0)"
+    },
+    "GET /earthquakes/reference/:reference": {
+      "horas": "rango en horas para la búsqueda (default: 72)"
+    }
+  },
+  "examples": {
+    "Últimas 24 horas": "/earthquakes",
+    "Últimas 48 horas": "/earthquakes?rango=horas&cantidad=48",
+    "Últimos 7 días": "/earthquakes?rango=dias&cantidad=7",
+    "Últimos 30 días": "/earthquakes?rango=dias&cantidad=30",
+    "Magnitud >= 5.0 últimas 24h": "/earthquakes?magnitud_minima=5.0",
+    "Último sismo": "/earthquakes/latest",
+    "Detalles de sismo": "/earthquakes/2026-0100",
+    "Sismos en Lima": "/earthquakes/reference/Lima",
+    "Sismos significativos": "/earthquakes/significant"
+  },
+  "updateStatus": {
+    "configuration": {
+      "updateIntervalMinutes": 15,
+      "lastUpdateTime": null,
+      "isUpdating": false
+    },
+    "updateInfo": {
+      "lastSuccessfulUpdate": null,
+      "error": null
+    }
+  },
+  "database": {
+    "table": "earthquakes",
+    "fields": [
+      "code",
+      "codes",
+      "report_number"
+    ]
+  },
+  "igpApiSource": "https://ultimosismo.igp.gob.pe/api/ultimo-sismo",
+  "timestamp": "2026-12-12T21:00:40.189Z"
+}

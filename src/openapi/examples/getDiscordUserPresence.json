@@ -1,0 +1,25 @@
+{
+  "activeOn": {
+    "desktop": true,
+    "embedded": false,
+    "mobile": false,
+    "vr": false,
+    "web": false
+  },
+  "activities": [],
+  "customStatus": {
+    "emoji": {
+      "animated": true,
+      "id": "1003079404840304701",
+      "name": "haxeeyes",
+      "url": "https://cdn.discordapp.com/emojis/1003079404840304701.gif"
+    },
+    "text": "toyhou.se/mdc"
+  },
+  "id": "1103388964485869609",
+  "kv": {
+    "disponibilidad": "0"
+  },
+  "spotify": null,
+  "status": "online"
+}

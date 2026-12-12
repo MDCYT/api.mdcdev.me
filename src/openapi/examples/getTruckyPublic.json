@@ -1,0 +1,10 @@
+{
+  "message": "API publica de Trucky para PeruServer",
+  "endpoints": {
+    "/companies": "Lista publica de empresas registradas",
+    "/companies/:companyId": "Informacion publica de una empresa",
+    "/users/top": "Top de usuarios por empresa en kilometros",
+    "/users/ranking": "Ranking global de usuarios en kilometros",
+    "/routes": "Rutas de una o varias empresas"
+  }
+}

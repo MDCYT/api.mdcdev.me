@@ -1,0 +1,220 @@
+{
+  "success": true,
+  "count": 39,
+  "range": "ultimas 24 hora(s)",
+  "data": [
+    {
+      "id": 225,
+      "sinpad_id": "COEN-6924",
+      "event_type": "VIENTOS FUERTES",
+      "description": "VIENTOS FUERTES",
+      "department": "CAJAMARCA",
+      "province": "CHOTA",
+      "district": "LLAMA",
+      "latitude": "-6.56177585",
+      "longitude": "-79.18185908",
+      "occurred_at": "2054-08-27T05:32:00.000Z",
+      "raw": {
+        "type": "Feature",
+        "properties": {
+          "image": "",
+          "document": "https://coen.indeci.gob.pe/api/v2/mer/files/view?key=mer/2024/9/1728326926644.pdf",
+          "documentName": "REPORTE COMPLEMENTARIO N.º 9705 - 7OCT2024 - VIENTOS FUERTES EN EL DISTRITO DE LLAMA - CAJAMARCA (2).pdf",
+          "id": 6924,
+          "Icono": "https://coen.indeci.gob.pe/mer/assets/img/dangers/mini/56.png",
+          "Fecha de ocurrencia": "2024-08-21T10:04:00.000Z",
+          "Fecha de actualización": "2024-10-07T12:10:00.000Z",
+          "Fecha de registro": "2054-08-27T00:32:00.000Z",
+          "Estado de incendio": null,
+          "Hechos": "<p><span>Se registraron\nvientos fuertes que causaron daños a viviendas e infraestructura educativa en las\nlocalidades de <span>Limoncarro,\nSuchcha, Izco, Checopon y Cureña</span>, distrito de Llama, provincia de Chota.</span></p>",
+          "Código SINPAD": null,
+          "Daños": "<p>1.- Daños personales<br>  - 40 personas afectadas<br>2.- Daños materiales<br>  - 30 viviendas afectadas<br>  - 1.IE afectada<br><br></p>",
+          "Acción de respuesta": "<p><strong><u><span>Municipalidad distrital de Llama</span></u></strong></p>\n\n<p><span>El jefe de la Oficina de Gestión del\nRiesgo de Desastres, informó que:</span></p>\n<p><span><span>·</span></span><span><span>&nbsp;</span>7/10/2024</span></p>\n<p><span><span>-<span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\n</span></span></span><span>La entrega de Bienes de Ayuda\nHumanitaria (BAH) se realizará en el mediano plazo en vista que el gobierno\nlocal en la actualidad no dispone de recursos disponibles.</spa…",
+          "Tipo de peligro": "3300 VIENTOS FUERTES",
+          "Fondo de emergencia": "#F3F781",
+          "Código del tipo de peligro": 56,
+          "Departamento": "CAJAMARCA",
+          "Provincia": "CHOTA",
+          "Distrito": "LLAMA"
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -79.18185908338809,
+            -6.5617758488179225
+          ]
+        },
+        "attributes": {
+          "IDE_SINPAD": "COEN-6924",
+          "OBJECTID": 6924,
+          "FENOMENO": "VIENTOS FUERTES",
+          "DESCRIPCION": "Se registraron vientos fuertes que causaron daños a viviendas e infraestructura educativa en las localidades de Limoncarro, Suchcha, Izco, Checopon y Cureña , distrito de Llama, provincia de Chota.",
+          "DISTRITO": "LLAMA",
+          "PROVINCIA": "CHOTA",
+          "DEPARTAMENTO": "CAJAMARCA",
+          "REGION": "CAJAMARCA",
+          "FECHA": 2671403520000,
+          "NUM_POSY": -6.5617758488179225,
+          "NUM_POSX": -79.18185908338809
+        }
+      },
+      "created_at": "2026-12-12T07:46:04.000Z",
+      "updated_at": "2026-12-12T07:46:04.000Z",
+      "sinpad_code": "COEN-6924",
+      "type": "VIENTOS FUERTES",
+      "fenomeno": "VIENTOS FUERTES",
+      "hechos": "Se registraron vientos fuertes que causaron daños a viviendas e infraestructura educativa en las localidades de Limoncarro, Suchcha, Izco, Checopon y Cureña , distrito de Llama, provincia de Chota.",
+      "region": "CAJAMARCA",
+      "location": "LLAMA, CHOTA, CAJAMARCA",
+      "document": "https://coen.indeci.gob.pe/api/v2/mer/files/view?key=mer/2024/9/1728326926644.pdf",
+      "document_name": "REPORTE COMPLEMENTARIO N.º 9705 - 7OCT2024 - VIENTOS FUERTES EN EL DISTRITO DE LLAMA - CAJAMARCA (2).pdf",
+      "icon": "https://coen.indeci.gob.pe/mer/assets/img/dangers/mini/56.png"
+    },
+    {
+      "id": 223,
+      "sinpad_id": "240897",
+      "event_type": "VIENTOS FUERTES",
+      "description": "VIENTOS FUERTES",
+      "department": "HUANCAVELICA",
+      "province": "HUANCAVELICA",
+      "district": "NUEVO OCCORO",
+      "latitude": "-12.68164158",
+      "longitude": "-75.12074486",
+      "occurred_at": "2035-08-08T15:50:00.000Z",
+      "raw": {
+        "type": "Feature",
+        "properties": {
+          "image": "",
+          "document": "https://coen.indeci.gob.pe/api/v2/mer/files/view?key=mer/2025/7/1755733510938.pdf",
+          "documentName": "REPORTE COMPLEMENTARIO N.º 8593 - 20AGOS2025 - VIENTOS FUERTES EN EL DISTRITO DE NUEVO OCCORO - HUANCAVELICA(2).pdf",
+          "id": 13906,
+          "Icono": "https://coen.indeci.gob.pe/mer/assets/img/dangers/mini/56.png",
+          "Fecha de ocurrencia": "2025-08-06T18:00:00.000Z",
+          "Fecha de actualización": "2025-08-20T18:45:00.000Z",
+          "Fecha de registro": "2035-08-08T10:50:00.000Z",
+          "Estado de incendio": null,
+          "Hechos": "<p><span>Se registro vientos fuertes\nque ocasionaron daños materiales (vivienda) en la localidad de Huyllaccasa,\ndistrito de Nuevo Occoro, provincia del Huancavelica</span></p>",
+          "Código SINPAD": "240897",
+          "Daños": "<b>VIDA Y SALUD (PERSONA)</b><br><ul><li>AFECTADOS: 1 </li></ul><b>VIVIENDAS</b><br><ul><li>VIVIENDA AFECTADA: 1 </li></ul>",
+          "Acción de respuesta": "<p><strong><u><span>Gobierno\nRegional de Huancavelica</span></u></strong></p>\n\n<p><span>El\nCentro de Operaciones de Emergencia Regional de Huancavelica, <span>mediante su </span></span><span>REPORTE\nCOMPLEMENTARIO N° 597. 20-08-2025/COER-HVCA/10:50 HORAS (Reporte 02)</span><span>, informó que:</span></p>\n<p><span><span>·</span></span><span>20/8/2025</span></p>\n<p><span><span>-<span>&nbsp; </span></span></span><span>La emergencia ha sido atendida el COER Huancavelica\nsolicita el cierre del presen…",
+          "Tipo de peligro": "3300 VIENTOS FUERTES",
+          "Fondo de emergencia": "#F3F781",
+          "Código del tipo de peligro": 56,
+          "Departamento": "HUANCAVELICA",
+          "Provincia": "HUANCAVELICA",
+          "Distrito": "NUEVO OCCORO"
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -75.12074485516925,
+            -12.681641581328693
+          ]
+        },
+        "attributes": {
+          "IDE_SINPAD": "240897",
+          "OBJECTID": 13906,
+          "FENOMENO": "VIENTOS FUERTES",
+          "DESCRIPCION": "Se registro vientos fuertes que ocasionaron daños materiales (vivienda) en la localidad de Huyllaccasa, distrito de Nuevo Occoro, provincia del Huancavelica",
+          "DISTRITO": "NUEVO OCCORO",
+          "PROVINCIA": "HUANCAVELICA",
+          "DEPARTAMENTO": "HUANCAVELICA",
+          "REGION": "HUANCAVELICA",
+          "FECHA": 2070183000000,
+          "NUM_POSY": -12.681641581328693,
+          "NUM_POSX": -75.12074485516925
+        }
+      },
+      "created_at": "2026-12-12T07:46:04.000Z",
+      "updated_at": "2026-12-12T07:46:04.000Z",
+      "sinpad_code": "240897",
+      "type": "VIENTOS FUERTES",
+      "fenomeno": "VIENTOS FUERTES",
+      "hechos": "Se registro vientos fuertes que ocasionaron daños materiales (vivienda) en la localidad de Huyllaccasa, distrito de Nuevo Occoro, provincia del Huancavelica",
+      "region": "HUANCAVELICA",
+      "location": "NUEVO OCCORO, HUANCAVELICA",
+      "document": "https://coen.indeci.gob.pe/api/v2/mer/files/view?key=mer/2025/7/1755733510938.pdf",
+      "document_name": "REPORTE COMPLEMENTARIO N.º 8593 - 20AGOS2025 - VIENTOS FUERTES EN EL DISTRITO DE NUEVO OCCORO - HUANCAVELICA(2).pdf",
+      "icon": "https://coen.indeci.gob.pe/mer/assets/img/dangers/mini/56.png"
+    },
+    {
+      "id": 224,
+      "sinpad_id": "216007",
+      "event_type": "INUNDACION",
+      "description": "INUNDACIONES POR DESBORDE RÍOS (FLUVIAL)",
+      "department": "SAN MARTIN",
+      "province": "PICOTA",
+      "district": "SAN CRISTOBAL",
+      "latitude": "-6.98640292",
+      "longitude": "-76.41985389",
+      "occurred_at": "2029-01-29T22:40:00.000Z",
+      "raw": {
+        "type": "Feature",
+        "properties": {
+          "image": "",
+          "document": "https://coen.indeci.gob.pe/api/v2/mer/files/view?key=mer/2025/0/1738202725986.pdf",
+          "documentName": "INFORME DE EMERGENCIA N.º 0091 - 29ENE2025 - INUNDACIÓN POR DESBORDE DE RÍO EN EL DISTRITO DE SAN CRISTÓBAL - SAN MARTÍN (2).pdf",
+          "id": 9384,
+          "Icono": "https://coen.indeci.gob.pe/mer/assets/img/dangers/mini/48.png",
+          "Fecha de ocurrencia": "2024-12-17T19:00:00.000Z",
+          "Fecha de actualización": "2025-01-29T17:40:00.000Z",
+          "Fecha de registro": "2029-01-29T17:40:00.000Z",
+          "Estado de incendio": null,
+          "Hechos": "<p><span>A consecuencia de las\nlluvias intensas se produjo el incremento del caudal y posterior desborde del río\nHuallaga ocasionando inundación que afectó a viviendas e infraestructura\neducativa en la localidad de Puerto Rico, distrito de San Cristóbal, provincia\nde Picota.</span></p>",
+          "Código SINPAD": "216007",
+          "Daños": "<b>VIDA Y SALUD (PERSONA)</b><br><ul><li>AFECTADOS: 99 </li></ul><b>VIVIENDAS</b><br><ul><li>VIVIENDA AFECTADA: 31 </li></ul>",
+          "Acción de respuesta": "<p class=\"MsoNormal\" style=\"font-size: 15px; font-family: Calibri, sans-serif; margin: 0px 8px 0px 19px; text-align: justify; text-indent: 28px; line-height: normal;\"><strong><u><span style=\"font-family: Arial, sans-serif;\">REGIONAL</span></u></strong><br><strong><u><span style=\"font-family: Arial, sans-serif;\">Gobierno Regional de San Martín</span></u></strong></p>\n\n\n\n\n\n\n\n<p class=\"Default\" style=\"font-size: 16px; font-family: Arial, sans-serif; color: black; margin: 0px 8px 0px 47px; text-alig…",
+          "Tipo de peligro": "3110 INUNDACIONES POR DESBORDE RÍOS (FLUVIAL) ",
+          "Fondo de emergencia": "#F3F781",
+          "Código del tipo de peligro": 48,
+          "Departamento": "SAN MARTIN",
+          "Provincia": "PICOTA",
+          "Distrito": "SAN CRISTOBAL"
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -76.4198538878009,
+            -6.986402924787565
+          ]
+        },
+        "attributes": {
+          "IDE_SINPAD": "216007",
+          "OBJECTID": 9384,
+          "FENOMENO": "INUNDACIONES POR DESBORDE RÍOS (FLUVIAL)",
+          "DESCRIPCION": "A consecuencia de las lluvias intensas se produjo el incremento del caudal y posterior desborde del río Huallaga ocasionando inundación que afectó a viviendas e infraestructura educativa en la localidad de Puerto Rico, distrito de San Cristóbal, provincia de Picota.",
+          "DISTRITO": "SAN CRISTOBAL",
+          "PROVINCIA": "PICOTA",
+          "DEPARTAMENTO": "SAN MARTIN",
+          "REGION": "SAN MARTIN",
+          "FECHA": 1864402800000,
+          "NUM_POSY": -6.986402924787565,
+          "NUM_POSX": -76.4198538878009
+        }
+      },
+      "created_at": "2026-12-12T07:46:04.000Z",
+      "updated_at": "2026-12-12T07:46:04.000Z",
+      "sinpad_code": "216007",
+      "type": "INUNDACION",
+      "fenomeno": "INUNDACIONES POR DESBORDE RÍOS (FLUVIAL)",
+      "hechos": "A consecuencia de las lluvias intensas se produjo el incremento del caudal y posterior desborde del río Huallaga ocasionando inundación que afectó a viviendas e infraestructura educativa en la localidad de Puerto Rico, distrito de San Cristóbal, provincia de Picota.",
+      "region": "SAN MARTIN",
+      "location": "SAN CRISTOBAL, PICOTA, SAN MARTIN",
+      "document": "https://coen.indeci.gob.pe/api/v2/mer/files/view?key=mer/2025/0/1738202725986.pdf",
+      "document_name": "INFORME DE EMERGENCIA N.º 0091 - 29ENE2025 - INUNDACIÓN POR DESBORDE DE RÍO EN EL DISTRITO DE SAN CRISTÓBAL - SAN MARTÍN (2).pdf",
+      "icon": "https://coen.indeci.gob.pe/mer/assets/img/dangers/mini/48.png"
+    }
+  ],
+  "source": "database",
+  "lastUpdate": {
+    "timestamp": "2026-12-12T13:58:04.000Z",
+    "totalRecords": 135
+  },
+  "updateStatus": {
+    "isUpdating": false,
+    "lastUpdateTime": null,
+    "lastSuccessfulUpdate": null,
+    "error": null
+  },
+  "timestamp": "2026-12-12T21:00:44.496Z"
+}

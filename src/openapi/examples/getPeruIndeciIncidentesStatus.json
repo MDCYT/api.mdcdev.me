@@ -1,0 +1,20 @@
+{
+  "success": true,
+  "updateStatus": {
+    "isUpdating": false,
+    "lastUpdateTime": null,
+    "lastSuccessfulUpdate": null,
+    "error": null,
+    "nextUpdateIn": "15 minutos"
+  },
+  "database": {
+    "lastUpdate": "2026-12-12T13:58:04.000Z",
+    "totalRecords": 135
+  },
+  "configuration": {
+    "defaultRangeHours": 24,
+    "maxRangeDays": 30,
+    "updateIntervalMinutes": 15
+  },
+  "timestamp": "2026-12-12T21:00:45.708Z"
+}

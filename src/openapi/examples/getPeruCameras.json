@@ -1,0 +1,47 @@
+{
+  "success": true,
+  "count": 30,
+  "baseUrl": "http://localhost:4200",
+  "data": [
+    {
+      "id": "1",
+      "nombre": "Cámara Av. Brasil con Av. Javier Prado - Magdalena del Mar",
+      "ubicacion": "Av. Brasil con Av. Javier Prado",
+      "direccion": "Av. Brasil, Magdalena del Mar 15086",
+      "latitud": -12.089892,
+      "longitud": -77.065907,
+      "estado": "Operativo",
+      "tipo": "Tráfico",
+      "distrito": "Magdalena del Mar",
+      "zona": "Oeste",
+      "proxyStream": "http://localhost:4200/v2/peru/cameras/1.m3u8"
+    },
+    {
+      "id": "2",
+      "nombre": "Cámara Av. Javier Prado Este - Santiago de Surco",
+      "ubicacion": "Av. Javier Prado Este con Av. Alfredo Benavides",
+      "direccion": "Av. Alfredo Benavides 5388, Santiago de Surco 15039",
+      "latitud": -12.1304994,
+      "longitud": -76.9843728,
+      "estado": "Operativo",
+      "tipo": "Tráfico",
+      "distrito": "Santiago de Surco",
+      "zona": "Sureste",
+      "proxyStream": "http://localhost:4200/v2/peru/cameras/2.m3u8"
+    },
+    {
+      "id": "3",
+      "nombre": "Cámara Av. Angamos Oeste - Surquillo",
+      "ubicacion": "Av. Angamos Oeste con Pasaje Capitán Romano",
+      "direccion": "Cuadra 20 cruce con Pasaje Capitán Romano - Surquillo",
+      "latitud": -12.1140183,
+      "longitud": -77.0380769,
+      "estado": "Operativo",
+      "tipo": "Tráfico",
+      "distrito": "Surquillo",
+      "zona": "Sureste",
+      "proxyStream": "http://localhost:4200/v2/peru/cameras/3.m3u8"
+    }
+  ],
+  "timestamp": "2026-12-12T21:00:53.804Z"
+}

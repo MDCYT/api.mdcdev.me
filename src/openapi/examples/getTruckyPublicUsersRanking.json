@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "pagination": {
+    "page": 1,
+    "limit": 100,
+    "total": 1,
+    "totalPages": 1
+  },
+  "items": [
+    {
+      "position": 1,
+      "userId": 901234,
+      "name": "PeruDriver01",
+      "companyId": 41407,
+      "km": 45210
+    }
+  ],
+  "timestamp": 1780651200,
+  "timestampHuman": "2026-12-11T12:00:00.000Z"
+}

@@ -1,0 +1,147 @@
+{
+  "success": true,
+  "count": 2,
+  "distrito": "Lima",
+  "data": [
+    {
+      "id": 213,
+      "sinpad_id": "COEN-24423",
+      "event_type": "INCENDIO",
+      "description": "INCENDIOS URBANOS",
+      "department": "LIMA",
+      "province": "LIMA",
+      "district": "LIMA",
+      "latitude": "-12.04650517",
+      "longitude": "-77.04128952",
+      "occurred_at": "2026-12-12T16:00:02.000Z",
+      "raw": {
+        "type": "Feature",
+        "properties": {
+          "image": "",
+          "document": "https://coen.indeci.gob.pe/api/v2/mer/files/view?key=mer/2026/11/1797041260027.pdf",
+          "documentName": "REPORTE PRELIMINAR N.º 1231 - 11DIC2026 - INCENDIO URBANO EN EL DISTRITO DE LIMA - LIMA.pdf",
+          "id": 24423,
+          "Icono": "https://coen.indeci.gob.pe/mer/assets/img/dangers/mini/16.png",
+          "Fecha de ocurrencia": "2026-12-11T19:42:00.000Z",
+          "Fecha de actualización": "2026-12-12T11:00:02.422Z",
+          "Fecha de registro": "2026-12-12T02:06:12.767Z",
+          "Estado de incendio": "active",
+          "Estado": "eactivated",
+          "Hechos": "<p><span style=\"font-size: 15px; line-height: 107%; font-family: Arial, sans-serif;\">Se registra un incendio\n    urbano que ocasiona daños materiales (local comercial) en el pasaje jirón\n    Paruro cruce con jirón Huallaga, distrito y provincia de Lima.</span></p>",
+          "Daños": "",
+          "Acción de respuesta": null,
+          "Tipo de peligro": "4100 INCENDIOS URBANOS",
+          "Fondo de emergencia": "#F7BE81",
+          "Código del tipo de peligro": 16,
+          "Departamento": "LIMA",
+          "Provincia": "LIMA",
+          "Distrito": "LIMA"
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -77.04128951538749,
+            -12.04650517026282
+          ]
+        },
+        "attributes": {
+          "IDE_SINPAD": "COEN-24423",
+          "OBJECTID": 24423,
+          "FENOMENO": "INCENDIOS URBANOS",
+          "DESCRIPCION": "Se registra un incendio urbano que ocasiona daños materiales (local comercial) en el pasaje jirón Paruro cruce con jirón Huallaga, distrito y provincia de Lima.",
+          "DISTRITO": "LIMA",
+          "PROVINCIA": "LIMA",
+          "DEPARTAMENTO": "LIMA",
+          "REGION": "LIMA",
+          "FECHA": 1797073202422,
+          "NUM_POSY": -12.04650517026282,
+          "NUM_POSX": -77.04128951538749
+        }
+      },
+      "created_at": "2026-12-12T07:46:04.000Z",
+      "updated_at": "2026-12-12T16:04:59.000Z",
+      "sinpad_code": "COEN-24423",
+      "type": "INCENDIO",
+      "fenomeno": "INCENDIOS URBANOS",
+      "hechos": "Se registra un incendio urbano que ocasiona daños materiales (local comercial) en el pasaje jirón Paruro cruce con jirón Huallaga, distrito y provincia de Lima.",
+      "region": "LIMA",
+      "location": "LIMA",
+      "document": "https://coen.indeci.gob.pe/api/v2/mer/files/view?key=mer/2026/11/1797041260027.pdf",
+      "document_name": "REPORTE PRELIMINAR N.º 1231 - 11DIC2026 - INCENDIO URBANO EN EL DISTRITO DE LIMA - LIMA.pdf",
+      "icon": "https://coen.indeci.gob.pe/mer/assets/img/dangers/mini/16.png"
+    },
+    {
+      "id": 68,
+      "sinpad_id": "COEN-24328",
+      "event_type": "INCENDIO",
+      "description": "INCENDIOS URBANOS",
+      "department": "LIMA",
+      "province": "LIMA",
+      "district": "LIMA",
+      "latitude": "-12.04650517",
+      "longitude": "-77.04128952",
+      "occurred_at": "2026-12-07T05:22:44.000Z",
+      "raw": {
+        "type": "Feature",
+        "properties": {
+          "image": "",
+          "document": "https://coen.indeci.gob.pe/api/v2/mer/files/view?key=mer/2026/11/1796602885054.pdf",
+          "documentName": "REPORTE COMPLEMENTARIO N.º 17029 - 6DIC2026 - INCENDIO URBANO EN EL DISTRITO DE LIMA CERCADO - LIMA (1).pdf",
+          "id": 24328,
+          "Icono": "https://coen.indeci.gob.pe/mer/assets/img/dangers/mini/16.png",
+          "Fecha de ocurrencia": "2026-12-06T12:59:00.000Z",
+          "Fecha de actualización": "2026-12-07T00:22:44.530Z",
+          "Fecha de registro": "2026-12-07T00:22:44.530Z",
+          "Estado de incendio": "extinguished",
+          "Estado": "eattended",
+          "Hechos": "<p><span>Se registró un incendio\nurbano que ocasionó daños materiales (vivienda) en el jirón Ancash N.° 1034 –\nInterior C, distrito de Lima Cercado, provincia de Lima</span></p>",
+          "Daños": "",
+          "Acción de respuesta": null,
+          "Tipo de peligro": "4100 INCENDIOS URBANOS",
+          "Fondo de emergencia": "#F7BE81",
+          "Código del tipo de peligro": 16,
+          "Departamento": "LIMA",
+          "Provincia": "LIMA",
+          "Distrito": "LIMA"
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -77.04128951538749,
+            -12.04650517026282
+          ]
+        },
+        "attributes": {
+          "IDE_SINPAD": "COEN-24328",
+          "OBJECTID": 24328,
+          "FENOMENO": "INCENDIOS URBANOS",
+          "DESCRIPCION": "Se registró un incendio urbano que ocasionó daños materiales (vivienda) en el jirón Ancash N.° 1034 – Interior C, distrito de Lima Cercado, provincia de Lima",
+          "DISTRITO": "LIMA",
+          "PROVINCIA": "LIMA",
+          "DEPARTAMENTO": "LIMA",
+          "REGION": "LIMA",
+          "FECHA": 1796602964530,
+          "NUM_POSY": -12.04650517026282,
+          "NUM_POSX": -77.04128951538749
+        }
+      },
+      "created_at": "2026-12-11T20:10:35.000Z",
+      "updated_at": "2026-12-12T07:57:39.000Z",
+      "sinpad_code": "COEN-24328",
+      "type": "INCENDIO",
+      "fenomeno": "INCENDIOS URBANOS",
+      "hechos": "Se registró un incendio urbano que ocasionó daños materiales (vivienda) en el jirón Ancash N.° 1034 – Interior C, distrito de Lima Cercado, provincia de Lima",
+      "region": "LIMA",
+      "location": "LIMA",
+      "document": "https://coen.indeci.gob.pe/api/v2/mer/files/view?key=mer/2026/11/1796602885054.pdf",
+      "document_name": "REPORTE COMPLEMENTARIO N.º 17029 - 6DIC2026 - INCENDIO URBANO EN EL DISTRITO DE LIMA CERCADO - LIMA (1).pdf",
+      "icon": "https://coen.indeci.gob.pe/mer/assets/img/dangers/mini/16.png"
+    }
+  ],
+  "source": "database",
+  "lastUpdate": {
+    "timestamp": "2026-12-12T13:58:04.000Z",
+    "totalRecords": 135
+  },
+  "timestamp": "2026-12-12T21:00:45.200Z"
+}

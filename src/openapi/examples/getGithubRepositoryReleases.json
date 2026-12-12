@@ -1,0 +1,36 @@
+{
+  "releases": [
+    {
+      "assets": [],
+      "author": {
+        "avatarUrl": "https://avatars.githubusercontent.com/in/15368?v=4",
+        "login": "github-actions[bot]"
+      },
+      "body": "## Commits\n- 6d8381b: Add Peru BCRP, holidays, ubigeo and SENAMHI endpoints (José Ortiz)",
+      "createdAt": "2026-12-12T20:22:00Z",
+      "draft": false,
+      "id": 479807249,
+      "name": "Development Build",
+      "prerelease": true,
+      "publishedAt": "2026-12-12T20:22:16Z",
+      "tagName": "latest-dev",
+      "url": "https://github.com/MDCYT/api.mdcdev.me/releases/tag/latest-dev"
+    },
+    {
+      "assets": [],
+      "author": {
+        "avatarUrl": "https://avatars.githubusercontent.com/u/67084442?v=4",
+        "login": "MDCYT"
+      },
+      "body": "**Full Changelog**: https://github.com/MDCYT/api.mdcdev.me/commits/v2.0.0-beta",
+      "createdAt": "2024-02-10T22:22:43Z",
+      "draft": false,
+      "id": 141513545,
+      "name": "2.0.0",
+      "prerelease": true,
+      "publishedAt": "2024-02-10T22:24:40Z",
+      "tagName": "v2.0.0-beta",
+      "url": "https://github.com/MDCYT/api.mdcdev.me/releases/tag/v2.0.0-beta"
+    }
+  ]
+}

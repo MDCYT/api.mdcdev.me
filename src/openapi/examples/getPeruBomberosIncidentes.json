@@ -1,0 +1,103 @@
+{
+  "success": true,
+  "count": 88,
+  "range": "últimas 24 hora(s)",
+  "data": [
+    {
+      "id": 7495,
+      "incident_id": "2026041779",
+      "incident_type": "MATERIALES PELIGROSOS (INCIDENTE) / FUGA GAS GLP Y OTROS GASES INFLAM / BALON DOMICILIARIO (10KG)",
+      "description": null,
+      "address": "AV. HUAROCHIRI (MELGAREJO) Nro. 939 - ATE",
+      "district": "ATE",
+      "province": null,
+      "department": null,
+      "latitude": "-12.05830000",
+      "longitude": "-76.94340000",
+      "occurred_at": "2026-12-13T01:37:24.000Z",
+      "raw": {
+        "id": "2026041779",
+        "numparte": "2026041779",
+        "tipo": "MATERIALES PELIGROSOS (INCIDENTE) / FUGA GAS GLP Y OTROS GASES INFLAM / BALON DOMICILIARIO (10KG)",
+        "ubicacion": "AV. HUAROCHIRI (MELGAREJO) Nro. 939 - ATE",
+        "distrito": "ATE",
+        "hora": "2026-12-12T20:37:24.000Z",
+        "latitud": -12.0583,
+        "longitud": -76.9434
+      },
+      "created_at": "2026-12-13T01:45:15.000Z",
+      "updated_at": "2026-12-13T01:45:15.000Z",
+      "report_number": "2026041779",
+      "type": "MATERIALES PELIGROSOS (INCIDENTE) / FUGA GAS GLP Y OTROS GASES INFLAM / BALON DOMICILIARIO (10KG)",
+      "location": "AV. HUAROCHIRI (MELGAREJO) Nro. 939 - ATE"
+    },
+    {
+      "id": 7496,
+      "incident_id": "2026041778",
+      "incident_type": "EMERGENCIA MEDICA / TRAUMATICAS / HERIDO POR CAIDA",
+      "description": null,
+      "address": "AV. TOMAS MARSANO (ATOCONGO) CRUCE CON AV. ANGAMOS ESTE (PRIMAVERA) SURQUILLO Nro. - SURQUILLO",
+      "district": "SURQUILLO",
+      "province": null,
+      "department": null,
+      "latitude": "-12.11250000",
+      "longitude": "-77.01280000",
+      "occurred_at": "2026-12-13T01:31:25.000Z",
+      "raw": {
+        "id": "2026041778",
+        "numparte": "2026041778",
+        "tipo": "EMERGENCIA MEDICA / TRAUMATICAS / HERIDO POR CAIDA",
+        "ubicacion": "AV. TOMAS MARSANO (ATOCONGO) CRUCE CON AV. ANGAMOS ESTE (PRIMAVERA) SURQUILLO Nro. - SURQUILLO",
+        "distrito": "SURQUILLO",
+        "hora": "2026-12-12T20:31:25.000Z",
+        "latitud": -12.1125,
+        "longitud": -77.0128
+      },
+      "created_at": "2026-12-13T01:45:15.000Z",
+      "updated_at": "2026-12-13T01:45:15.000Z",
+      "report_number": "2026041778",
+      "type": "EMERGENCIA MEDICA / TRAUMATICAS / HERIDO POR CAIDA",
+      "location": "AV. TOMAS MARSANO (ATOCONGO) CRUCE CON AV. ANGAMOS ESTE (PRIMAVERA) SURQUILLO Nro. - SURQUILLO"
+    },
+    {
+      "id": 7403,
+      "incident_id": "2026041777",
+      "incident_type": "ACCIDENTE VEHICULAR / PARTICULAR / DESPISTE DE MOTO",
+      "description": null,
+      "address": "AV. SAN LUIS Nro. 2200 - SAN BORJA",
+      "district": "SAN BORJA",
+      "province": null,
+      "department": null,
+      "latitude": "-12.09470000",
+      "longitude": "-76.99540000",
+      "occurred_at": "2026-12-13T01:18:59.000Z",
+      "raw": {
+        "id": "2026041777",
+        "numparte": "2026041777",
+        "tipo": "ACCIDENTE VEHICULAR / PARTICULAR / DESPISTE DE MOTO",
+        "ubicacion": "AV. SAN LUIS Nro. 2200 - SAN BORJA",
+        "distrito": "SAN BORJA",
+        "hora": "2026-12-12T20:18:59.000Z",
+        "latitud": -12.0947,
+        "longitud": -76.9954
+      },
+      "created_at": "2026-12-13T01:21:25.000Z",
+      "updated_at": "2026-12-13T01:21:25.000Z",
+      "report_number": "2026041777",
+      "type": "ACCIDENTE VEHICULAR / PARTICULAR / DESPISTE DE MOTO",
+      "location": "AV. SAN LUIS Nro. 2200 - SAN BORJA"
+    }
+  ],
+  "source": "database",
+  "lastUpdate": {
+    "timestamp": "2026-12-13T01:45:15.000Z",
+    "totalRecords": 265
+  },
+  "updateStatus": {
+    "isUpdating": false,
+    "lastUpdateTime": null,
+    "lastSuccessfulUpdate": null,
+    "error": null
+  },
+  "timestamp": "2026-12-12T21:00:42.208Z"
+}

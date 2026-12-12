@@ -1,0 +1,65 @@
+{
+  "images": [
+    {
+      "artists": [
+        "MDC"
+      ],
+      "characters": [
+        {
+          "name": "Victor",
+          "url": "https://toyhou.se/34071447.victor"
+        },
+        {
+          "name": "Sandra",
+          "url": "https://toyhou.se/34071407.sandra"
+        },
+        {
+          "name": "Jota",
+          "url": "https://toyhou.se/34070195.jota"
+        }
+      ],
+      "id": "103549678",
+      "imageUrl": "https://f2.toyhou.se/file/f2-toyhou-se/watermarks/103549678_ecPFqRYk3.png?1758923363",
+      "thumbnailUrl": "https://f2.toyhou.se/file/f2-toyhou-se/thumbnails/103549678_ecP.png?1758923363"
+    },
+    {
+      "artists": [
+        "MDC"
+      ],
+      "characters": [
+        {
+          "name": "Victor",
+          "url": "https://toyhou.se/34071447.victor"
+        },
+        {
+          "name": "Jota",
+          "url": "https://toyhou.se/34070195.jota"
+        },
+        {
+          "name": "Tilina",
+          "url": "https://toyhou.se/34061674.tilina"
+        }
+      ],
+      "id": "103549557",
+      "imageUrl": "https://f2.toyhou.se/file/f2-toyhou-se/watermarks/103549557_WXQiX8geC.png",
+      "thumbnailUrl": "https://f2.toyhou.se/file/f2-toyhou-se/thumbnails/103549557_WXQ.png"
+    },
+    {
+      "artists": [
+        "MDC"
+      ],
+      "characters": [
+        {
+          "name": "Mime",
+          "url": "https://toyhou.se/29646766.mime"
+        }
+      ],
+      "id": "89701745",
+      "imageUrl": "https://f2.toyhou.se/file/f2-toyhou-se/watermarks/89701745_UlU1TtkV0.png?1728568892",
+      "thumbnailUrl": "https://f2.toyhou.se/file/f2-toyhou-se/thumbnails/89701745_UlU_29646766.png?1728568892"
+    }
+  ],
+  "page": 1,
+  "totalPages": 1,
+  "username": "mdc"
+}

@@ -1,0 +1,25 @@
+{
+  "ok": true,
+  "companies": [
+    {
+      "company": {
+        "id": 41407,
+        "name": "Peru Server Logistics",
+        "tag": "PSL",
+        "publicUrl": "https://hub.truckyapp.com/company/41407",
+        "membersCount": 12,
+        "totalKm": 152340
+      },
+      "users": [
+        {
+          "position": 1,
+          "userId": 901234,
+          "name": "PeruDriver01",
+          "km": 45210
+        }
+      ]
+    }
+  ],
+  "timestamp": 1780651200,
+  "timestampHuman": "2026-12-11T12:00:00.000Z"
+}

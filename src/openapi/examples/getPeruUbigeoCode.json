@@ -1,0 +1,13 @@
+{
+  "code": "150122",
+  "departamento": {
+    "code": "15",
+    "name": "Lima"
+  },
+  "name": "Miraflores",
+  "provincia": {
+    "code": "1501",
+    "name": "Lima"
+  },
+  "type": "distrito"
+}

@@ -1,0 +1,476 @@
+{
+  "afkChannelId": null,
+  "afkTimeout": 300,
+  "applicationId": null,
+  "approximateMemberCount": 2166,
+  "approximatePresenceCount": 342,
+  "banner": "d3071c6e82ab75512ea213d4446e34d3",
+  "bannerURL": "https://cdn.discordapp.com/banners/949096817050648636/d3071c6e82ab75512ea213d4446e34d3.webp?size=1024",
+  "bannerURLs": {
+    "16": "https://cdn.discordapp.com/banners/949096817050648636/d3071c6e82ab75512ea213d4446e34d3.webp?size=16",
+    "32": "https://cdn.discordapp.com/banners/949096817050648636/d3071c6e82ab75512ea213d4446e34d3.webp?size=32",
+    "64": "https://cdn.discordapp.com/banners/949096817050648636/d3071c6e82ab75512ea213d4446e34d3.webp?size=64",
+    "128": "https://cdn.discordapp.com/banners/949096817050648636/d3071c6e82ab75512ea213d4446e34d3.webp?size=128",
+    "256": "https://cdn.discordapp.com/banners/949096817050648636/d3071c6e82ab75512ea213d4446e34d3.webp?size=256",
+    "512": "https://cdn.discordapp.com/banners/949096817050648636/d3071c6e82ab75512ea213d4446e34d3.webp?size=512",
+    "1024": "https://cdn.discordapp.com/banners/949096817050648636/d3071c6e82ab75512ea213d4446e34d3.webp?size=1024",
+    "2048": "https://cdn.discordapp.com/banners/949096817050648636/d3071c6e82ab75512ea213d4446e34d3.webp?size=2048",
+    "4096": "https://cdn.discordapp.com/banners/949096817050648636/d3071c6e82ab75512ea213d4446e34d3.webp?size=4096"
+  },
+  "createdAt": "2022-03-04T00:11:54.551Z",
+  "createdTimestamp": 1646352714551,
+  "defaultMessageNotifications": 1,
+  "description": "Estamos centrados en distintas áreas (orientado en mods y videojuegos) Aquí puedes conversar y publicar tus trabajos.",
+  "discoverySplash": "ceb86140ed2dd46c5077b61ca2ad5b30",
+  "discoverySplashURL": "https://cdn.discordapp.com/discovery-splashes/949096817050648636/ceb86140ed2dd46c5077b61ca2ad5b30.webp?size=1024",
+  "discoverySplashURLs": {
+    "16": "https://cdn.discordapp.com/discovery-splashes/949096817050648636/ceb86140ed2dd46c5077b61ca2ad5b30.webp?size=16",
+    "32": "https://cdn.discordapp.com/discovery-splashes/949096817050648636/ceb86140ed2dd46c5077b61ca2ad5b30.webp?size=32",
+    "64": "https://cdn.discordapp.com/discovery-splashes/949096817050648636/ceb86140ed2dd46c5077b61ca2ad5b30.webp?size=64",
+    "128": "https://cdn.discordapp.com/discovery-splashes/949096817050648636/ceb86140ed2dd46c5077b61ca2ad5b30.webp?size=128",
+    "256": "https://cdn.discordapp.com/discovery-splashes/949096817050648636/ceb86140ed2dd46c5077b61ca2ad5b30.webp?size=256",
+    "512": "https://cdn.discordapp.com/discovery-splashes/949096817050648636/ceb86140ed2dd46c5077b61ca2ad5b30.webp?size=512",
+    "1024": "https://cdn.discordapp.com/discovery-splashes/949096817050648636/ceb86140ed2dd46c5077b61ca2ad5b30.webp?size=1024",
+    "2048": "https://cdn.discordapp.com/discovery-splashes/949096817050648636/ceb86140ed2dd46c5077b61ca2ad5b30.webp?size=2048",
+    "4096": "https://cdn.discordapp.com/discovery-splashes/949096817050648636/ceb86140ed2dd46c5077b61ca2ad5b30.webp?size=4096"
+  },
+  "embedChannelId": "1108609661877366835",
+  "embedEnabled": true,
+  "emojis": [
+    {
+      "animated": false,
+      "available": true,
+      "createdAt": {},
+      "createdTimestamp": 1683351734432,
+      "id": "1104281954133741609",
+      "managed": false,
+      "name": "purplejack",
+      "requireColons": true,
+      "roles": [],
+      "URL": "https://cdn.discordapp.com/emojis/1104281954133741609.png?size=1024",
+      "URLs": {
+        "16": "https://cdn.discordapp.com/emojis/1104281954133741609.png?size=16",
+        "32": "https://cdn.discordapp.com/emojis/1104281954133741609.png?size=32",
+        "64": "https://cdn.discordapp.com/emojis/1104281954133741609.png?size=64",
+        "128": "https://cdn.discordapp.com/emojis/1104281954133741609.png?size=128",
+        "256": "https://cdn.discordapp.com/emojis/1104281954133741609.png?size=256",
+        "512": "https://cdn.discordapp.com/emojis/1104281954133741609.png?size=512",
+        "1024": "https://cdn.discordapp.com/emojis/1104281954133741609.png?size=1024",
+        "2048": "https://cdn.discordapp.com/emojis/1104281954133741609.png?size=2048",
+        "4096": "https://cdn.discordapp.com/emojis/1104281954133741609.png?size=4096"
+      }
+    },
+    {
+      "animated": false,
+      "available": true,
+      "createdAt": {},
+      "createdTimestamp": 1683351734928,
+      "id": "1104281956214116354",
+      "managed": false,
+      "name": "staffbadge",
+      "requireColons": true,
+      "roles": [],
+      "URL": "https://cdn.discordapp.com/emojis/1104281956214116354.png?size=1024",
+      "URLs": {
+        "16": "https://cdn.discordapp.com/emojis/1104281956214116354.png?size=16",
+        "32": "https://cdn.discordapp.com/emojis/1104281956214116354.png?size=32",
+        "64": "https://cdn.discordapp.com/emojis/1104281956214116354.png?size=64",
+        "128": "https://cdn.discordapp.com/emojis/1104281956214116354.png?size=128",
+        "256": "https://cdn.discordapp.com/emojis/1104281956214116354.png?size=256",
+        "512": "https://cdn.discordapp.com/emojis/1104281956214116354.png?size=512",
+        "1024": "https://cdn.discordapp.com/emojis/1104281956214116354.png?size=1024",
+        "2048": "https://cdn.discordapp.com/emojis/1104281956214116354.png?size=2048",
+        "4096": "https://cdn.discordapp.com/emojis/1104281956214116354.png?size=4096"
+      }
+    },
+    {
+      "animated": true,
+      "available": true,
+      "createdAt": {},
+      "createdTimestamp": 1683351735744,
+      "id": "1104281959636676608",
+      "managed": false,
+      "name": "unactive",
+      "requireColons": true,
+      "roles": [],
+      "URL": "https://cdn.discordapp.com/emojis/1104281959636676608.webp?size=1024",
+      "URLs": {
+        "16": "https://cdn.discordapp.com/emojis/1104281959636676608.gif?size=16",
+        "32": "https://cdn.discordapp.com/emojis/1104281959636676608.gif?size=32",
+        "64": "https://cdn.discordapp.com/emojis/1104281959636676608.gif?size=64",
+        "128": "https://cdn.discordapp.com/emojis/1104281959636676608.gif?size=128",
+        "256": "https://cdn.discordapp.com/emojis/1104281959636676608.gif?size=256",
+        "512": "https://cdn.discordapp.com/emojis/1104281959636676608.gif?size=512",
+        "1024": "https://cdn.discordapp.com/emojis/1104281959636676608.gif?size=1024",
+        "2048": "https://cdn.discordapp.com/emojis/1104281959636676608.gif?size=2048",
+        "4096": "https://cdn.discordapp.com/emojis/1104281959636676608.gif?size=4096"
+      }
+    }
+  ],
+  "explicitContentFilter": 2,
+  "features": [
+    "AGE_VERIFICATION_LARGE_GUILD",
+    "ANIMATED_ICON",
+    "AUDIO_BITRATE_128_KBPS"
+  ],
+  "homeHeader": null,
+  "hubType": null,
+  "icon": "a_a0d87e2a2df77cab12db85aa1fe59408",
+  "iconURL": "https://cdn.discordapp.com/icons/949096817050648636/a_a0d87e2a2df77cab12db85aa1fe59408.gif?size=1024",
+  "iconURLs": {
+    "16": "https://cdn.discordapp.com/icons/949096817050648636/a_a0d87e2a2df77cab12db85aa1fe59408.gif?size=16",
+    "32": "https://cdn.discordapp.com/icons/949096817050648636/a_a0d87e2a2df77cab12db85aa1fe59408.gif?size=32",
+    "64": "https://cdn.discordapp.com/icons/949096817050648636/a_a0d87e2a2df77cab12db85aa1fe59408.gif?size=64",
+    "128": "https://cdn.discordapp.com/icons/949096817050648636/a_a0d87e2a2df77cab12db85aa1fe59408.gif?size=128",
+    "256": "https://cdn.discordapp.com/icons/949096817050648636/a_a0d87e2a2df77cab12db85aa1fe59408.gif?size=256",
+    "512": "https://cdn.discordapp.com/icons/949096817050648636/a_a0d87e2a2df77cab12db85aa1fe59408.gif?size=512",
+    "1024": "https://cdn.discordapp.com/icons/949096817050648636/a_a0d87e2a2df77cab12db85aa1fe59408.gif?size=1024",
+    "2048": "https://cdn.discordapp.com/icons/949096817050648636/a_a0d87e2a2df77cab12db85aa1fe59408.gif?size=2048",
+    "4096": "https://cdn.discordapp.com/icons/949096817050648636/a_a0d87e2a2df77cab12db85aa1fe59408.gif?size=4096"
+  },
+  "id": "949096817050648636",
+  "incidentsData": null,
+  "inventorySettings": null,
+  "latestOnboardingQuestionId": "1160416733954330718",
+  "linkedGameOrganization": null,
+  "maxMembers": 25000000,
+  "maxPresences": 25000000,
+  "maxStageVideoChannelUsers": 150,
+  "maxVideoChannelUsers": 25,
+  "mfaLevel": 1,
+  "name": "Modding Discord Community - In Rework",
+  "nsfw": false,
+  "nsfwLevel": 0,
+  "officialMessageColor": null,
+  "owner": {
+    "accentColor": 4802409,
+    "avatar": "11bd1c2e416e5a15756e2a47dde6c45f",
+    "avatarDecoration": "a_17cf16b480d564312d0a98fd5dbb5734",
+    "avatarDecorationURL": "https://cdn.discordapp.com/avatar-decoration-presets/a_17cf16b480d564312d0a98fd5dbb5734.png?size=1024",
+    "avatarDecorationURLs": {
+      "16": "https://cdn.discordapp.com/avatar-decoration-presets/a_17cf16b480d564312d0a98fd5dbb5734.png?size=16",
+      "32": "https://cdn.discordapp.com/avatar-decoration-presets/a_17cf16b480d564312d0a98fd5dbb5734.png?size=32",
+      "64": "https://cdn.discordapp.com/avatar-decoration-presets/a_17cf16b480d564312d0a98fd5dbb5734.png?size=64",
+      "128": "https://cdn.discordapp.com/avatar-decoration-presets/a_17cf16b480d564312d0a98fd5dbb5734.png?size=128",
+      "256": "https://cdn.discordapp.com/avatar-decoration-presets/a_17cf16b480d564312d0a98fd5dbb5734.png?size=256",
+      "512": "https://cdn.discordapp.com/avatar-decoration-presets/a_17cf16b480d564312d0a98fd5dbb5734.png?size=512",
+      "1024": "https://cdn.discordapp.com/avatar-decoration-presets/a_17cf16b480d564312d0a98fd5dbb5734.png?size=1024",
+      "2048": "https://cdn.discordapp.com/avatar-decoration-presets/a_17cf16b480d564312d0a98fd5dbb5734.png?size=2048",
+      "4096": "https://cdn.discordapp.com/avatar-decoration-presets/a_17cf16b480d564312d0a98fd5dbb5734.png?size=4096"
+    },
+    "avatarURL": "https://cdn.discordapp.com/avatars/1103388964485869609/11bd1c2e416e5a15756e2a47dde6c45f.webp?size=1024",
+    "avatarURLs": {
+      "16": "https://cdn.discordapp.com/avatars/1103388964485869609/11bd1c2e416e5a15756e2a47dde6c45f.webp?size=16",
+      "32": "https://cdn.discordapp.com/avatars/1103388964485869609/11bd1c2e416e5a15756e2a47dde6c45f.webp?size=32",
+      "64": "https://cdn.discordapp.com/avatars/1103388964485869609/11bd1c2e416e5a15756e2a47dde6c45f.webp?size=64",
+      "128": "https://cdn.discordapp.com/avatars/1103388964485869609/11bd1c2e416e5a15756e2a47dde6c45f.webp?size=128",
+      "256": "https://cdn.discordapp.com/avatars/1103388964485869609/11bd1c2e416e5a15756e2a47dde6c45f.webp?size=256",
+      "512": "https://cdn.discordapp.com/avatars/1103388964485869609/11bd1c2e416e5a15756e2a47dde6c45f.webp?size=512",
+      "1024": "https://cdn.discordapp.com/avatars/1103388964485869609/11bd1c2e416e5a15756e2a47dde6c45f.webp?size=1024",
+      "2048": "https://cdn.discordapp.com/avatars/1103388964485869609/11bd1c2e416e5a15756e2a47dde6c45f.webp?size=2048",
+      "4096": "https://cdn.discordapp.com/avatars/1103388964485869609/11bd1c2e416e5a15756e2a47dde6c45f.webp?size=4096"
+    },
+    "banner": "a_f3189d30c6e81755729e072fc7d2d236",
+    "bannerColor": "#494769",
+    "bannerURL": "https://cdn.discordapp.com/banners/1103388964485869609/a_f3189d30c6e81755729e072fc7d2d236.gif?size=1024",
+    "bannerURLs": {
+      "16": "https://cdn.discordapp.com/banners/1103388964485869609/a_f3189d30c6e81755729e072fc7d2d236.gif?size=16",
+      "32": "https://cdn.discordapp.com/banners/1103388964485869609/a_f3189d30c6e81755729e072fc7d2d236.gif?size=32",
+      "64": "https://cdn.discordapp.com/banners/1103388964485869609/a_f3189d30c6e81755729e072fc7d2d236.gif?size=64",
+      "128": "https://cdn.discordapp.com/banners/1103388964485869609/a_f3189d30c6e81755729e072fc7d2d236.gif?size=128",
+      "256": "https://cdn.discordapp.com/banners/1103388964485869609/a_f3189d30c6e81755729e072fc7d2d236.gif?size=256",
+      "512": "https://cdn.discordapp.com/banners/1103388964485869609/a_f3189d30c6e81755729e072fc7d2d236.gif?size=512",
+      "1024": "https://cdn.discordapp.com/banners/1103388964485869609/a_f3189d30c6e81755729e072fc7d2d236.gif?size=1024",
+      "2048": "https://cdn.discordapp.com/banners/1103388964485869609/a_f3189d30c6e81755729e072fc7d2d236.gif?size=2048",
+      "4096": "https://cdn.discordapp.com/banners/1103388964485869609/a_f3189d30c6e81755729e072fc7d2d236.gif?size=4096"
+    },
+    "clan": {
+      "badge": "9c28f5002410f1d1679d0e6a99609ef4",
+      "identityEnabled": true,
+      "identityGuildId": "398627612299362304",
+      "tag": "GD"
+    },
+    "collectibles": {
+      "nameplate": {
+        "asset": "nameplates/cycling_lights/1514656286950555708/",
+        "label": "Rainbow-colored glowing ring with emanating rays spinning around.",
+        "palette": "crimson",
+        "skuId": "1514656286950555708"
+      }
+    },
+    "createdAt": "2023-05-03T18:33:49.109Z",
+    "createdAtTimestamp": 1683138829109,
+    "discriminator": "0",
+    "displayNameStyles": {
+      "colors": [
+        0,
+        10724259,
+        16777215
+      ],
+      "effectId": 7,
+      "fontId": 17
+    },
+    "flags": 64,
+    "formedFlags": [
+      "HOUSE_BRAVERY",
+      "NITRO"
+    ],
+    "globalName": "MDC",
+    "id": "1103388964485869609",
+    "isBot": false,
+    "isSystem": false,
+    "premiumType": 0,
+    "primaryGuild": {
+      "badge": "9c28f5002410f1d1679d0e6a99609ef4",
+      "identityEnabled": true,
+      "identityGuildId": "398627612299362304",
+      "tag": "GD"
+    },
+    "publicFlags": 64,
+    "raw": {
+      "accentColor": 4802409,
+      "avatar": "11bd1c2e416e5a15756e2a47dde6c45f",
+      "avatarDecorationData": {
+        "asset": "a_17cf16b480d564312d0a98fd5dbb5734",
+        "expiresAt": null,
+        "skuId": "1466980253741092937"
+      },
+      "banner": "a_f3189d30c6e81755729e072fc7d2d236",
+      "bannerColor": "#494769",
+      "clan": {
+        "badge": "9c28f5002410f1d1679d0e6a99609ef4",
+        "identityEnabled": true,
+        "identityGuildId": "398627612299362304",
+        "tag": "GD"
+      },
+      "collectibles": {
+        "nameplate": {
+          "asset": "nameplates/cycling_lights/1514656286950555708/",
+          "label": "Rainbow-colored glowing ring with emanating rays spinning around.",
+          "palette": "crimson",
+          "skuId": "1514656286950555708"
+        }
+      },
+      "discriminator": "0",
+      "displayNameStyles": {
+        "colors": [
+          0,
+          10724259,
+          16777215
+        ],
+        "effectId": 7,
+        "fontId": 17
+      },
+      "flags": 64,
+      "globalName": "MDC",
+      "id": "1103388964485869609",
+      "primaryGuild": {
+        "badge": "9c28f5002410f1d1679d0e6a99609ef4",
+        "identityEnabled": true,
+        "identityGuildId": "398627612299362304",
+        "tag": "GD"
+      },
+      "publicFlags": 64,
+      "username": "gob.pe"
+    },
+    "tag": "gob.pe#0",
+    "username": "gob.pe"
+  },
+  "ownerConfiguredContentLevel": 0,
+  "ownerId": "1103388964485869609",
+  "preferredLocale": "es-ES",
+  "premiumProgressBarEnabled": true,
+  "premiumProgressBarEnabledUserUpdatedAt": null,
+  "premiumSubscriptionCount": 8,
+  "premiumTier": 2,
+  "publicUpdatesChannelId": "949097859838509106",
+  "region": "us-central",
+  "roles": [
+    {
+      "color": 0,
+      "colorHex": null,
+      "colorRGB": null,
+      "colors": {
+        "primaryColor": 0,
+        "secondaryColor": null,
+        "tertiaryColor": null
+      },
+      "createdAt": {},
+      "createdTimestamp": 1646352714551,
+      "description": null,
+      "flags": [],
+      "hoist": false,
+      "icon": null,
+      "id": "949096817050648636",
+      "managed": false,
+      "mentionable": false,
+      "name": "@everyone",
+      "permissions": [
+        "ADD_REACTIONS",
+        "ATTACH_FILES",
+        "CHANGE_NICKNAME"
+      ],
+      "position": 0,
+      "publicFlags": 0,
+      "publicPermissions": "1659135233220161",
+      "unicodeEmoji": null
+    },
+    {
+      "color": 0,
+      "colorHex": null,
+      "colorRGB": null,
+      "colors": {
+        "primaryColor": 0,
+        "secondaryColor": null,
+        "tertiaryColor": null
+      },
+      "createdAt": {},
+      "createdTimestamp": 1646352714551,
+      "description": null,
+      "flags": [],
+      "hoist": false,
+      "icon": null,
+      "id": "949096817050648639",
+      "managed": false,
+      "mentionable": false,
+      "name": "Muted",
+      "permissions": [
+        "CHANGE_NICKNAME",
+        "CREATE_INSTANT_INVITE",
+        "READ_MESSAGE_HISTORY"
+      ],
+      "position": 44,
+      "publicFlags": 0,
+      "publicPermissions": "6509626369",
+      "unicodeEmoji": null
+    },
+    {
+      "color": 3447003,
+      "colorHex": "#3498db",
+      "colorRGB": "rgb(52, 152, 219)",
+      "colors": {
+        "primaryColor": 3447003,
+        "secondaryColor": null,
+        "tertiaryColor": null
+      },
+      "createdAt": {},
+      "createdTimestamp": 1646352714551,
+      "description": null,
+      "flags": [],
+      "hoist": true,
+      "icon": "137ee5f01a2ff02b7f048dae9f55cfd7",
+      "id": "949096817050648641",
+      "managed": false,
+      "mentionable": false,
+      "name": "Member",
+      "permissions": [],
+      "position": 36,
+      "publicFlags": 1,
+      "publicPermissions": "0",
+      "unicodeEmoji": null
+    }
+  ],
+  "rulesChannelId": "949096817415565371",
+  "safetyAlertsChannelId": "949097859838509106",
+  "splash": "3aa408cf6fa02c79002c45453ce77614",
+  "splashURL": "https://cdn.discordapp.com/splashes/949096817050648636/3aa408cf6fa02c79002c45453ce77614.webp?size=1024",
+  "splashURLs": {
+    "16": "https://cdn.discordapp.com/splashes/949096817050648636/3aa408cf6fa02c79002c45453ce77614.webp?size=16",
+    "32": "https://cdn.discordapp.com/splashes/949096817050648636/3aa408cf6fa02c79002c45453ce77614.webp?size=32",
+    "64": "https://cdn.discordapp.com/splashes/949096817050648636/3aa408cf6fa02c79002c45453ce77614.webp?size=64",
+    "128": "https://cdn.discordapp.com/splashes/949096817050648636/3aa408cf6fa02c79002c45453ce77614.webp?size=128",
+    "256": "https://cdn.discordapp.com/splashes/949096817050648636/3aa408cf6fa02c79002c45453ce77614.webp?size=256",
+    "512": "https://cdn.discordapp.com/splashes/949096817050648636/3aa408cf6fa02c79002c45453ce77614.webp?size=512",
+    "1024": "https://cdn.discordapp.com/splashes/949096817050648636/3aa408cf6fa02c79002c45453ce77614.webp?size=1024",
+    "2048": "https://cdn.discordapp.com/splashes/949096817050648636/3aa408cf6fa02c79002c45453ce77614.webp?size=2048",
+    "4096": "https://cdn.discordapp.com/splashes/949096817050648636/3aa408cf6fa02c79002c45453ce77614.webp?size=4096"
+  },
+  "stickers": [
+    {
+      "asset": "",
+      "available": true,
+      "createdAt": {},
+      "createdTimestamp": 1685071259989,
+      "description": "",
+      "formatType": 1,
+      "guildId": "949096817050648636",
+      "id": "1111494167055564830",
+      "name": "UriLuche",
+      "tags": "laughing",
+      "type": 2,
+      "URL": "https://cdn.discordapp.com/stickers/1111494167055564830.png?size=1024",
+      "URLs": {
+        "16": "https://cdn.discordapp.com/stickers/1111494167055564830.png?size=16",
+        "32": "https://cdn.discordapp.com/stickers/1111494167055564830.png?size=32",
+        "64": "https://cdn.discordapp.com/stickers/1111494167055564830.png?size=64",
+        "128": "https://cdn.discordapp.com/stickers/1111494167055564830.png?size=128",
+        "256": "https://cdn.discordapp.com/stickers/1111494167055564830.png?size=256",
+        "512": "https://cdn.discordapp.com/stickers/1111494167055564830.png?size=512",
+        "1024": "https://cdn.discordapp.com/stickers/1111494167055564830.png?size=1024",
+        "2048": "https://cdn.discordapp.com/stickers/1111494167055564830.png?size=2048",
+        "4096": "https://cdn.discordapp.com/stickers/1111494167055564830.png?size=4096"
+      }
+    },
+    {
+      "asset": "",
+      "available": true,
+      "createdAt": {},
+      "createdTimestamp": 1685071292213,
+      "description": "",
+      "formatType": 1,
+      "guildId": "949096817050648636",
+      "id": "1111494302212833411",
+      "name": "El staff dijo que",
+      "tags": "angry",
+      "type": 2,
+      "URL": "https://cdn.discordapp.com/stickers/1111494302212833411.png?size=1024",
+      "URLs": {
+        "16": "https://cdn.discordapp.com/stickers/1111494302212833411.png?size=16",
+        "32": "https://cdn.discordapp.com/stickers/1111494302212833411.png?size=32",
+        "64": "https://cdn.discordapp.com/stickers/1111494302212833411.png?size=64",
+        "128": "https://cdn.discordapp.com/stickers/1111494302212833411.png?size=128",
+        "256": "https://cdn.discordapp.com/stickers/1111494302212833411.png?size=256",
+        "512": "https://cdn.discordapp.com/stickers/1111494302212833411.png?size=512",
+        "1024": "https://cdn.discordapp.com/stickers/1111494302212833411.png?size=1024",
+        "2048": "https://cdn.discordapp.com/stickers/1111494302212833411.png?size=2048",
+        "4096": "https://cdn.discordapp.com/stickers/1111494302212833411.png?size=4096"
+      }
+    },
+    {
+      "asset": "",
+      "available": true,
+      "createdAt": {},
+      "createdTimestamp": 1685071303817,
+      "description": "",
+      "formatType": 2,
+      "guildId": "949096817050648636",
+      "id": "1111494350883528817",
+      "name": "Yo",
+      "tags": "dancer",
+      "type": 2,
+      "URL": "https://cdn.discordapp.com/stickers/1111494350883528817.png?size=1024",
+      "URLs": {
+        "16": "https://cdn.discordapp.com/stickers/1111494350883528817.png?size=16",
+        "32": "https://cdn.discordapp.com/stickers/1111494350883528817.png?size=32",
+        "64": "https://cdn.discordapp.com/stickers/1111494350883528817.png?size=64",
+        "128": "https://cdn.discordapp.com/stickers/1111494350883528817.png?size=128",
+        "256": "https://cdn.discordapp.com/stickers/1111494350883528817.png?size=256",
+        "512": "https://cdn.discordapp.com/stickers/1111494350883528817.png?size=512",
+        "1024": "https://cdn.discordapp.com/stickers/1111494350883528817.png?size=1024",
+        "2048": "https://cdn.discordapp.com/stickers/1111494350883528817.png?size=2048",
+        "4096": "https://cdn.discordapp.com/stickers/1111494350883528817.png?size=4096"
+      }
+    }
+  ],
+  "systemChannelFlags": 0,
+  "systemChannelId": null,
+  "theme": null,
+  "vanityUrlCode": "modding-discord-community-in-rework-949096817050648636",
+  "vanityURL": "https://discord.gg/modding-discord-community-in-rework-949096817050648636",
+  "verificationLevel": 2,
+  "verificationRoleId": null,
+  "widgetChannelId": "1108609661877366835",
+  "widgetEnabled": true,
+  "widgetJSONURL": "https://discord.com/api/guilds/949096817050648636/widget.json",
+  "widgetURL": "https://discord.com/widget?id=949096817050648636&theme=dark"
+}

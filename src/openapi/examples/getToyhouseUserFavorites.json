@@ -1,0 +1,31 @@
+{
+  "characters": [
+    {
+      "favoritesCount": 2,
+      "id": "34857006",
+      "imagesCount": 2,
+      "imageUrl": "https://f2.toyhou.se/file/f2-toyhou-se/characters/34857006?1790479779",
+      "name": "Orakunu",
+      "url": "https://toyhou.se/34857006.orakunu"
+    },
+    {
+      "favoritesCount": 5,
+      "id": "34600833",
+      "imagesCount": 1,
+      "imageUrl": "https://f2.toyhou.se/file/f2-toyhou-se/characters/34600833?1789878184",
+      "name": "Chilito",
+      "url": "https://toyhou.se/34600833.chilito"
+    },
+    {
+      "favoritesCount": 6,
+      "id": "41368448",
+      "imagesCount": 1,
+      "imageUrl": "https://f2.toyhou.se/file/f2-toyhou-se/characters/41368448?1788144558",
+      "name": "[Unnamed]",
+      "url": "https://toyhou.se/41368448.unnamed"
+    }
+  ],
+  "page": 1,
+  "totalPages": 6,
+  "username": "mdc"
+}

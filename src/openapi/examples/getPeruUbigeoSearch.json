@@ -1,0 +1,23 @@
+{
+  "query": "miraflores",
+  "results": [
+    {
+      "code": "040110",
+      "name": "Miraflores",
+      "path": "Arequipa / Arequipa / Miraflores",
+      "type": "distrito"
+    },
+    {
+      "code": "100506",
+      "name": "Miraflores",
+      "path": "Huanuco / Huamalies / Miraflores",
+      "type": "distrito"
+    },
+    {
+      "code": "150122",
+      "name": "Miraflores",
+      "path": "Lima / Lima / Miraflores",
+      "type": "distrito"
+    }
+  ]
+}

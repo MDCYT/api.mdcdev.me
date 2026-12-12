@@ -1,0 +1,97 @@
+{
+  "success": true,
+  "count": 21,
+  "distrito": "Lima",
+  "data": [
+    {
+      "id": 7049,
+      "incident_id": "2026041767",
+      "incident_type": "EMERGENCIA MEDICA / TRASLADOS",
+      "description": null,
+      "address": "AV LA PALMERA 275 AL POLICLINICO GRAU Nro. - LIMA",
+      "district": "LIMA",
+      "province": null,
+      "department": null,
+      "latitude": "-12.04598080",
+      "longitude": "-77.03059120",
+      "occurred_at": "2026-12-12T23:47:45.000Z",
+      "raw": {
+        "id": "2026041767",
+        "numparte": "2026041767",
+        "tipo": "EMERGENCIA MEDICA / TRASLADOS",
+        "ubicacion": "AV LA PALMERA 275 AL POLICLINICO GRAU Nro. - LIMA",
+        "distrito": "LIMA",
+        "hora": "2026-12-12T18:47:45.000Z",
+        "latitud": -12.0459808,
+        "longitud": -77.0305912
+      },
+      "created_at": "2026-12-13T00:02:27.000Z",
+      "updated_at": "2026-12-13T00:02:27.000Z",
+      "report_number": "2026041767",
+      "type": "EMERGENCIA MEDICA / TRASLADOS",
+      "location": "AV LA PALMERA 275 AL POLICLINICO GRAU Nro. - LIMA"
+    },
+    {
+      "id": 6771,
+      "incident_id": "2026041764",
+      "incident_type": "INCENDIO / VEHICULO / AUTOMOVIL / VIA PUBLICA",
+      "description": null,
+      "address": "PS. DE LA REPUBLICA Nro. 900 - LIMA",
+      "district": "LIMA",
+      "province": null,
+      "department": null,
+      "latitude": "-12.07320000",
+      "longitude": "-77.03080000",
+      "occurred_at": "2026-12-12T22:30:20.000Z",
+      "raw": {
+        "id": "2026041764",
+        "numparte": "2026041764",
+        "tipo": "INCENDIO / VEHICULO / AUTOMOVIL / VIA PUBLICA",
+        "ubicacion": "PS. DE LA REPUBLICA Nro. 900 - LIMA",
+        "distrito": "LIMA",
+        "hora": "2026-12-12T17:30:20.000Z",
+        "latitud": -12.0732,
+        "longitud": -77.0308
+      },
+      "created_at": "2026-12-12T22:32:23.000Z",
+      "updated_at": "2026-12-12T22:32:23.000Z",
+      "report_number": "2026041764",
+      "type": "INCENDIO / VEHICULO / AUTOMOVIL / VIA PUBLICA",
+      "location": "PS. DE LA REPUBLICA Nro. 900 - LIMA"
+    },
+    {
+      "id": 6676,
+      "incident_id": "2026041762",
+      "incident_type": "RESCATE / PERSONAS ATRAPADAS / DENTRO DE UNA ESTRUCTURA",
+      "description": null,
+      "address": "AV. 9 DE DICIEMBRE Nro. 510 - LIMA",
+      "district": "LIMA",
+      "province": null,
+      "department": null,
+      "latitude": "-12.05920000",
+      "longitude": "-77.04070000",
+      "occurred_at": "2026-12-12T21:51:58.000Z",
+      "raw": {
+        "id": "2026041762",
+        "numparte": "2026041762",
+        "tipo": "RESCATE / PERSONAS ATRAPADAS / DENTRO DE UNA ESTRUCTURA",
+        "ubicacion": "AV. 9 DE DICIEMBRE Nro. 510 - LIMA",
+        "distrito": "LIMA",
+        "hora": "2026-12-12T16:51:58.000Z",
+        "latitud": -12.0592,
+        "longitud": -77.0407
+      },
+      "created_at": "2026-12-12T22:02:24.000Z",
+      "updated_at": "2026-12-12T22:02:24.000Z",
+      "report_number": "2026041762",
+      "type": "RESCATE / PERSONAS ATRAPADAS / DENTRO DE UNA ESTRUCTURA",
+      "location": "AV. 9 DE DICIEMBRE Nro. 510 - LIMA"
+    }
+  ],
+  "source": "database",
+  "lastUpdate": {
+    "timestamp": "2026-12-13T01:45:15.000Z",
+    "totalRecords": 265
+  },
+  "timestamp": "2026-12-12T21:00:42.909Z"
+}

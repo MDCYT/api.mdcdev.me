@@ -14,8 +14,15 @@ const pkg = require('../package.json');
 const { Sentry, sentryEnabled } = require('./utils/instrument');
 const { statusCodeHandler } = require('./utils/status-code-handler');
 const errorHandler = require('./middleware/error-handler');
+const { buildSpec } = require('./openapi');
 
 axios.defaults.timeout = config.httpTimeoutMs;
+
+// Registry of every router mounted via app.use(prefix, router) — used by test/openapi.test.js
+const routeRegistry = [];
+function getRouteRegistry() {
+    return routeRegistry;
+}
 
 //We have a folder called "routes", and inside that folder we have a folders called "v1", "v2", "v3" and more, inside those folders we have a folder called "users", "guilds" and more, inside those folders we have a file called "@me.js", "index.js" and more
 //This is how we require all the files in the "routes" folder
@@ -37,11 +44,17 @@ function requireRoutes(app, path, fullpath = '') {
                 console.log(`Ruta deshabilitada (saltada): ${routePath}`);
             } else {
                 if (file === 'index.js') {
-                    app.use(`${fullpath.replace('~', ':')}`, require(join(__dirname, path, file)));
-                    console.log(`Ruta cargada: ${fullpath.replace('~', ':')}`);
+                    const router = require(join(__dirname, path, file));
+                    const prefix = `${fullpath.replace('~', ':')}`;
+                    app.use(prefix, router);
+                    routeRegistry.push({ prefix, router });
+                    console.log(`Ruta cargada: ${prefix}`);
                 } else {
-                    app.use(`${fullpath.replace('.js', '').replace('~', ':')}/${file.replace('.js', '')}`, require(join(__dirname, path, file)));
-                    console.log(`Ruta cargada: ${fullpath.replace('.js', '').replace('~', ':')}/${file.replace('.js', '')}`);
+                    const router = require(join(__dirname, path, file));
+                    const prefix = `${fullpath.replace('.js', '').replace('~', ':')}/${file.replace('.js', '')}`;
+                    app.use(prefix, router);
+                    routeRegistry.push({ prefix, router });
+                    console.log(`Ruta cargada: ${prefix}`);
                 }
             }
         } else {
@@ -100,7 +113,18 @@ function createApp() {
 
     requireRoutes(app, 'routes');
 
-    app.get('/', (req, res) => res.json({ message: 'Welcome to the MDCDEV API', documentation: 'https://docs.api.mdcdev.me' }));
+    const specCache = {};
+    app.get('/openapi.json', (req, res) => {
+        const lang = req.query.lang || 'en';
+        if (lang !== 'en' && lang !== 'es') {
+            return statusCodeHandler({ statusCode: 400 }, res);
+        }
+        if (!specCache[lang]) specCache[lang] = buildSpec(lang);
+        res.setHeader('Cache-Control', 'public, max-age=300');
+        return res.json(specCache[lang]);
+    });
+
+    app.get('/', (req, res) => res.json({ message: 'Welcome to the MDCDEV API', documentation: 'https://docs.api.mdcdev.me', openapi: 'https://api.mdcdev.me/openapi.json' }));
 
     app.use((req, res) => {
         statusCodeHandler({ statusCode: 10005 }, res);
@@ -123,4 +147,5 @@ if (!config.isTest) {
 
 module.exports = {
     createApp,
+    getRouteRegistry,
 };

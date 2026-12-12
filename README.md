@@ -51,6 +51,10 @@ Every variable is documented in [`.env.example`](./.env.example). The important 
 | `npm run lint` | eslint |
 | `npm run smoke` | HTTP smoke checks (see `scripts/smoke.js`; envs: `SMOKE_BASE_URL`, `SMOKE_MODE`, `SMOKE_RATE_LIMIT`) |
 
+## API documentation
+
+The API serves its own bilingual OpenAPI 3.1 document: `GET /openapi.json` (default English) or `GET /openapi.json?lang=es` for Spanish. Spec source lives in `src/openapi/` (`paths/` per service, `examples/` captured responses); `test/openapi.test.js` fails if any registered route is undocumented.
+
 ## Testing
 
 Tests never touch the network — `test/helpers/setup.js` loads first in every test file and `nock` blocks outbound HTTP. Modules destructured at require time (Perú DB/scrapers, Twitter service) are stubbed with `mock.method` before `createApp()`. See [AGENTS.md](./AGENTS.md) for the full conventions.

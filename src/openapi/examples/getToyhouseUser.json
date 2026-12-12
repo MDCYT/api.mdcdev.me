@@ -1,0 +1,36 @@
+{
+  "avatarUrl": "https://f2.toyhou.se/file/f2-toyhou-se/users/MDC?1",
+  "avatarVersion": "1",
+  "id": "mdc",
+  "latestBulletin": null,
+  "latestCharacters": [
+    {
+      "favoritesCount": 1,
+      "id": "27490633",
+      "imagesCount": 5,
+      "imageUrl": "https://f2.toyhou.se/file/f2-toyhou-se/characters/41459615?1788559105",
+      "name": "Dipron (Rocko, Noa & Husky)",
+      "url": "https://toyhou.se/27490633.dipron/41459615.rocko-noa-husky"
+    },
+    {
+      "favoritesCount": 6,
+      "id": "41368448",
+      "imagesCount": 1,
+      "imageUrl": "https://f2.toyhou.se/file/f2-toyhou-se/characters/41368448?1788144558",
+      "name": "[Unnamed]",
+      "url": "https://toyhou.se/41368448.unnamed"
+    },
+    {
+      "favoritesCount": 3,
+      "id": "41307074",
+      "imagesCount": 1,
+      "imageUrl": "https://f2.toyhou.se/file/f2-toyhou-se/characters/41307074?1787882076",
+      "name": "[Unnamed]",
+      "url": "https://toyhou.se/41307074.unnamed"
+    }
+  ],
+  "latestComments": [],
+  "name": "MDC",
+  "profileContent": "Send Message\n\nMDCDEV\n\n@ MDC\n\nhe/him\n\nSoftware Developer\n\nUser Info\n\nActivity\n\nMutual Friends (1)\n\nMutual Servers (4)\n\nAbout me\n\nHi, I'm MDC or MDCDEV, I'm a software developer who has worked on projects such as video game mods, websites, bots, APIs and more. I'm also a content creator on YouTube and Twitch.\n\nMember since\n\n28/05/2024\n\nRoles\n\nInvader Zim\n\nBluey\n\nCountry Humans\n\nFurry\n\nNote\n\nClick to add a note\n\nMDCDEV\n\nMDC_DEV\n\nMDCDEV\n\nMDCDEV\n\nMDCDEV\n\nPlaying a game\n\nVisual Studio Code\n\nProyect: E…",
+  "profileContentHTML": "\n        \n\n<u id=\"allow-thcj-import-all\"></u>\n\n<div class=\"container p-1\" style=\"border-radius:8px;background:linear-gradient(#77bbbb,#99bb77);max-width:550px;color:#000;\">\n    \n    <div class=\"rounded border-0\" style=\"border-radius:4px;background-color:rgba(255,255,255,0.6);\">\n        \n        <div style=\"border-radius:4px 4px 0 0;background:url(&quot;https://api.mdcdev.me/v2/discord/users/1103388964485869609/banner&quot;);background-position:center;background-size:cover;height:150px;\">\n       …"
+}

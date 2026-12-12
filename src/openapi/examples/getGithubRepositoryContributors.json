@@ -1,0 +1,44 @@
+[
+  {
+    "avatarUrl": "https://avatars.githubusercontent.com/u/67084442?v=4",
+    "contributions": 253,
+    "createdAtTimestamp": null,
+    "gravatarId": "",
+    "id": 67084442,
+    "nodeId": "MDQ6VXNlcjY3MDg0NDQy",
+    "siteAdmin": false,
+    "type": "User",
+    "updatedAtTimestamp": null,
+    "url": "https://github.com/MDCYT",
+    "userViewType": "public",
+    "username": "MDCYT"
+  },
+  {
+    "avatarUrl": "https://avatars.githubusercontent.com/in/57168?v=4",
+    "contributions": 2,
+    "createdAtTimestamp": null,
+    "gravatarId": "",
+    "id": 62050782,
+    "nodeId": "MDM6Qm90NjIwNTA3ODI=",
+    "siteAdmin": false,
+    "type": "Bot",
+    "updatedAtTimestamp": null,
+    "url": "https://github.com/deepsource-autofix[bot]",
+    "userViewType": "public",
+    "username": "deepsource-autofix[bot]"
+  },
+  {
+    "avatarUrl": "https://avatars.githubusercontent.com/u/124221789?v=4",
+    "contributions": 1,
+    "createdAtTimestamp": null,
+    "gravatarId": "",
+    "id": 124221789,
+    "nodeId": "U_kgDOB2d5XQ",
+    "siteAdmin": false,
+    "type": "User",
+    "updatedAtTimestamp": null,
+    "url": "https://github.com/WhispyFurry",
+    "userViewType": "public",
+    "username": "WhispyFurry"
+  }
+]

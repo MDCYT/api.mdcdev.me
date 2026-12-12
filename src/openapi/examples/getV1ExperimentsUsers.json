@@ -1,0 +1,206 @@
+[
+  {
+    "id": "2023-01_global_display_names",
+    "defaultConfig": {
+      "enabled": false
+    },
+    "rollout": {
+      "revision": 0,
+      "populations": [
+        {
+          "position": [
+            {
+              "treatment": "None",
+              "bucket": -1,
+              "rollouts": [
+                {
+                  "start": 0,
+                  "end": 10000
+                }
+              ]
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "overrides": [],
+      "overrides_formatted": [
+        {
+          "position": [
+            {
+              "treatment": "Treatment 1: enabled",
+              "bucket": 1,
+              "rollouts": [
+                {
+                  "start": 0,
+                  "end": 10000
+                }
+              ]
+            }
+          ],
+          "filters": [
+            {
+              "type": "user_flag",
+              "flags": [
+                1
+              ]
+            },
+            {
+              "type": "experiment_enabled",
+              "id": "2023-01_global_display_names"
+            }
+          ]
+        }
+      ]
+    },
+    "hash": 785391472,
+    "creationDate": 1677008139,
+    "type": "user",
+    "title": "Global Display Name",
+    "description": [
+      "Control",
+      "Treatment 1: enabled"
+    ],
+    "buckets": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "2021-09_favorites_server",
+    "defaultConfig": {
+      "favoritesEnabled": false,
+      "canShow": true
+    },
+    "rollout": {
+      "revision": 0,
+      "populations": [
+        {
+          "position": [
+            {
+              "treatment": "None",
+              "bucket": -1,
+              "rollouts": [
+                {
+                  "start": 0,
+                  "end": 10000
+                }
+              ]
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "overrides": [],
+      "overrides_formatted": [
+        {
+          "position": [
+            {
+              "treatment": "Treatment 1: It is on.",
+              "bucket": 1,
+              "rollouts": [
+                {
+                  "start": 0,
+                  "end": 10000
+                }
+              ]
+            }
+          ],
+          "filters": [
+            {
+              "type": "user_flag",
+              "flags": [
+                1
+              ]
+            },
+            {
+              "type": "experiment_enabled",
+              "id": "2021-09_favorites_server"
+            }
+          ]
+        }
+      ]
+    },
+    "hash": 1134868932,
+    "creationDate": 1647455859,
+    "type": "user",
+    "title": "Enable fancy super-alpha favorites server.",
+    "description": [
+      "Control",
+      "Treatment 1: It is on.",
+      "Treatment 2: It is forced off"
+    ],
+    "buckets": [
+      0,
+      1,
+      2
+    ]
+  },
+  {
+    "id": "2022-07_channel_highlights",
+    "defaultConfig": {
+      "enabled": false
+    },
+    "rollout": {
+      "revision": 0,
+      "populations": [
+        {
+          "position": [
+            {
+              "treatment": "None",
+              "bucket": -1,
+              "rollouts": [
+                {
+                  "start": 0,
+                  "end": 10000
+                }
+              ]
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "overrides": [],
+      "overrides_formatted": [
+        {
+          "position": [
+            {
+              "treatment": "Treatment 1: Show Channel Highlights",
+              "bucket": 1,
+              "rollouts": [
+                {
+                  "start": 0,
+                  "end": 10000
+                }
+              ]
+            }
+          ],
+          "filters": [
+            {
+              "type": "user_flag",
+              "flags": [
+                1
+              ]
+            },
+            {
+              "type": "experiment_enabled",
+              "id": "2022-07_channel_highlights"
+            }
+          ]
+        }
+      ]
+    },
+    "hash": 4169687140,
+    "creationDate": 1657226585,
+    "type": "user",
+    "title": "Channel Highlights",
+    "description": [
+      "Control",
+      "Treatment 1: Show Channel Highlights"
+    ],
+    "buckets": [
+      0,
+      1
+    ]
+  }
+]

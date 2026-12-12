@@ -1,0 +1,37 @@
+{
+  "commits": [
+    {
+      "author": {
+        "avatarUrl": "https://avatars.githubusercontent.com/u/67084442?v=4",
+        "login": "MDCYT",
+        "name": "José Ortiz"
+      },
+      "date": "2026-04-05T22:38:38Z",
+      "message": "Merge pull request #55 from MDCYT/dev\n\nfeat: agregar proxy inverso para manejar solicitudes a la API de Peru…",
+      "sha": "e0389189531a1f4ad9a71e6542a0a6d1abe5e9a5",
+      "url": "https://github.com/MDCYT/api.mdcdev.me/commit/e0389189531a1f4ad9a71e6542a0a6d1abe5e9a5"
+    },
+    {
+      "author": {
+        "avatarUrl": "https://avatars.githubusercontent.com/u/67084442?v=4",
+        "login": "MDCYT",
+        "name": "José Ortiz"
+      },
+      "date": "2026-04-05T22:30:05Z",
+      "message": "feat: agregar proxy inverso para manejar solicitudes a la API de PeruServer",
+      "sha": "6a88dff7ac9369cb4fbddb84c3f8e95a13b75164",
+      "url": "https://github.com/MDCYT/api.mdcdev.me/commit/6a88dff7ac9369cb4fbddb84c3f8e95a13b75164"
+    },
+    {
+      "author": {
+        "avatarUrl": "https://avatars.githubusercontent.com/u/67084442?v=4",
+        "login": "MDCYT",
+        "name": "José Ortiz"
+      },
+      "date": "2026-03-31T02:29:37Z",
+      "message": "Merge pull request #54 from MDCYT/dev\n\nfeat: agregar cálculo y desglose de daños en trabajos, optimizando la…",
+      "sha": "abb018f3384e4166e8261cdcb748e54e40a35207",
+      "url": "https://github.com/MDCYT/api.mdcdev.me/commit/abb018f3384e4166e8261cdcb748e54e40a35207"
+    }
+  ]
+}

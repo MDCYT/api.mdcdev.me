@@ -1,0 +1,19 @@
+{
+  "departamentos": [
+    {
+      "city": "Chachapoyas",
+      "label": "Amazonas",
+      "slug": "amazonas"
+    },
+    {
+      "city": "Huaraz",
+      "label": "Áncash",
+      "slug": "ancash"
+    },
+    {
+      "city": "Abancay",
+      "label": "Apurímac",
+      "slug": "apurimac"
+    }
+  ]
+}

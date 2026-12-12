@@ -1,0 +1,52 @@
+{
+  "avisos": [
+    {
+      "departamentos": [
+        "AMAZONAS",
+        "ANCASH",
+        "APURIMAC"
+      ],
+      "id": "29447",
+      "issuedAt": "2026-12-12",
+      "level": "rojo",
+      "number": 516,
+      "title": "INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA Y SIERRA",
+      "type": "emitido",
+      "url": "https://www.senamhi.gob.pe/?p=aviso-meteorologico-vigente&a=2026&b=29447&c=00&d=SENA",
+      "validFrom": "2026-12-15",
+      "validTo": "2026-12-18"
+    },
+    {
+      "departamentos": [
+        "AMAZONAS",
+        "ANCASH",
+        "APURIMAC"
+      ],
+      "id": "29446",
+      "issuedAt": "2026-12-12",
+      "level": "rojo",
+      "number": 515,
+      "title": "PRECIPITACIONES EN LA COSTA CENTRO Y SIERRA NORTE Y CENTRO",
+      "type": "emitido",
+      "url": "https://www.senamhi.gob.pe/?p=aviso-meteorologico-vigente&a=2026&b=29446&c=00&d=SENA",
+      "validFrom": "2026-12-15",
+      "validTo": "2026-12-17"
+    },
+    {
+      "departamentos": [
+        "AMAZONAS",
+        "ANCASH",
+        "APURIMAC"
+      ],
+      "id": "29445",
+      "issuedAt": "2026-12-11",
+      "level": "amarillo",
+      "number": 514,
+      "title": "INCREMENTO DE TEMPERATURA DIURNA EN LA SELVA",
+      "type": "emitido",
+      "url": "https://www.senamhi.gob.pe/?p=aviso-meteorologico-vigente&a=2026&b=29445&c=00&d=SENA",
+      "validFrom": "2026-12-13",
+      "validTo": "2026-12-15"
+    }
+  ]
+}

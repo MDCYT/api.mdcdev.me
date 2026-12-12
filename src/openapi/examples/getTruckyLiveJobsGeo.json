@@ -1,0 +1,43 @@
+{
+  "fetchedAt": "2026-12-11T12:00:00.000Z",
+  "days": 7,
+  "companiesSourceRequested": "all",
+  "companiesSourceUsed": "all",
+  "truckyRequestConfig": {
+    "companyBatchSize": 4,
+    "explicitProxiesCount": 0,
+    "useProxyPool": false,
+    "proxyPoolSize": 0
+  },
+  "pagination": {
+    "mode": "page",
+    "page": 1,
+    "fromJobId": null,
+    "nextFromJobId": null,
+    "perPage": 50,
+    "totalJobs": 1,
+    "totalPages": 1
+  },
+  "points": {
+    "source": [
+      {
+        "key": "lima",
+        "cityId": "lima",
+        "name": "Lima",
+        "count": 1,
+        "lat": -12.046,
+        "lng": -77.043
+      }
+    ]
+  },
+  "routes": [
+    {
+      "key": "lima->cusco",
+      "source": "Lima",
+      "destination": "Cusco",
+      "count": 1
+    }
+  ],
+  "unresolved": [],
+  "errors": []
+}

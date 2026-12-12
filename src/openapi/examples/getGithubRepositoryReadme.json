@@ -1,0 +1,7 @@
+{
+  "content": "# API.MDCDEV.ME\n\nAPI.mdcdev.me is an intermediary service that allows developers to use APIs without the need for authentication. This service utilizes various APIs to provide seamless integration with the some APIs. This service is currently in beta and is subject to change.\n\n## Usage\n\nTo use API.mdcdev.me, simply send a request to the desired API endpoint with the base URL set to `https://api.mdcdev.me/v{version}/`. For example, to get information about a user, you can send a request to `https…",
+  "downloadUrl": "https://raw.githubusercontent.com/MDCYT/api.mdcdev.me/main/README.md",
+  "name": "README.md",
+  "path": "README.md",
+  "url": "https://github.com/MDCYT/api.mdcdev.me/blob/main/README.md"
+}

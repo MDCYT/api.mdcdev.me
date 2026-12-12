@@ -1,0 +1,20 @@
+{
+  "repositories": [
+    {
+      "id": 1023456789,
+      "name": "api.mdcdev.me",
+      "fullName": "MDCYT/api.mdcdev.me",
+      "private": false,
+      "owner": {
+        "login": "MDCYT",
+        "avatarUrl": "https://avatars.githubusercontent.com/u/121924224844916736?v=4"
+      },
+      "description": "Public API",
+      "url": "https://github.com/MDCYT/api.mdcdev.me",
+      "stars": 5,
+      "watchers": 5,
+      "forks": 0,
+      "language": "JavaScript"
+    }
+  ]
+}

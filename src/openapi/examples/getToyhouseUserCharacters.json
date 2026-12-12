@@ -1,0 +1,48 @@
+{
+  "characters": [
+    {
+      "favoritesCount": 19,
+      "id": "22024945",
+      "imagesCount": 5,
+      "imageUrl": "https://f2.toyhou.se/file/f2-toyhou-se/characters/22024945?1717013431",
+      "name": "Ringtail",
+      "url": "https://toyhou.se/22024945.ringtail"
+    },
+    {
+      "favoritesCount": 16,
+      "id": "5161755",
+      "imagesCount": 30,
+      "imageUrl": "https://f2.toyhou.se/file/f2-toyhou-se/characters/5161755?1716997976",
+      "name": "March",
+      "url": "https://toyhou.se/5161755.march"
+    },
+    {
+      "favoritesCount": 15,
+      "id": "24885432",
+      "imagesCount": 12,
+      "imageUrl": "https://f2.toyhou.se/file/f2-toyhou-se/characters/24885432?1759766272",
+      "name": "Alert",
+      "url": "https://toyhou.se/24885432.alert"
+    }
+  ],
+  "folders": [
+    {
+      "id": "5645726",
+      "name": "Main OC's",
+      "url": "https://toyhou.se/MDC/characters/folder:5645726"
+    },
+    {
+      "id": "5646146",
+      "name": "Series/Games/etc OCs",
+      "url": "https://toyhou.se/MDC/characters/folder:5646146"
+    },
+    {
+      "id": "5648064",
+      "name": "Discord Bots OC's",
+      "url": "https://toyhou.se/MDC/characters/folder:5648064"
+    }
+  ],
+  "page": 1,
+  "totalPages": 1,
+  "username": "mdc"
+}

@@ -1,0 +1,112 @@
+{
+  "approximateMemberCount": 561,
+  "approximatePresenceCount": 196,
+  "channel": {
+    "createdAt": "2026-06-27T17:26:59.034Z",
+    "createdAtTimestamp": 1782581219034,
+    "id": "1520480578317717656",
+    "name": "☩╏verify",
+    "type": 0
+  },
+  "code": "dae",
+  "expiresAt": "2027-12-12T21:00:23.734Z",
+  "expiresAtTimestamp": -1,
+  "expiresIn": -1,
+  "guild": {
+    "banner": "33061696575d1a996e546ee81a33e2d3",
+    "bannerURL": "https://cdn.discordapp.com/banners/862753558620536892/33061696575d1a996e546ee81a33e2d3.webp?size=1024",
+    "bannerURLs": {
+      "16": "https://cdn.discordapp.com/banners/862753558620536892/33061696575d1a996e546ee81a33e2d3.webp?size=16",
+      "32": "https://cdn.discordapp.com/banners/862753558620536892/33061696575d1a996e546ee81a33e2d3.webp?size=32",
+      "64": "https://cdn.discordapp.com/banners/862753558620536892/33061696575d1a996e546ee81a33e2d3.webp?size=64",
+      "128": "https://cdn.discordapp.com/banners/862753558620536892/33061696575d1a996e546ee81a33e2d3.webp?size=128",
+      "256": "https://cdn.discordapp.com/banners/862753558620536892/33061696575d1a996e546ee81a33e2d3.webp?size=256",
+      "512": "https://cdn.discordapp.com/banners/862753558620536892/33061696575d1a996e546ee81a33e2d3.webp?size=512",
+      "1024": "https://cdn.discordapp.com/banners/862753558620536892/33061696575d1a996e546ee81a33e2d3.webp?size=1024",
+      "2048": "https://cdn.discordapp.com/banners/862753558620536892/33061696575d1a996e546ee81a33e2d3.webp?size=2048",
+      "4096": "https://cdn.discordapp.com/banners/862753558620536892/33061696575d1a996e546ee81a33e2d3.webp?size=4096"
+    },
+    "createdAt": "2021-07-08T17:54:37.561Z",
+    "createdAtTimestamp": 1625766877561,
+    "description": "Welcome to the Domus Aeternum Empire, a nomadic fleet centered around the mighty DOMUS, the Eternal Home of the Empire. Our specialized chapters operate together as a layered force of fighters, capital ships, logistics, and ground forces. Join us and experience Star Citizen at its grandest scale.",
+    "features": [
+      "ANIMATED_BANNER",
+      "ANIMATED_ICON",
+      "AUDIO_BITRATE_128_KBPS"
+    ],
+    "icon": "a_5a369db76f063649d2c6276a642294fd",
+    "iconURL": "https://cdn.discordapp.com/icons/862753558620536892/a_5a369db76f063649d2c6276a642294fd.gif?size=1024",
+    "iconURLs": {
+      "16": "https://cdn.discordapp.com/icons/862753558620536892/a_5a369db76f063649d2c6276a642294fd.gif?size=16",
+      "32": "https://cdn.discordapp.com/icons/862753558620536892/a_5a369db76f063649d2c6276a642294fd.gif?size=32",
+      "64": "https://cdn.discordapp.com/icons/862753558620536892/a_5a369db76f063649d2c6276a642294fd.gif?size=64",
+      "128": "https://cdn.discordapp.com/icons/862753558620536892/a_5a369db76f063649d2c6276a642294fd.gif?size=128",
+      "256": "https://cdn.discordapp.com/icons/862753558620536892/a_5a369db76f063649d2c6276a642294fd.gif?size=256",
+      "512": "https://cdn.discordapp.com/icons/862753558620536892/a_5a369db76f063649d2c6276a642294fd.gif?size=512",
+      "1024": "https://cdn.discordapp.com/icons/862753558620536892/a_5a369db76f063649d2c6276a642294fd.gif?size=1024",
+      "2048": "https://cdn.discordapp.com/icons/862753558620536892/a_5a369db76f063649d2c6276a642294fd.gif?size=2048",
+      "4096": "https://cdn.discordapp.com/icons/862753558620536892/a_5a369db76f063649d2c6276a642294fd.gif?size=4096"
+    },
+    "id": "862753558620536892",
+    "isDiscoverable": false,
+    "name": "Domus Aeternum Empire",
+    "nsfw": false,
+    "nsfwLevel": 0,
+    "premiumTier": 3,
+    "premiumLevel": 3,
+    "premiumSubscriptionCount": 16,
+    "splash": "289cc283251b4662262cbd6470fd1328",
+    "splashURL": "https://cdn.discordapp.com/splashes/862753558620536892/289cc283251b4662262cbd6470fd1328.webp?size=1024",
+    "splashURLs": {
+      "16": "https://cdn.discordapp.com/splashes/862753558620536892/289cc283251b4662262cbd6470fd1328.webp?size=16",
+      "32": "https://cdn.discordapp.com/splashes/862753558620536892/289cc283251b4662262cbd6470fd1328.webp?size=32",
+      "64": "https://cdn.discordapp.com/splashes/862753558620536892/289cc283251b4662262cbd6470fd1328.webp?size=64",
+      "128": "https://cdn.discordapp.com/splashes/862753558620536892/289cc283251b4662262cbd6470fd1328.webp?size=128",
+      "256": "https://cdn.discordapp.com/splashes/862753558620536892/289cc283251b4662262cbd6470fd1328.webp?size=256",
+      "512": "https://cdn.discordapp.com/splashes/862753558620536892/289cc283251b4662262cbd6470fd1328.webp?size=512",
+      "1024": "https://cdn.discordapp.com/splashes/862753558620536892/289cc283251b4662262cbd6470fd1328.webp?size=1024",
+      "2048": "https://cdn.discordapp.com/splashes/862753558620536892/289cc283251b4662262cbd6470fd1328.webp?size=2048",
+      "4096": "https://cdn.discordapp.com/splashes/862753558620536892/289cc283251b4662262cbd6470fd1328.webp?size=4096"
+    },
+    "vanityURL": "https://discord.gg/dae",
+    "vanityURLCode": "dae",
+    "verificationLevel": 2
+  },
+  "guildId": "862753558620536892",
+  "id": "1496388121280118915",
+  "inviteURL": "https://discord.gg/dae",
+  "profile": {
+    "badge": 0,
+    "badgeColorPrimary": "#717224",
+    "badgeColorSecondary": "#c3c3c3",
+    "badgeHash": "314a244edd4687803016ca10ede40771",
+    "bannerHash": null,
+    "brandColorPrimary": "#e8c02f",
+    "customBannerHash": null,
+    "description": "Welcome to the Domus Aeternum Empire, a nomadic fleet centered around the mighty DOMUS, the Eternal Home of the Empire. Our specialized chapters operate together as a layered force of fighters, capital ships, logistics, and ground forces. Join us and experience Star Citizen at its grandest scale.",
+    "features": [
+      "COMMUNITY",
+      "MEMBER_VERIFICATION_GATE_ENABLED"
+    ],
+    "gameActivity": {
+      "452295596917784577": {
+        "activityLevel": 2,
+        "activityScore": 980
+      }
+    },
+    "gameApplicationIds": [
+      "452295596917784577"
+    ],
+    "iconHash": "a_5a369db76f063649d2c6276a642294fd",
+    "id": "862753558620536892",
+    "memberCount": 561,
+    "name": "Domus Aeternum Empire",
+    "onlineCount": 196,
+    "premiumSubscriptionCount": 16,
+    "premiumTier": 3,
+    "tag": "DOMU",
+    "traits": [],
+    "visibility": 1
+  },
+  "type": 0
+}

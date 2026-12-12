@@ -1,0 +1,20 @@
+{
+  "holidays": [
+    {
+      "date": "2026-01-01",
+      "name": "Año Nuevo",
+      "weekday": "jueves"
+    },
+    {
+      "date": "2026-04-02",
+      "name": "Jueves Santo",
+      "weekday": "jueves"
+    },
+    {
+      "date": "2026-04-03",
+      "name": "Viernes Santo",
+      "weekday": "viernes"
+    }
+  ],
+  "year": 2026
+}

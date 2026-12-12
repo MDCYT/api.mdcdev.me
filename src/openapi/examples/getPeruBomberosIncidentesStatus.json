@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "updateStatus": {
+    "isUpdating": false,
+    "lastUpdateTime": null,
+    "lastSuccessfulUpdate": null,
+    "error": null,
+    "nextUpdateIn": "30 minutos"
+  },
+  "proxyStatus": {
+    "totalProxies": 0,
+    "lastUpdate": null,
+    "isUpdating": false
+  },
+  "database": {
+    "lastUpdate": "2026-12-13T01:45:15.000Z",
+    "totalRecords": 265
+  },
+  "configuration": {
+    "defaultRangeHours": 24,
+    "maxRangeDays": 30,
+    "updateIntervalMinutes": 30
+  },
+  "timestamp": "2026-12-12T21:00:43.415Z"
+}

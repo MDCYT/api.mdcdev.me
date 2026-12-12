@@ -1,0 +1,144 @@
+{
+  "accentColor": 4802409,
+  "avatar": "11bd1c2e416e5a15756e2a47dde6c45f",
+  "avatarDecoration": "a_17cf16b480d564312d0a98fd5dbb5734",
+  "avatarDecorationURL": "https://cdn.discordapp.com/avatar-decoration-presets/a_17cf16b480d564312d0a98fd5dbb5734.png?size=1024",
+  "avatarDecorationURLs": {
+    "16": "https://cdn.discordapp.com/avatar-decoration-presets/a_17cf16b480d564312d0a98fd5dbb5734.png?size=16",
+    "32": "https://cdn.discordapp.com/avatar-decoration-presets/a_17cf16b480d564312d0a98fd5dbb5734.png?size=32",
+    "64": "https://cdn.discordapp.com/avatar-decoration-presets/a_17cf16b480d564312d0a98fd5dbb5734.png?size=64",
+    "128": "https://cdn.discordapp.com/avatar-decoration-presets/a_17cf16b480d564312d0a98fd5dbb5734.png?size=128",
+    "256": "https://cdn.discordapp.com/avatar-decoration-presets/a_17cf16b480d564312d0a98fd5dbb5734.png?size=256",
+    "512": "https://cdn.discordapp.com/avatar-decoration-presets/a_17cf16b480d564312d0a98fd5dbb5734.png?size=512",
+    "1024": "https://cdn.discordapp.com/avatar-decoration-presets/a_17cf16b480d564312d0a98fd5dbb5734.png?size=1024",
+    "2048": "https://cdn.discordapp.com/avatar-decoration-presets/a_17cf16b480d564312d0a98fd5dbb5734.png?size=2048",
+    "4096": "https://cdn.discordapp.com/avatar-decoration-presets/a_17cf16b480d564312d0a98fd5dbb5734.png?size=4096"
+  },
+  "avatarURL": "https://cdn.discordapp.com/avatars/1103388964485869609/11bd1c2e416e5a15756e2a47dde6c45f.webp?size=1024",
+  "avatarURLs": {
+    "16": "https://cdn.discordapp.com/avatars/1103388964485869609/11bd1c2e416e5a15756e2a47dde6c45f.webp?size=16",
+    "32": "https://cdn.discordapp.com/avatars/1103388964485869609/11bd1c2e416e5a15756e2a47dde6c45f.webp?size=32",
+    "64": "https://cdn.discordapp.com/avatars/1103388964485869609/11bd1c2e416e5a15756e2a47dde6c45f.webp?size=64",
+    "128": "https://cdn.discordapp.com/avatars/1103388964485869609/11bd1c2e416e5a15756e2a47dde6c45f.webp?size=128",
+    "256": "https://cdn.discordapp.com/avatars/1103388964485869609/11bd1c2e416e5a15756e2a47dde6c45f.webp?size=256",
+    "512": "https://cdn.discordapp.com/avatars/1103388964485869609/11bd1c2e416e5a15756e2a47dde6c45f.webp?size=512",
+    "1024": "https://cdn.discordapp.com/avatars/1103388964485869609/11bd1c2e416e5a15756e2a47dde6c45f.webp?size=1024",
+    "2048": "https://cdn.discordapp.com/avatars/1103388964485869609/11bd1c2e416e5a15756e2a47dde6c45f.webp?size=2048",
+    "4096": "https://cdn.discordapp.com/avatars/1103388964485869609/11bd1c2e416e5a15756e2a47dde6c45f.webp?size=4096"
+  },
+  "banner": "a_f3189d30c6e81755729e072fc7d2d236",
+  "bannerColor": "#494769",
+  "bannerURL": "https://cdn.discordapp.com/banners/1103388964485869609/a_f3189d30c6e81755729e072fc7d2d236.gif?size=1024",
+  "bannerURLs": {
+    "16": "https://cdn.discordapp.com/banners/1103388964485869609/a_f3189d30c6e81755729e072fc7d2d236.gif?size=16",
+    "32": "https://cdn.discordapp.com/banners/1103388964485869609/a_f3189d30c6e81755729e072fc7d2d236.gif?size=32",
+    "64": "https://cdn.discordapp.com/banners/1103388964485869609/a_f3189d30c6e81755729e072fc7d2d236.gif?size=64",
+    "128": "https://cdn.discordapp.com/banners/1103388964485869609/a_f3189d30c6e81755729e072fc7d2d236.gif?size=128",
+    "256": "https://cdn.discordapp.com/banners/1103388964485869609/a_f3189d30c6e81755729e072fc7d2d236.gif?size=256",
+    "512": "https://cdn.discordapp.com/banners/1103388964485869609/a_f3189d30c6e81755729e072fc7d2d236.gif?size=512",
+    "1024": "https://cdn.discordapp.com/banners/1103388964485869609/a_f3189d30c6e81755729e072fc7d2d236.gif?size=1024",
+    "2048": "https://cdn.discordapp.com/banners/1103388964485869609/a_f3189d30c6e81755729e072fc7d2d236.gif?size=2048",
+    "4096": "https://cdn.discordapp.com/banners/1103388964485869609/a_f3189d30c6e81755729e072fc7d2d236.gif?size=4096"
+  },
+  "bot": false,
+  "clan": {
+    "badge": "9c28f5002410f1d1679d0e6a99609ef4",
+    "identityEnabled": true,
+    "identityGuildId": "398627612299362304",
+    "tag": "GD"
+  },
+  "clanBadgeURL": "https://cdn.discordapp.com/clan-badges/398627612299362304/9c28f5002410f1d1679d0e6a99609ef4.webp?size=1024",
+  "clanBadgeURLs": {
+    "16": "https://cdn.discordapp.com/clan-badges/398627612299362304/9c28f5002410f1d1679d0e6a99609ef4.webp?size=16",
+    "32": "https://cdn.discordapp.com/clan-badges/398627612299362304/9c28f5002410f1d1679d0e6a99609ef4.webp?size=32",
+    "64": "https://cdn.discordapp.com/clan-badges/398627612299362304/9c28f5002410f1d1679d0e6a99609ef4.webp?size=64",
+    "128": "https://cdn.discordapp.com/clan-badges/398627612299362304/9c28f5002410f1d1679d0e6a99609ef4.webp?size=128",
+    "256": "https://cdn.discordapp.com/clan-badges/398627612299362304/9c28f5002410f1d1679d0e6a99609ef4.webp?size=256",
+    "512": "https://cdn.discordapp.com/clan-badges/398627612299362304/9c28f5002410f1d1679d0e6a99609ef4.webp?size=512",
+    "1024": "https://cdn.discordapp.com/clan-badges/398627612299362304/9c28f5002410f1d1679d0e6a99609ef4.webp?size=1024",
+    "2048": "https://cdn.discordapp.com/clan-badges/398627612299362304/9c28f5002410f1d1679d0e6a99609ef4.webp?size=2048",
+    "4096": "https://cdn.discordapp.com/clan-badges/398627612299362304/9c28f5002410f1d1679d0e6a99609ef4.webp?size=4096"
+  },
+  "collectibles": {
+    "nameplate": {
+      "asset": "nameplates/cycling_lights/1514656286950555708/",
+      "label": "Rainbow-colored glowing ring with emanating rays spinning around.",
+      "palette": "crimson",
+      "skuId": "1514656286950555708"
+    }
+  },
+  "createdAt": "2023-05-03T18:33:49.109Z",
+  "createdAtTimestamp": 1683138829109,
+  "discriminator": "0",
+  "displayNameStyles": {
+    "colors": [
+      0,
+      10724259,
+      16777215
+    ],
+    "effectId": 7,
+    "fontId": 17
+  },
+  "flags": 64,
+  "formedFlags": [
+    "HOUSE_BRAVERY",
+    "NITRO"
+  ],
+  "globalName": "MDC",
+  "id": "1103388964485869609",
+  "primaryGuild": {
+    "badge": "9c28f5002410f1d1679d0e6a99609ef4",
+    "identityEnabled": true,
+    "identityGuildId": "398627612299362304",
+    "tag": "GD"
+  },
+  "publicFlags": 64,
+  "raw": {
+    "accentColor": 4802409,
+    "avatar": "11bd1c2e416e5a15756e2a47dde6c45f",
+    "avatarDecorationData": {
+      "asset": "a_17cf16b480d564312d0a98fd5dbb5734",
+      "expiresAt": null,
+      "skuId": "1466980253741092937"
+    },
+    "banner": "a_f3189d30c6e81755729e072fc7d2d236",
+    "bannerColor": "#494769",
+    "clan": {
+      "badge": "9c28f5002410f1d1679d0e6a99609ef4",
+      "identityEnabled": true,
+      "identityGuildId": "398627612299362304",
+      "tag": "GD"
+    },
+    "collectibles": {
+      "nameplate": {
+        "asset": "nameplates/cycling_lights/1514656286950555708/",
+        "label": "Rainbow-colored glowing ring with emanating rays spinning around.",
+        "palette": "crimson",
+        "skuId": "1514656286950555708"
+      }
+    },
+    "discriminator": "0",
+    "displayNameStyles": {
+      "colors": [
+        0,
+        10724259,
+        16777215
+      ],
+      "effectId": 7,
+      "fontId": 17
+    },
+    "flags": 64,
+    "globalName": "MDC",
+    "id": "1103388964485869609",
+    "primaryGuild": {
+      "badge": "9c28f5002410f1d1679d0e6a99609ef4",
+      "identityEnabled": true,
+      "identityGuildId": "398627612299362304",
+      "tag": "GD"
+    },
+    "publicFlags": 64,
+    "username": "gob.pe"
+  },
+  "tag": "gob.pe#0",
+  "username": "gob.pe"
+}

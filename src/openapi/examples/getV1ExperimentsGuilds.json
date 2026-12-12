@@ -1,0 +1,223 @@
+[
+  {
+    "id": "2022-09_guild_onboarding_admin_only",
+    "defaultConfig": {
+      "enabled": false
+    },
+    "rollout": {
+      "revision": 0,
+      "populations": [
+        {
+          "position": [
+            {
+              "treatment": "None",
+              "bucket": -1,
+              "rollouts": [
+                {
+                  "start": 0,
+                  "end": 10000
+                }
+              ]
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "overrides": [],
+      "overrides_formatted": [
+        {
+          "position": [
+            {
+              "treatment": "Treatment 1: Enable onboarding prompts",
+              "bucket": 1,
+              "rollouts": [
+                {
+                  "start": 0,
+                  "end": 10000
+                }
+              ]
+            }
+          ],
+          "filters": [
+            {
+              "type": "feature",
+              "features": [
+                "GUILD_ONBOARDING_ADMIN_ONLY"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "hash": 1804122827,
+    "creationDate": 1662583385,
+    "type": "guild",
+    "title": "Guild Onboarding Admin only",
+    "description": [
+      "Control",
+      "Treatment 1: Enable onboarding prompts"
+    ],
+    "buckets": [
+      0,
+      1
+    ]
+  },
+  {
+    "id": "2022-08_community_onboarding",
+    "defaultConfig": {
+      "enabled": false
+    },
+    "rollout": {
+      "revision": 2,
+      "populations": [
+        {
+          "position": [
+            {
+              "treatment": "Treatment 1: Show Community Onboarding",
+              "bucket": 1,
+              "rollouts": [
+                {
+                  "start": 0,
+                  "end": 10000
+                }
+              ]
+            }
+          ],
+          "filters": [
+            {
+              "type": "feature",
+              "features": [
+                "GUILD_ONBOARDING_ADMIN_ONLY"
+              ]
+            }
+          ]
+        },
+        {
+          "position": [
+            {
+              "treatment": "Treatment 1: Show Community Onboarding",
+              "bucket": 1,
+              "rollouts": [
+                {
+                  "start": 0,
+                  "end": 10000
+                }
+              ]
+            }
+          ],
+          "filters": [
+            {
+              "type": "feature",
+              "features": [
+                "PARTNERED"
+              ]
+            }
+          ]
+        },
+        {
+          "position": [
+            {
+              "treatment": "Treatment 1: Show Community Onboarding",
+              "bucket": 1,
+              "rollouts": [
+                {
+                  "start": 0,
+                  "end": 10000
+                }
+              ]
+            }
+          ],
+          "filters": [
+            {
+              "type": "feature",
+              "features": [
+                "COMMUNITY"
+              ]
+            },
+            {
+              "type": "member_count",
+              "range": {
+                "start": 5000,
+                "end": 10000
+              }
+            }
+          ]
+        }
+      ],
+      "overrides": [],
+      "overrides_formatted": []
+    },
+    "hash": 75345024,
+    "creationDate": 1659904985,
+    "type": "guild",
+    "title": "Community Onboarding",
+    "description": [
+      "Control",
+      "Treatment 1: Show Community Onboarding",
+      "Treatment 2: Show Community Onboarding (DEBUG)"
+    ],
+    "buckets": [
+      0,
+      1,
+      2
+    ]
+  },
+  {
+    "id": "2022-09_creator_monetization_raven",
+    "defaultConfig": {
+      "enabled": false
+    },
+    "rollout": {
+      "revision": 0,
+      "populations": [
+        {
+          "position": [
+            {
+              "treatment": "Treatment 1: Enables guild to create Guild Role Subscriptions quickly",
+              "bucket": 1,
+              "rollouts": [
+                {
+                  "start": 0,
+                  "end": 1000
+                },
+                {
+                  "start": 1000,
+                  "end": 2000
+                },
+                {
+                  "start": 2000,
+                  "end": 3000
+                }
+              ]
+            }
+          ],
+          "filters": []
+        }
+      ],
+      "overrides": [
+        {
+          "treatment": "Treatment 1: Enables guild to create Guild Role Subscriptions quickly",
+          "bucket": 1,
+          "ids": [
+            "651595875897835540",
+            "1045109153582022727",
+            "1047953830979047455"
+          ]
+        }
+      ],
+      "overrides_formatted": []
+    },
+    "hash": 3723449866,
+    "creationDate": 1663609294,
+    "type": "guild",
+    "title": "Creator Monetization Onboarding v2",
+    "description": [
+      "Control",
+      "Treatment 1: Enables guild to create Guild Role Subscriptions quickly"
+    ],
+    "buckets": [
+      0,
+      1
+    ]
+  }
+]

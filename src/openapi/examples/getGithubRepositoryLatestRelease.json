@@ -1,0 +1,16 @@
+{
+  "assets": [],
+  "author": {
+    "avatarUrl": "https://avatars.githubusercontent.com/u/5110813?v=4",
+    "login": "UlisesGascon"
+  },
+  "body": "## Highlights\r\n\r\n### 🐞 Bug fixes\r\n\r\n- Fixed HTTP header conflict between Content-Length and Transfer-Encoding in res.send - by [@YuryShkoda](https://github.com/YuryShkoda) in [#4893](https://github.com/expressjs/express/pull/4893)\r\n\r\n\r\n    Fixed the behavior of `res.send()` to prevent conflicts between `Content-Length` and `Transfer-Encoding` HTTP headers in responses. The `Content-Length` header in `res.send()` is now only added when a `Transfer-Encoding` header is not present, complying with …",
+  "createdAt": "2026-10-09T12:47:46Z",
+  "draft": false,
+  "id": 407910626,
+  "name": "v5.3.0",
+  "prerelease": false,
+  "publishedAt": "2026-10-09T12:50:31Z",
+  "tagName": "v5.3.0",
+  "url": "https://github.com/expressjs/express/releases/tag/v5.3.0"
+}

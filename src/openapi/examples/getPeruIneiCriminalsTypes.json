@@ -1,0 +1,18 @@
+{
+  "success": true,
+  "data": [
+    {
+      "crime_type": "HURTO",
+      "count": 14904
+    },
+    {
+      "crime_type": "ROBO",
+      "count": 6273
+    },
+    {
+      "crime_type": "LESIONES",
+      "count": 3959
+    }
+  ],
+  "total": 53
+}

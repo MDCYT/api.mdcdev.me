@@ -1,0 +1,36 @@
+{
+  "success": true,
+  "data": [
+    {
+      "lat": -16.3424921,
+      "lon": -71.547684,
+      "type": "APROPIACION ILICITA",
+      "intensity": 1
+    },
+    {
+      "lat": -16.4841801,
+      "lon": -71.9328466,
+      "type": "DAÑOS",
+      "intensity": 1
+    },
+    {
+      "lat": -15.4872962,
+      "lon": -70.1117179,
+      "type": "HURTO",
+      "intensity": 1
+    }
+  ],
+  "pagination": {
+    "total": 39464,
+    "limit": 5000,
+    "offset": 0,
+    "returned": 5000
+  },
+  "filters": {
+    "crime_type": null,
+    "dept_code": null,
+    "prov_code": null,
+    "dist_code": null,
+    "bbox": null
+  }
+}

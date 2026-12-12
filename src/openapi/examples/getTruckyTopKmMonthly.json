@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "month": 12,
+  "year": 2026,
+  "companies": [
+    {
+      "companyId": 41407,
+      "name": "Peru Server Logistics",
+      "km": 12450,
+      "jobs": 18
+    }
+  ],
+  "timestamp": 1780651200,
+  "timestampHuman": "2026-12-11T12:00:00.000Z"
+}

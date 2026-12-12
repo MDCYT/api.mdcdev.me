@@ -1,0 +1,23 @@
+{
+  "departamento": {
+    "code": "15",
+    "name": "Lima"
+  },
+  "provincias": [
+    {
+      "code": "1501",
+      "departamento": "15",
+      "name": "Lima"
+    },
+    {
+      "code": "1502",
+      "departamento": "15",
+      "name": "Barranca"
+    },
+    {
+      "code": "1503",
+      "departamento": "15",
+      "name": "Cajatambo"
+    }
+  ]
+}

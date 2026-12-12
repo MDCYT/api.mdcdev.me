@@ -1,0 +1,1194 @@
+{
+  "tweets": [
+    {
+      "bookmarkCount": 12,
+      "card": null,
+      "cardDetails": null,
+      "communityId": null,
+      "communityNote": null,
+      "conversationId": "2131157624309633268",
+      "createdAt": "Thu Dec 10 22:42:27 +0000 2026",
+      "createdAtTimestamp": 1796942547000,
+      "cta": null,
+      "editControl": {
+        "_IsEditControl": "EditControlInitial",
+        "_Typename": "EditControlInitial",
+        "editTweetIds": [
+          "2131157624309633268"
+        ],
+        "editableUntilMsecs": "1796946147000",
+        "editsRemaining": "5",
+        "isEditEligible": true
+      },
+      "engagement": {
+        "bookmarked": false,
+        "downvoted": false,
+        "liked": false,
+        "retweeted": false
+      },
+      "entities": {
+        "hashtags": [],
+        "mentionedUsers": [],
+        "urls": []
+      },
+      "fullText": "¿Existirá al menos un usuario de Linux en el Perú?\n\nRepórtense los valientes 😼 https://t.co/zLimkQ0s7r",
+      "hashtags": [],
+      "id": "2131157624309633268",
+      "inReplyToScreenName": null,
+      "inReplyToStatusId": null,
+      "inReplyToUserId": null,
+      "isNoteTweet": false,
+      "labels": {
+        "aiGenerated": false,
+        "aiGeneratedSource": null,
+        "grokImagine": false,
+        "madeWithGrok": false,
+        "nsfw": false,
+        "paidPartnership": false,
+        "promoted": false,
+        "sensitiveReasons": [],
+        "visibilityLimited": false
+      },
+      "lang": "es",
+      "likeCount": 68,
+      "limitedActions": [],
+      "media": [
+        {
+          "_Typename": "ApiMediaEntity",
+          "expandedUrl": "https://x.com/CharlieHazbinPe/status/2131157624309633268/photo/1",
+          "extMediaAvailability": {
+            "status": "Available"
+          },
+          "extPlaylists": [],
+          "features": {},
+          "id": "2131157618471186432",
+          "idStr": "2131157618471186432",
+          "indices": [
+            102,
+            79
+          ],
+          "mediaUrlHttps": "https://pbs.twimg.com/media/HZNkkAlXsAA2yL4.jpg",
+          "originalInfo": {
+            "height": 487,
+            "width": 410
+          },
+          "rawType": "photo",
+          "type": "PHOTO",
+          "url": "https://pbs.twimg.com/media/HZNkkAlXsAA2yL4.jpg"
+        }
+      ],
+      "misc": {
+        "displayTextRange": [
+          0,
+          78
+        ],
+        "grokTranslation": {
+          "_Typename": "ApiGrokTranslateResponse",
+          "isAvailable": false
+        },
+        "isTranslatable": false,
+        "possiblySensitive": false,
+        "withheldCopyright": false,
+        "withheldInCountries": []
+      },
+      "poll": null,
+      "quoteCount": 1,
+      "replyCount": 37,
+      "replyTo": null,
+      "retweetCount": 4,
+      "source": null,
+      "stats": {
+        "bookmarks": 12,
+        "likes": 68,
+        "quotes": 1,
+        "replies": 37,
+        "retweets": 4,
+        "views": 2647
+      },
+      "subscriberOnly": false,
+      "subscription": null,
+      "text": "¿Existirá al menos un usuario de Linux en el Perú?\n\nRepórtense los valientes 😼 https://t.co/zLimkQ0s7r",
+      "tweetBy": {
+        "banner": null,
+        "birthdate": {},
+        "createdAt": null,
+        "createdAtTimestamp": null,
+        "description": "🇵🇪 Patriota hija del sol / match pfp: @BiancaMilli2005 y @GOLDEN66270400",
+        "favouritesCount": 0,
+        "followersCount": 5573,
+        "followingsCount": 341,
+        "fullName": "𝕮𝖍𝖆𝖗𝖑𝖎𝖊 𝖕𝖊𝖗𝖚𝖝𝖆! 🇵🇪 𓅓",
+        "id": "2042038768232701952",
+        "isProtected": false,
+        "isVerified": false,
+        "labels": {
+          "parodyCommentaryFanLabel": "Fan"
+        },
+        "listedCount": 0,
+        "location": "Uku Pacha",
+        "mediaCount": 0,
+        "misc": {
+          "advertising": {
+            "accountType": "none",
+            "serviceLevels": []
+          },
+          "blocking": false,
+          "defaultProfileImage": false,
+          "followedBy": false,
+          "following": false,
+          "isTranslator": false,
+          "muting": false,
+          "tipjarSettings": {},
+          "withheldInCountries": []
+        },
+        "name": "𝕮𝖍𝖆𝖗𝖑𝖎𝖊 𝖕𝖊𝖗𝖚𝖝𝖆! 🇵🇪 𓅓",
+        "pinnedTweet": "2115142480886931635",
+        "pinnedTweets": [
+          "2115142480886931635"
+        ],
+        "professional": null,
+        "profileBanner": null,
+        "profileImage": "https://pbs.twimg.com/profile_images/2110010084977790976/vqXehv4__normal.jpg",
+        "profilePicture": {
+          "original": "https://pbs.twimg.com/profile_images/2110010084977790976/vqXehv4_.jpg",
+          "shape": "Circle",
+          "url": "https://pbs.twimg.com/profile_images/2110010084977790976/vqXehv4__normal.jpg"
+        },
+        "protected": false,
+        "stats": {
+          "followers": {
+            "count": 5573,
+            "fastFollowers": 0
+          },
+          "following": 341,
+          "posts": 5377,
+          "subscriptionsCount": null,
+          "subscriptionsHidden": null
+        },
+        "statusesCount": 5377,
+        "url": null,
+        "username": "CharlieHazbinPe",
+        "userName": "CharlieHazbinPe",
+        "verification": {
+          "verified": false,
+          "verifiedType": null
+        }
+      },
+      "urls": [],
+      "user": {
+        "banner": null,
+        "birthdate": {},
+        "createdAt": null,
+        "createdAtTimestamp": null,
+        "description": "🇵🇪 Patriota hija del sol / match pfp: @BiancaMilli2005 y @GOLDEN66270400",
+        "favouritesCount": 0,
+        "followersCount": 5573,
+        "followingsCount": 341,
+        "fullName": "𝕮𝖍𝖆𝖗𝖑𝖎𝖊 𝖕𝖊𝖗𝖚𝖝𝖆! 🇵🇪 𓅓",
+        "id": "2042038768232701952",
+        "isProtected": false,
+        "isVerified": false,
+        "labels": {
+          "parodyCommentaryFanLabel": "Fan"
+        },
+        "listedCount": 0,
+        "location": "Uku Pacha",
+        "mediaCount": 0,
+        "misc": {
+          "advertising": {
+            "accountType": "none",
+            "serviceLevels": []
+          },
+          "blocking": false,
+          "defaultProfileImage": false,
+          "followedBy": false,
+          "following": false,
+          "isTranslator": false,
+          "muting": false,
+          "tipjarSettings": {},
+          "withheldInCountries": []
+        },
+        "name": "𝕮𝖍𝖆𝖗𝖑𝖎𝖊 𝖕𝖊𝖗𝖚𝖝𝖆! 🇵🇪 𓅓",
+        "pinnedTweet": "2115142480886931635",
+        "pinnedTweets": [
+          "2115142480886931635"
+        ],
+        "professional": null,
+        "profileBanner": null,
+        "profileImage": "https://pbs.twimg.com/profile_images/2110010084977790976/vqXehv4__normal.jpg",
+        "profilePicture": {
+          "original": "https://pbs.twimg.com/profile_images/2110010084977790976/vqXehv4_.jpg",
+          "shape": "Circle",
+          "url": "https://pbs.twimg.com/profile_images/2110010084977790976/vqXehv4__normal.jpg"
+        },
+        "protected": false,
+        "stats": {
+          "followers": {
+            "count": 5573,
+            "fastFollowers": 0
+          },
+          "following": 341,
+          "posts": 5377,
+          "subscriptionsCount": null,
+          "subscriptionsHidden": null
+        },
+        "statusesCount": 5377,
+        "url": null,
+        "username": "CharlieHazbinPe",
+        "userName": "CharlieHazbinPe",
+        "verification": {
+          "verified": false,
+          "verifiedType": null
+        }
+      },
+      "userMentions": [],
+      "viewCount": 2647,
+      "visibility": {
+        "appealable": null,
+        "interstitial": null,
+        "limited": false,
+        "mediaInterstitial": null,
+        "notice": null,
+        "nudges": []
+      }
+    },
+    {
+      "bookmarkCount": 0,
+      "card": null,
+      "cardDetails": null,
+      "communityId": null,
+      "communityNote": null,
+      "conversationId": "2131157624309633268",
+      "createdAt": "Fri Dec 11 04:13:52 +0000 2026",
+      "createdAtTimestamp": 1796962432000,
+      "cta": null,
+      "editControl": {
+        "_IsEditControl": "EditControlInitial",
+        "_Typename": "EditControlInitial",
+        "editTweetIds": [
+          "2131241029705629857"
+        ],
+        "editableUntilMsecs": "1796966032000",
+        "editsRemaining": "5",
+        "isEditEligible": false
+      },
+      "engagement": {
+        "bookmarked": false,
+        "downvoted": false,
+        "liked": false,
+        "retweeted": false
+      },
+      "entities": {
+        "hashtags": [],
+        "mentionedUsers": [
+          "CharlieHazbinPe"
+        ],
+        "urls": []
+      },
+      "fullText": "@CharlieHazbinPe Holas https://t.co/t7xyYAlaGX",
+      "hashtags": [],
+      "id": "2131241029705629857",
+      "inReplyToScreenName": "CharlieHazbinPe",
+      "inReplyToStatusId": "2131157624309633268",
+      "inReplyToUserId": "2042038768232701952",
+      "isNoteTweet": false,
+      "labels": {
+        "aiGenerated": false,
+        "aiGeneratedSource": null,
+        "grokImagine": false,
+        "madeWithGrok": false,
+        "nsfw": false,
+        "paidPartnership": false,
+        "promoted": false,
+        "sensitiveReasons": [],
+        "visibilityLimited": false
+      },
+      "lang": "es",
+      "likeCount": 0,
+      "limitedActions": [],
+      "media": [
+        {
+          "_Typename": "ApiMediaEntity",
+          "expandedUrl": "https://x.com/MDC_DEV/status/2131241029705629857/photo/1",
+          "extMediaAvailability": {
+            "status": "Available"
+          },
+          "extPlaylists": [],
+          "features": {},
+          "id": "2131241014807441409",
+          "idStr": "2131241014807441409",
+          "indices": [
+            23,
+            46
+          ],
+          "mediaUrlHttps": "https://pbs.twimg.com/media/HZOwaUJXMAEVKoX.jpg",
+          "originalInfo": {
+            "height": 1077,
+            "width": 1920
+          },
+          "rawType": "photo",
+          "type": "PHOTO",
+          "url": "https://pbs.twimg.com/media/HZOwaUJXMAEVKoX.jpg"
+        }
+      ],
+      "misc": {
+        "displayTextRange": [
+          17,
+          22
+        ],
+        "grokTranslation": {
+          "_Typename": "ApiGrokTranslateResponse",
+          "isAvailable": false
+        },
+        "isTranslatable": false,
+        "possiblySensitive": false,
+        "withheldCopyright": false,
+        "withheldInCountries": []
+      },
+      "poll": null,
+      "quoteCount": 0,
+      "replyCount": 0,
+      "replyTo": "2131157624309633268",
+      "retweetCount": 0,
+      "source": null,
+      "stats": {
+        "bookmarks": 0,
+        "likes": 0,
+        "quotes": 0,
+        "replies": 0,
+        "retweets": 0,
+        "views": 29
+      },
+      "subscriberOnly": false,
+      "subscription": null,
+      "text": "@CharlieHazbinPe Holas https://t.co/t7xyYAlaGX",
+      "tweetBy": {
+        "banner": null,
+        "birthdate": {},
+        "createdAt": null,
+        "createdAtTimestamp": null,
+        "description": "Gamer || Programmer || YouTuber || JavaScript, Python and more. ||\n\nPeruvian 🇵🇪 || 22 years old || he/they",
+        "favouritesCount": 0,
+        "followersCount": 1101,
+        "followingsCount": 307,
+        "fullName": "MDC",
+        "id": "1046126975478374402",
+        "isProtected": false,
+        "isVerified": false,
+        "labels": {
+          "parodyCommentaryFanLabel": "None"
+        },
+        "listedCount": 0,
+        "location": "127.0.0.1",
+        "mediaCount": 0,
+        "misc": {
+          "advertising": {
+            "accountType": "none",
+            "serviceLevels": []
+          },
+          "blocking": false,
+          "defaultProfileImage": false,
+          "followedBy": false,
+          "following": false,
+          "isTranslator": false,
+          "muting": false,
+          "tipjarSettings": {},
+          "withheldInCountries": []
+        },
+        "name": "MDC",
+        "pinnedTweet": "1993948815859040437",
+        "pinnedTweets": [
+          "1993948815859040437"
+        ],
+        "professional": {
+          "categories": [],
+          "type": null
+        },
+        "profileBanner": null,
+        "profileImage": "https://pbs.twimg.com/profile_images/2124893730737983488/IIJfUZbk_normal.jpg",
+        "profilePicture": {
+          "original": "https://pbs.twimg.com/profile_images/2124893730737983488/IIJfUZbk.jpg",
+          "shape": "Circle",
+          "url": "https://pbs.twimg.com/profile_images/2124893730737983488/IIJfUZbk_normal.jpg"
+        },
+        "protected": false,
+        "stats": {
+          "followers": {
+            "count": 1101,
+            "fastFollowers": 0
+          },
+          "following": 307,
+          "posts": 4176,
+          "subscriptionsCount": null,
+          "subscriptionsHidden": null
+        },
+        "statusesCount": 4176,
+        "url": null,
+        "username": "MDC_DEV",
+        "userName": "MDC_DEV",
+        "verification": {
+          "verified": false,
+          "verifiedType": null
+        }
+      },
+      "urls": [],
+      "user": {
+        "banner": null,
+        "birthdate": {},
+        "createdAt": null,
+        "createdAtTimestamp": null,
+        "description": "Gamer || Programmer || YouTuber || JavaScript, Python and more. ||\n\nPeruvian 🇵🇪 || 22 years old || he/they",
+        "favouritesCount": 0,
+        "followersCount": 1101,
+        "followingsCount": 307,
+        "fullName": "MDC",
+        "id": "1046126975478374402",
+        "isProtected": false,
+        "isVerified": false,
+        "labels": {
+          "parodyCommentaryFanLabel": "None"
+        },
+        "listedCount": 0,
+        "location": "127.0.0.1",
+        "mediaCount": 0,
+        "misc": {
+          "advertising": {
+            "accountType": "none",
+            "serviceLevels": []
+          },
+          "blocking": false,
+          "defaultProfileImage": false,
+          "followedBy": false,
+          "following": false,
+          "isTranslator": false,
+          "muting": false,
+          "tipjarSettings": {},
+          "withheldInCountries": []
+        },
+        "name": "MDC",
+        "pinnedTweet": "1993948815859040437",
+        "pinnedTweets": [
+          "1993948815859040437"
+        ],
+        "professional": {
+          "categories": [],
+          "type": null
+        },
+        "profileBanner": null,
+        "profileImage": "https://pbs.twimg.com/profile_images/2124893730737983488/IIJfUZbk_normal.jpg",
+        "profilePicture": {
+          "original": "https://pbs.twimg.com/profile_images/2124893730737983488/IIJfUZbk.jpg",
+          "shape": "Circle",
+          "url": "https://pbs.twimg.com/profile_images/2124893730737983488/IIJfUZbk_normal.jpg"
+        },
+        "protected": false,
+        "stats": {
+          "followers": {
+            "count": 1101,
+            "fastFollowers": 0
+          },
+          "following": 307,
+          "posts": 4176,
+          "subscriptionsCount": null,
+          "subscriptionsHidden": null
+        },
+        "statusesCount": 4176,
+        "url": null,
+        "username": "MDC_DEV",
+        "userName": "MDC_DEV",
+        "verification": {
+          "verified": false,
+          "verifiedType": null
+        }
+      },
+      "userMentions": [
+        {
+          "idStr": "2042038768232701952",
+          "indices": [
+            0,
+            16
+          ],
+          "screenName": "CharlieHazbinPe"
+        }
+      ],
+      "viewCount": 29,
+      "visibility": {
+        "appealable": null,
+        "interstitial": null,
+        "limited": false,
+        "mediaInterstitial": null,
+        "notice": null,
+        "nudges": []
+      }
+    },
+    {
+      "bookmarkCount": 7,
+      "card": null,
+      "cardDetails": null,
+      "communityId": null,
+      "communityNote": null,
+      "conversationId": "2131127162648559737",
+      "createdAt": "Thu Dec 10 20:41:24 +0000 2026",
+      "createdAtTimestamp": 1796935284000,
+      "cta": null,
+      "editControl": {
+        "_IsEditControl": "EditControlInitial",
+        "_Typename": "EditControlInitial",
+        "editTweetIds": [
+          "2131127162648559737"
+        ],
+        "editableUntilMsecs": "1796938884000",
+        "editsRemaining": "5",
+        "isEditEligible": true
+      },
+      "engagement": {
+        "bookmarked": false,
+        "downvoted": false,
+        "liked": false,
+        "retweeted": false
+      },
+      "entities": {
+        "hashtags": [],
+        "mentionedUsers": [],
+        "urls": []
+      },
+      "fullText": "Esta cosa bangeo. Si eres de peru y quieres hablar nerdeadas estupidas con unx nobinarie autista friki pues DM abierto!!! :3\nNo quiero ai tech bros btw 😭 https://t.co/YXMUO5iu1k",
+      "hashtags": [],
+      "id": "2131127162648559737",
+      "inReplyToScreenName": null,
+      "inReplyToStatusId": null,
+      "inReplyToUserId": null,
+      "isNoteTweet": false,
+      "labels": {
+        "aiGenerated": false,
+        "aiGeneratedSource": null,
+        "grokImagine": false,
+        "madeWithGrok": false,
+        "nsfw": false,
+        "paidPartnership": false,
+        "promoted": false,
+        "sensitiveReasons": [],
+        "visibilityLimited": false
+      },
+      "lang": "es",
+      "likeCount": 54,
+      "limitedActions": [],
+      "media": [
+        {
+          "_Typename": "ApiMediaEntity",
+          "expandedUrl": "https://x.com/iwantthebliss/status/2131127162648559737/photo/1",
+          "extMediaAvailability": {
+            "status": "Available"
+          },
+          "extPlaylists": [],
+          "features": {},
+          "id": "2131127152342867968",
+          "idStr": "2131127152342867968",
+          "indices": [
+            154,
+            177
+          ],
+          "mediaUrlHttps": "https://pbs.twimg.com/media/HZNI2paWIAABaqN.jpg",
+          "originalInfo": {
+            "height": 1200,
+            "width": 1920
+          },
+          "rawType": "photo",
+          "type": "PHOTO",
+          "url": "https://pbs.twimg.com/media/HZNI2paWIAABaqN.jpg"
+        }
+      ],
+      "misc": {
+        "displayTextRange": [
+          0,
+          153
+        ],
+        "grokTranslation": {
+          "_Typename": "ApiGrokTranslateResponse",
+          "isAvailable": false
+        },
+        "isTranslatable": false,
+        "possiblySensitive": false,
+        "withheldCopyright": false,
+        "withheldInCountries": []
+      },
+      "poll": null,
+      "quoteCount": 0,
+      "quoted": {
+        "bookmarkCount": 0,
+        "card": null,
+        "cardDetails": null,
+        "communityId": null,
+        "communityNote": null,
+        "conversationId": null,
+        "createdAt": "Thu Dec 10 05:51:46 +0000 2026",
+        "createdAtTimestamp": 1796881906000,
+        "cta": null,
+        "editControl": {
+          "_IsEditControl": "EditControlInitial",
+          "_Typename": "EditControlInitial",
+          "editTweetIds": [
+            "2130903277222887782"
+          ]
+        },
+        "engagement": {
+          "bookmarked": false,
+          "downvoted": false,
+          "liked": false,
+          "retweeted": false
+        },
+        "entities": {
+          "hashtags": [],
+          "mentionedUsers": [],
+          "urls": []
+        },
+        "fullText": "Usuarixs de linux del peru 🇵🇪🇵🇪🇵🇪??? Existen??? Son reales????",
+        "hashtags": [],
+        "id": "2130903277222887782",
+        "inReplyToScreenName": null,
+        "inReplyToStatusId": null,
+        "inReplyToUserId": null,
+        "isNoteTweet": false,
+        "labels": {
+          "aiGenerated": false,
+          "aiGeneratedSource": null,
+          "grokImagine": false,
+          "madeWithGrok": false,
+          "nsfw": false,
+          "paidPartnership": false,
+          "promoted": false,
+          "sensitiveReasons": [],
+          "visibilityLimited": false
+        },
+        "lang": "ca",
+        "likeCount": 727,
+        "limitedActions": [],
+        "media": [],
+        "misc": {
+          "displayTextRange": [
+            0,
+            62
+          ],
+          "grokTranslation": {
+            "_Typename": "ApiGrokTranslateResponse",
+            "isAvailable": false
+          },
+          "isTranslatable": false,
+          "possiblySensitive": false,
+          "withheldCopyright": false,
+          "withheldInCountries": []
+        },
+        "poll": null,
+        "quoteCount": 4,
+        "quoted": {
+          "bookmarkCount": 0,
+          "card": null,
+          "cardDetails": null,
+          "communityId": null,
+          "communityNote": null,
+          "conversationId": null,
+          "createdAt": null,
+          "createdAtTimestamp": null,
+          "cta": null,
+          "editControl": {
+            "_IsEditControl": "EditControlInitial",
+            "_Typename": "EditControlInitial",
+            "editTweetIds": [
+              "2130413010044748183"
+            ]
+          },
+          "engagement": {
+            "bookmarked": false,
+            "downvoted": false,
+            "liked": false,
+            "retweeted": false
+          },
+          "entities": {
+            "hashtags": [],
+            "mentionedUsers": [],
+            "urls": []
+          },
+          "fullText": "",
+          "hashtags": [],
+          "id": "2130413010044748183",
+          "inReplyToScreenName": null,
+          "inReplyToStatusId": null,
+          "inReplyToUserId": null,
+          "isNoteTweet": false,
+          "labels": {
+            "aiGenerated": false,
+            "aiGeneratedSource": null,
+            "grokImagine": false,
+            "madeWithGrok": false,
+            "nsfw": false,
+            "paidPartnership": false,
+            "promoted": false,
+            "sensitiveReasons": [],
+            "visibilityLimited": false
+          },
+          "lang": null,
+          "likeCount": 0,
+          "limitedActions": [],
+          "media": [],
+          "misc": {
+            "grokTranslation": null,
+            "isTranslatable": false,
+            "possiblySensitive": false,
+            "withheldCopyright": false,
+            "withheldInCountries": []
+          },
+          "poll": null,
+          "quoteCount": 0,
+          "replyCount": 0,
+          "replyTo": null,
+          "retweetCount": 0,
+          "source": null,
+          "stats": {
+            "bookmarks": 0,
+            "likes": 0,
+            "quotes": 0,
+            "replies": 0,
+            "retweets": 0,
+            "views": 0
+          },
+          "subscriberOnly": false,
+          "subscription": null,
+          "text": "",
+          "tweetBy": {
+            "banner": null,
+            "birthdate": {},
+            "createdAt": null,
+            "createdAtTimestamp": null,
+            "description": "",
+            "favouritesCount": 0,
+            "followersCount": 0,
+            "followingsCount": 0,
+            "fullName": null,
+            "id": "962535905285361664",
+            "isProtected": false,
+            "isVerified": false,
+            "labels": {
+              "parodyCommentaryFanLabel": "None"
+            },
+            "listedCount": 0,
+            "location": "",
+            "mediaCount": 0,
+            "misc": {
+              "advertising": {
+                "accountType": "none",
+                "serviceLevels": []
+              },
+              "defaultProfileImage": false,
+              "isTranslator": false,
+              "tipjarSettings": {},
+              "withheldInCountries": []
+            },
+            "name": null,
+            "pinnedTweet": null,
+            "pinnedTweets": [],
+            "professional": null,
+            "profileBanner": null,
+            "profileImage": "https://abs.twimg.com/sticky/default_profile_images/default_profile_normal.png",
+            "profilePicture": {
+              "original": "https://abs.twimg.com/sticky/default_profile_images/default_profile.png",
+              "shape": "Circle",
+              "url": "https://abs.twimg.com/sticky/default_profile_images/default_profile_normal.png"
+            },
+            "protected": false,
+            "stats": {
+              "followers": {
+                "fastFollowers": 0
+              },
+              "subscriptionsCount": null,
+              "subscriptionsHidden": null
+            },
+            "statusesCount": 0,
+            "url": null,
+            "username": "ZaFridge",
+            "userName": "ZaFridge",
+            "verification": {
+              "verified": false,
+              "verifiedType": null
+            }
+          },
+          "urls": [],
+          "user": {
+            "banner": null,
+            "birthdate": {},
+            "createdAt": null,
+            "createdAtTimestamp": null,
+            "description": "",
+            "favouritesCount": 0,
+            "followersCount": 0,
+            "followingsCount": 0,
+            "fullName": null,
+            "id": "962535905285361664",
+            "isProtected": false,
+            "isVerified": false,
+            "labels": {
+              "parodyCommentaryFanLabel": "None"
+            },
+            "listedCount": 0,
+            "location": "",
+            "mediaCount": 0,
+            "misc": {
+              "advertising": {
+                "accountType": "none",
+                "serviceLevels": []
+              },
+              "defaultProfileImage": false,
+              "isTranslator": false,
+              "tipjarSettings": {},
+              "withheldInCountries": []
+            },
+            "name": null,
+            "pinnedTweet": null,
+            "pinnedTweets": [],
+            "professional": null,
+            "profileBanner": null,
+            "profileImage": "https://abs.twimg.com/sticky/default_profile_images/default_profile_normal.png",
+            "profilePicture": {
+              "original": "https://abs.twimg.com/sticky/default_profile_images/default_profile.png",
+              "shape": "Circle",
+              "url": "https://abs.twimg.com/sticky/default_profile_images/default_profile_normal.png"
+            },
+            "protected": false,
+            "stats": {
+              "followers": {
+                "fastFollowers": 0
+              },
+              "subscriptionsCount": null,
+              "subscriptionsHidden": null
+            },
+            "statusesCount": 0,
+            "url": null,
+            "username": "ZaFridge",
+            "userName": "ZaFridge",
+            "verification": {
+              "verified": false,
+              "verifiedType": null
+            }
+          },
+          "userMentions": [],
+          "viewCount": 0,
+          "visibility": {
+            "appealable": null,
+            "interstitial": null,
+            "limited": false,
+            "mediaInterstitial": null,
+            "notice": null,
+            "nudges": []
+          }
+        },
+        "replyCount": 179,
+        "replyTo": null,
+        "retweetCount": 22,
+        "source": null,
+        "stats": {
+          "bookmarks": 0,
+          "likes": 727,
+          "quotes": 4,
+          "replies": 179,
+          "retweets": 22,
+          "views": 16452
+        },
+        "subscriberOnly": false,
+        "subscription": null,
+        "text": "Usuarixs de linux del peru 🇵🇪🇵🇪🇵🇪??? Existen??? Son reales????",
+        "tweetBy": {
+          "banner": null,
+          "birthdate": {},
+          "createdAt": null,
+          "createdAtTimestamp": null,
+          "description": "a stupid vent acc you werent meant to find\n21yo, self proclaimed faggot, they/them i think",
+          "favouritesCount": 0,
+          "followersCount": 155,
+          "followingsCount": 149,
+          "fullName": "eternallymissed.",
+          "id": "2111986698011680768",
+          "isProtected": false,
+          "isVerified": false,
+          "labels": {
+            "parodyCommentaryFanLabel": "None"
+          },
+          "listedCount": 0,
+          "location": "🇵🇪 peru lima or something ",
+          "mediaCount": 0,
+          "misc": {
+            "advertising": {
+              "accountType": "none",
+              "serviceLevels": []
+            },
+            "defaultProfileImage": false,
+            "followedBy": false,
+            "following": false,
+            "isTranslator": false,
+            "tipjarSettings": {},
+            "withheldInCountries": []
+          },
+          "name": "eternallymissed.",
+          "pinnedTweet": null,
+          "pinnedTweets": [],
+          "professional": null,
+          "profileBanner": null,
+          "profileImage": "https://pbs.twimg.com/profile_images/2111993247312617472/CysRV_j9_normal.jpg",
+          "profilePicture": {
+            "original": "https://pbs.twimg.com/profile_images/2111993247312617472/CysRV_j9.jpg",
+            "shape": "Circle",
+            "url": "https://pbs.twimg.com/profile_images/2111993247312617472/CysRV_j9_normal.jpg"
+          },
+          "protected": false,
+          "stats": {
+            "followers": {
+              "count": 155,
+              "fastFollowers": 0
+            },
+            "following": 149,
+            "posts": 2991,
+            "subscriptionsCount": null,
+            "subscriptionsHidden": null
+          },
+          "statusesCount": 2991,
+          "url": null,
+          "username": "iwantthebliss",
+          "userName": "iwantthebliss",
+          "verification": {
+            "verified": false,
+            "verifiedType": null
+          }
+        },
+        "urls": [],
+        "user": {
+          "banner": null,
+          "birthdate": {},
+          "createdAt": null,
+          "createdAtTimestamp": null,
+          "description": "a stupid vent acc you werent meant to find\n21yo, self proclaimed faggot, they/them i think",
+          "favouritesCount": 0,
+          "followersCount": 155,
+          "followingsCount": 149,
+          "fullName": "eternallymissed.",
+          "id": "2111986698011680768",
+          "isProtected": false,
+          "isVerified": false,
+          "labels": {
+            "parodyCommentaryFanLabel": "None"
+          },
+          "listedCount": 0,
+          "location": "🇵🇪 peru lima or something ",
+          "mediaCount": 0,
+          "misc": {
+            "advertising": {
+              "accountType": "none",
+              "serviceLevels": []
+            },
+            "defaultProfileImage": false,
+            "followedBy": false,
+            "following": false,
+            "isTranslator": false,
+            "tipjarSettings": {},
+            "withheldInCountries": []
+          },
+          "name": "eternallymissed.",
+          "pinnedTweet": null,
+          "pinnedTweets": [],
+          "professional": null,
+          "profileBanner": null,
+          "profileImage": "https://pbs.twimg.com/profile_images/2111993247312617472/CysRV_j9_normal.jpg",
+          "profilePicture": {
+            "original": "https://pbs.twimg.com/profile_images/2111993247312617472/CysRV_j9.jpg",
+            "shape": "Circle",
+            "url": "https://pbs.twimg.com/profile_images/2111993247312617472/CysRV_j9_normal.jpg"
+          },
+          "protected": false,
+          "stats": {
+            "followers": {
+              "count": 155,
+              "fastFollowers": 0
+            },
+            "following": 149,
+            "posts": 2991,
+            "subscriptionsCount": null,
+            "subscriptionsHidden": null
+          },
+          "statusesCount": 2991,
+          "url": null,
+          "username": "iwantthebliss",
+          "userName": "iwantthebliss",
+          "verification": {
+            "verified": false,
+            "verifiedType": null
+          }
+        },
+        "userMentions": [],
+        "viewCount": 16452,
+        "visibility": {
+          "appealable": null,
+          "interstitial": null,
+          "limited": false,
+          "mediaInterstitial": null,
+          "notice": null,
+          "nudges": []
+        }
+      },
+      "replyCount": 3,
+      "replyTo": null,
+      "retweetCount": 0,
+      "source": null,
+      "stats": {
+        "bookmarks": 7,
+        "likes": 54,
+        "quotes": 0,
+        "replies": 3,
+        "retweets": 0,
+        "views": 968
+      },
+      "subscriberOnly": false,
+      "subscription": null,
+      "text": "Esta cosa bangeo. Si eres de peru y quieres hablar nerdeadas estupidas con unx nobinarie autista friki pues DM abierto!!! :3\nNo quiero ai tech bros btw 😭 https://t.co/YXMUO5iu1k",
+      "tweetBy": {
+        "banner": null,
+        "birthdate": {},
+        "createdAt": null,
+        "createdAtTimestamp": null,
+        "description": "a stupid vent acc you werent meant to find\n21yo, self proclaimed faggot, they/them i think",
+        "favouritesCount": 0,
+        "followersCount": 155,
+        "followingsCount": 149,
+        "fullName": "eternallymissed.",
+        "id": "2111986698011680768",
+        "isProtected": false,
+        "isVerified": false,
+        "labels": {
+          "parodyCommentaryFanLabel": "None"
+        },
+        "listedCount": 0,
+        "location": "🇵🇪 peru lima or something ",
+        "mediaCount": 0,
+        "misc": {
+          "advertising": {
+            "accountType": "none",
+            "serviceLevels": []
+          },
+          "blocking": false,
+          "defaultProfileImage": false,
+          "followedBy": false,
+          "following": false,
+          "isTranslator": false,
+          "muting": false,
+          "tipjarSettings": {},
+          "withheldInCountries": []
+        },
+        "name": "eternallymissed.",
+        "pinnedTweet": "2129001612567822429",
+        "pinnedTweets": [
+          "2129001612567822429"
+        ],
+        "professional": null,
+        "profileBanner": null,
+        "profileImage": "https://pbs.twimg.com/profile_images/2111993247312617472/CysRV_j9_normal.jpg",
+        "profilePicture": {
+          "original": "https://pbs.twimg.com/profile_images/2111993247312617472/CysRV_j9.jpg",
+          "shape": "Circle",
+          "url": "https://pbs.twimg.com/profile_images/2111993247312617472/CysRV_j9_normal.jpg"
+        },
+        "protected": false,
+        "stats": {
+          "followers": {
+            "count": 155,
+            "fastFollowers": 0
+          },
+          "following": 149,
+          "posts": 2991,
+          "subscriptionsCount": null,
+          "subscriptionsHidden": null
+        },
+        "statusesCount": 2991,
+        "url": null,
+        "username": "iwantthebliss",
+        "userName": "iwantthebliss",
+        "verification": {
+          "verified": false,
+          "verifiedType": null
+        }
+      },
+      "urls": [],
+      "user": {
+        "banner": null,
+        "birthdate": {},
+        "createdAt": null,
+        "createdAtTimestamp": null,
+        "description": "a stupid vent acc you werent meant to find\n21yo, self proclaimed faggot, they/them i think",
+        "favouritesCount": 0,
+        "followersCount": 155,
+        "followingsCount": 149,
+        "fullName": "eternallymissed.",
+        "id": "2111986698011680768",
+        "isProtected": false,
+        "isVerified": false,
+        "labels": {
+          "parodyCommentaryFanLabel": "None"
+        },
+        "listedCount": 0,
+        "location": "🇵🇪 peru lima or something ",
+        "mediaCount": 0,
+        "misc": {
+          "advertising": {
+            "accountType": "none",
+            "serviceLevels": []
+          },
+          "blocking": false,
+          "defaultProfileImage": false,
+          "followedBy": false,
+          "following": false,
+          "isTranslator": false,
+          "muting": false,
+          "tipjarSettings": {},
+          "withheldInCountries": []
+        },
+        "name": "eternallymissed.",
+        "pinnedTweet": "2129001612567822429",
+        "pinnedTweets": [
+          "2129001612567822429"
+        ],
+        "professional": null,
+        "profileBanner": null,
+        "profileImage": "https://pbs.twimg.com/profile_images/2111993247312617472/CysRV_j9_normal.jpg",
+        "profilePicture": {
+          "original": "https://pbs.twimg.com/profile_images/2111993247312617472/CysRV_j9.jpg",
+          "shape": "Circle",
+          "url": "https://pbs.twimg.com/profile_images/2111993247312617472/CysRV_j9_normal.jpg"
+        },
+        "protected": false,
+        "stats": {
+          "followers": {
+            "count": 155,
+            "fastFollowers": 0
+          },
+          "following": 149,
+          "posts": 2991,
+          "subscriptionsCount": null,
+          "subscriptionsHidden": null
+        },
+        "statusesCount": 2991,
+        "url": null,
+        "username": "iwantthebliss",
+        "userName": "iwantthebliss",
+        "verification": {
+          "verified": false,
+          "verifiedType": null
+        }
+      },
+      "userMentions": [],
+      "viewCount": 968,
+      "visibility": {
+        "appealable": null,
+        "interstitial": null,
+        "limited": false,
+        "mediaInterstitial": null,
+        "notice": null,
+        "nudges": []
+      }
+    }
+  ]
+}

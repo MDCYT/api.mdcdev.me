@@ -1,0 +1,58 @@
+{
+  "pulls": [
+    {
+      "author": {
+        "avatarUrl": "https://avatars.githubusercontent.com/u/67084442?v=4",
+        "login": "MDCYT"
+      },
+      "base": "dev",
+      "closedAt": "2026-12-12T07:19:30Z",
+      "createdAt": "2026-12-12T07:13:12Z",
+      "draft": false,
+      "head": "improve/api-hardening",
+      "merged": true,
+      "mergedAt": "2026-12-12T07:19:30Z",
+      "number": 57,
+      "state": "closed",
+      "title": "fix: endurecer la API, migrar a Express 5 y agregar tests",
+      "updatedAt": "2026-12-12T07:19:30Z",
+      "url": "https://github.com/MDCYT/api.mdcdev.me/pull/57"
+    },
+    {
+      "author": {
+        "avatarUrl": "https://avatars.githubusercontent.com/u/67084442?v=4",
+        "login": "MDCYT"
+      },
+      "base": "main",
+      "closedAt": null,
+      "createdAt": "2026-06-06T16:43:53Z",
+      "draft": false,
+      "head": "security/fix-vulnerabilities",
+      "merged": false,
+      "mergedAt": null,
+      "number": 56,
+      "state": "open",
+      "title": "fix: resolve vulnerable dependencies",
+      "updatedAt": "2026-06-06T16:51:33Z",
+      "url": "https://github.com/MDCYT/api.mdcdev.me/pull/56"
+    },
+    {
+      "author": {
+        "avatarUrl": "https://avatars.githubusercontent.com/u/67084442?v=4",
+        "login": "MDCYT"
+      },
+      "base": "main",
+      "closedAt": "2026-04-05T22:38:39Z",
+      "createdAt": "2026-04-05T22:38:30Z",
+      "draft": false,
+      "head": "dev",
+      "merged": true,
+      "mergedAt": "2026-04-05T22:38:38Z",
+      "number": 55,
+      "state": "closed",
+      "title": "feat: agregar proxy inverso para manejar solicitudes a la API de Peru…",
+      "updatedAt": "2026-04-05T22:39:04Z",
+      "url": "https://github.com/MDCYT/api.mdcdev.me/pull/55"
+    }
+  ]
+}

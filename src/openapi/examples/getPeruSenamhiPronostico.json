@@ -1,0 +1,27 @@
+{
+  "city": "Lima Oeste",
+  "days": [
+    {
+      "date": "2026-12-12",
+      "description": "Cielo nublado a cielo nublado parcial por la mañana variando a cielo con nubes dispersas durante el día con tendencia a cielo nublado por la noche.",
+      "label": "Sábado 12:",
+      "max": 30,
+      "min": 25
+    },
+    {
+      "date": "2026-12-13",
+      "description": "Cielo cubierto con tendencia a llovizna ligera por la mañana variando a cielo nublado entre cielo nublado parcial durante el día.",
+      "label": "Domingo 13:",
+      "max": 30,
+      "min": 25
+    },
+    {
+      "date": "2026-12-14",
+      "description": "Cielo cubierto con tendencia a llovizna ligera en las primeras horas de la mañana variando a cielo nublado durante el día.",
+      "label": "Lunes 14:",
+      "max": 30,
+      "min": 25
+    }
+  ],
+  "departamento": "Lima / Callao"
+}
