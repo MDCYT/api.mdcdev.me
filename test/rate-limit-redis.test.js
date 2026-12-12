@@ -22,10 +22,21 @@ process.on('unhandledRejection', (reason) => {
     rejections.push(reason);
 });
 
+// Tests purge require.cache and re-require modules — each re-require produces a
+// fresh module instance with its own clientCache, so we must quit every instance
+// we actually loaded, not just the one `require` returns here.
+const dbModuleInstances = new Set();
+const requireDb = () => {
+    const db = require('../src/utils/db');
+    dbModuleInstances.add(db);
+    return db;
+};
+
 describe('rate limiter with Redis down', () => {
     after(async () => {
-        const { quitAllClients } = require('../src/utils/db');
-        await quitAllClients();
+        for (const db of dbModuleInstances) {
+            await db.quitAllClients();
+        }
     });
 
     it('fails open quickly and without unhandled rejections', async () => {
@@ -37,6 +48,7 @@ describe('rate limiter with Redis down', () => {
             delete require.cache[require.resolve(mod)];
         }
         const RateLimit = require('../src/utils/rate-limit');
+        requireDb();
         delete process.env.REDIS_URL;
 
         const app = express();
@@ -50,9 +62,37 @@ describe('rate limiter with Redis down', () => {
             assert.equal(res.status, 200);
         }
         const elapsed = Date.now() - started;
-        assert.ok(elapsed < 8000, `requests took too long: ${elapsed}ms`);
+        assert.ok(elapsed < 20000, `requests took too long: ${elapsed}ms`);
 
         await new Promise((resolve) => setTimeout(resolve, 100));
         assert.equal(rejections.length, 0);
+    });
+
+    it('getRedisClient waits for ready up to waitForReadyMs then throws', async () => {
+        process.env.REDIS_URL = 'redis://127.0.0.1:6399';
+        process.env.REDIS_COMMAND_TIMEOUT_MS = '300';
+        for (const mod of MODULES_TO_PURGE) {
+            delete require.cache[require.resolve(mod)];
+        }
+        const { getRedisClient } = requireDb();
+        delete process.env.REDIS_URL;
+        delete process.env.REDIS_COMMAND_TIMEOUT_MS;
+
+        const started = Date.now();
+        await assert.rejects(() => getRedisClient(1, { waitForReadyMs: 250 }), /no conectado/);
+        const elapsed = Date.now() - started;
+        assert.ok(elapsed >= 200 && elapsed < 3000, `waited ${elapsed}ms`);
+
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        assert.equal(rejections.length, 0);
+    });
+
+    it('getRedisClient throws immediately when REDIS_URL is not configured', async () => {
+        delete process.env.REDIS_URL;
+        for (const mod of MODULES_TO_PURGE) {
+            delete require.cache[require.resolve(mod)];
+        }
+        const { getRedisClient } = requireDb();
+        await assert.rejects(() => getRedisClient(1), /REDIS_URL/);
     });
 });

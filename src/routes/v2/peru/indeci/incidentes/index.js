@@ -12,6 +12,7 @@ const {
 const { fetchIndeciEmergencias } = require('../../../../../utils/indeci-client');
 const { startPeriodicProxyUpdate } = require('../../../../../utils/proxy-manager');
 const { scheduleJob, scheduleOnce } = require('../../../../../utils/scheduler');
+const requireApiKey = require('../../../../../middleware/require-api-key');
 
 let isUpdating = false;
 let lastUpdateTime = null;
@@ -131,7 +132,7 @@ router.get('/', async (req, res) => {
     console.error('INDECI: error al obtener incidentes:', error);
     res.status(500).json({
       success: false,
-      error: error.message,
+      error: 'Error interno del servidor',
       timestamp: new Date().toISOString(),
     });
   }
@@ -162,7 +163,7 @@ router.get('/distrito/:distrito', async (req, res) => {
     console.error('INDECI: error al obtener incidentes por distrito:', error);
     res.status(500).json({
       success: false,
-      error: error.message,
+      error: 'Error interno del servidor',
       timestamp: new Date().toISOString(),
     });
   }
@@ -199,7 +200,7 @@ router.get('/status', async (req, res) => {
     console.error('INDECI: error al obtener estado:', error);
     res.status(500).json({
       success: false,
-      error: error.message,
+      error: 'Error interno del servidor',
       timestamp: new Date().toISOString(),
     });
   }
@@ -209,7 +210,7 @@ router.get('/status', async (req, res) => {
  * POST /v2/peru/indeci/incidentes/deduplicate
  * Ejecuta desduplicacion manual de registros
  */
-router.post('/deduplicate', async (req, res) => {
+router.post('/deduplicate', requireApiKey, async (req, res) => {
   try {
     console.log('INDECI: iniciando desduplicacion manual...');
     
@@ -227,7 +228,7 @@ router.post('/deduplicate', async (req, res) => {
     console.error('INDECI: error en desduplicacion manual:', error);
     res.status(500).json({
       success: false,
-      error: error.message,
+      error: 'Error interno del servidor',
       timestamp: new Date().toISOString(),
     });
   }

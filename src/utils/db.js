@@ -141,10 +141,28 @@ function getOrCreateClient(database) {
     return client;
 }
 
-async function getRedisClient(database) {
+async function getRedisClient(database, { waitForReadyMs = config.redisCommandTimeoutMs } = {}) {
+    if (!config.redisUrl) {
+        throw new Error('Redis: REDIS_URL no configurada');
+    }
     const client = getOrCreateClient(database);
     if (!client.isReady) {
-        throw new Error(`Redis (DB ${database}): cliente no conectado`);
+        await new Promise((resolve, reject) => {
+            const timer = setTimeout(() => {
+                cleanup();
+                reject(new Error(`Redis (DB ${database}): cliente no conectado`));
+            }, waitForReadyMs);
+            if (typeof timer.unref === 'function') timer.unref();
+            const onReady = () => {
+                cleanup();
+                resolve();
+            };
+            const cleanup = () => {
+                clearTimeout(timer);
+                client.off('ready', onReady);
+            };
+            client.on('ready', onReady);
+        });
     }
     return client;
 }

@@ -1,11 +1,11 @@
 const Sentry = require('@sentry/node');
-const { nodeProfilingIntegration } = require('@sentry/profiling-node');
 const config = require('../config');
 const pkg = require('../../package.json');
 
 const sentryEnabled = Boolean(config.sentry.dsn) && !config.isTest && process.env.ENVIRONMENT !== 'development';
 
 if (sentryEnabled) {
+    const { nodeProfilingIntegration } = require('@sentry/profiling-node');
     Sentry.init({
         dsn: config.sentry.dsn,
         environment: config.sentry.environment,

@@ -189,7 +189,7 @@ router.get('/', async (req, res) => {
     console.error('Error al obtener incidentes:', error);
     res.status(500).json({
       success: false,
-      error: error.message,
+      error: 'Error interno del servidor',
       timestamp: new Date().toISOString(),
     });
   }
@@ -228,7 +228,7 @@ router.get('/distrito/:distrito', async (req, res) => {
     console.error('Error al obtener incidentes por distrito:', error);
     res.status(500).json({
       success: false,
-      error: error.message,
+      error: 'Error interno del servidor',
       timestamp: new Date().toISOString(),
     });
   }
@@ -274,7 +274,7 @@ router.get('/status', async (req, res) => {
     console.error('Error al obtener estado:', error);
     res.status(500).json({
       success: false,
-      error: error.message,
+      error: 'Error interno del servidor',
       timestamp: new Date().toISOString(),
     });
   }

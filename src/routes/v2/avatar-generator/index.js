@@ -30,7 +30,7 @@ router.get('/', (req, res) => {
     });
 });
 
-fs.readdirSync(join(__dirname, '..', '..', '..', 'fonts')).forEach(async file => {
+fs.readdirSync(join(__dirname, '..', '..', '..', 'fonts')).forEach(file => {
     if (file.endsWith(".ttf")) {
         GlobalFonts.registerFromPath(join(__dirname, '..', '..', '..', 'fonts', file), file.replace(".ttf", ""))
     }
@@ -38,6 +38,12 @@ fs.readdirSync(join(__dirname, '..', '..', '..', 'fonts')).forEach(async file =>
 
 
 const cache = new Cache("avatar-generator", 1, 60 * 60 * 24 * 30)
+
+const toPngBuffer = (cached) => {
+    if (typeof cached === 'string') return Buffer.from(cached, 'base64');
+    if (cached && cached.type === 'Buffer' && Array.isArray(cached.data)) return Buffer.from(cached.data);
+    return null;
+};
 
 const colors = [
     "#FFD1DC", // Rosa pastel
@@ -55,10 +61,13 @@ router.get('/:text', limit, async (req, res) => {
 
     let { fontsize, size, fontcolor, backgroundcolor, font } = req.query;
 
+    const cacheKey = `${text} ${fontsize} ${size} ${fontcolor} ${backgroundcolor} ${font}`;
+
     // If the cache has the image, return it
-    if (await cache.has(`${text} ${fontsize} ${size} ${fontcolor} ${backgroundcolor} ${font}`)) {
+    const cachedPng = toPngBuffer(await cache.get(cacheKey));
+    if (cachedPng) {
         res.setHeader('Content-Type', 'image/png');
-        res.send(Buffer.from(await cache.get(text)));
+        res.send(cachedPng);
         return;
     }
 
@@ -68,7 +77,7 @@ router.get('/:text', limit, async (req, res) => {
     size = Number(size)
 
     if (!fontsize) fontsize = 48;
-    if (fontsize <= 0) size = 48;
+    if (fontsize <= 0) fontsize = 48;
     if (fontsize >= 512) fontsize = 512;
 
     if (!size) size = 120;
@@ -94,9 +103,10 @@ router.get('/:text', limit, async (req, res) => {
     ctx.font = `${fontsize}px ${font}, notocoloremoji, roboto`;
     ctx.fillText(text, canvas.width / 2 - ctx.measureText(text).width / 2, canvas.height / 2 + 12);
     // Save image to cache
-    await cache.set(`${text} ${fontsize} ${size} ${fontcolor} ${backgroundcolor} ${font}`, await canvas.encode('png'));
+    const png = await canvas.encode('png');
+    await cache.set(`${text} ${fontsize} ${size} ${fontcolor} ${backgroundcolor} ${font}`, png.toString('base64'));
     res.setHeader('Content-Type', 'image/png');
-    res.send(await canvas.encode('png'));
+    res.send(png);
 
 });
 

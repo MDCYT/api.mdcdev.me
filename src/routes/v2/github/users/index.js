@@ -1,9 +1,7 @@
 const { Router } = require('express');
 const router = Router();
-const { Octokit } = require("@octokit/rest");
 
-const package = require('../../../../../package.json');
-
+const { octokit, toGithubError } = require('../../../../utils/github/client');
 const { betterGithubProfileData, betterGithubRepositoriesData, betterGithubGistsData, betterGithubCommentData } = require('../../../../utils/github/utils');
 
 const { Cache } = require('../../../../utils/cache');
@@ -21,42 +19,39 @@ const userOrganizationsCache = new Cache("github-users-organizations", 0, 60 * 6
 const userStarsCache = new Cache("github-users-stars", 0, 60 * 60 * 6)
 const userWatchedCache = new Cache("github-users-watched", 0, 60 * 60 * 6)
 
-const octokit = new Octokit({
-    auth: process.env.GITHUB_TOKEN,
-    userAgent: `${package.name}/${package.version}`,
-    log: {
-        debug: () => {},
-        info: () => {},
-        warn: console.warn,
-        error: console.error
-      },
-      request: {
-        userAgent: `${package.name}/${package.version}`,
-      }
-});
-
 const limit = RateLimit(15, 50, 'v2-github-users');
+
+//Fetch a user profile, used to enrich followers/following/events/orgs lists
+async function getUserDetails(username) {
+    let details = await userCache.get(username);
+    if (!details) {
+        try {
+            const response = await octokit.rest.users.getByUsername({ username });
+            await userCache.set(username, { data: response.data });
+            details = response.data;
+        } catch {
+            return undefined;
+        }
+    } else {
+        details = details.data;
+    }
+    return details;
+}
 
 router.get('/:username', limit, async (req, res) => {
     let { username } = req.params;
     username = username.toLowerCase()
     let data = await userCache.get(username);
     if (!data) {
-        await octokit.rest.users.getByUsername({username}).then(async details => {
+        try {
+            const details = await octokit.rest.users.getByUsername({username});
             //If the response is 200, add the user to the cache
-            if (details) {
-                await userCache.set(username, details);
-                data = details;
-            } else {
-                return statusCodeHandler({ statusCode: 404 }, res);
-            }
-        }).catch((e) => {
-            console.log(e)
-            return statusCodeHandler({ statusCode: 16001 }, res);
-        })
+            await userCache.set(username, { data: details.data });
+            data = { data: details.data };
+        } catch (e) {
+            return statusCodeHandler({ statusCode: toGithubError(e, 16001) }, res);
+        }
     }
-
-    if(!data.data) return;
 
     data = betterGithubProfileData(data.data);
 
@@ -69,21 +64,15 @@ router.get('/:username/avatar{:ext}', limit, async (req, res) => {
     username = username.toLowerCase()
     let data = await userCache.get(username);
     if (!data) {
-        await octokit.rest.users.getByUsername({username}).then(async details => {
+        try {
+            const details = await octokit.rest.users.getByUsername({username});
             //If the response is 200, add the user to the cache
-            if (details) {
-                await userCache.set(username, details);
-                data = details;
-            } else {
-                return statusCodeHandler({ statusCode: 404 }, res);
-            }
-        }).catch((e) => {
-            console.log(e)
-            return statusCodeHandler({ statusCode: 16001 }, res);
-        })
+            await userCache.set(username, { data: details.data });
+            data = { data: details.data };
+        } catch (e) {
+            return statusCodeHandler({ statusCode: toGithubError(e, 16001) }, res);
+        }
     }
-
-    if(!data.data) return;
 
     let avatar = data.data.avatar_url;
 
@@ -96,43 +85,24 @@ router.get('/:username/followers', limit, async (req, res) => {
     username = username.toLowerCase()
     let data = await userFollowersCache.get(username);
     if (!data) {
-        await octokit.rest.users.listFollowersForUser({username}).then(async details => {
+        try {
+            const details = await octokit.rest.users.listFollowersForUser({username});
             //If the response is 200, add the user to the cache
-            if (details) {
-                await userFollowersCache.set(username, details);
-                data = details;
-            } else {
-                return statusCodeHandler({ statusCode: 404 }, res);
-            }
-        }).catch((e) => {
-            console.log(e)
-            return statusCodeHandler({ statusCode: 16001 }, res);
-        })
+            await userFollowersCache.set(username, { data: details.data });
+            data = { data: details.data };
+        } catch (e) {
+            return statusCodeHandler({ statusCode: toGithubError(e, 16001) }, res);
+        }
     }
-
-    if(!data.data) return;
 
     data = data.data;
 
     // Check if the user is in the cache, if not, make a octokit request
     data = await Promise.all(data.map(async user => {
-        let details = await userCache.get(user.login);
+        const details = await getUserDetails(user.login);
 
-        if (!details) {
-            await octokit.rest.users.getByUsername({username: user.login}).then(async response => {
-                if (response.status === 200) {
-                    await userCache.set(user.login, response);
-                    details = response.data;
-                }
-            }).catch(err => {
-                return;
-            });
-
-            // Wait 100 ms and return the details
-            await new Promise(resolve => setTimeout(resolve, 100));
-        } else {
-            details = details.data;
-        }
+        // Wait 100 ms and return the details
+        await new Promise(resolve => setTimeout(resolve, 100));
 
         return betterGithubProfileData(details);
 
@@ -147,43 +117,24 @@ router.get('/:username/following', limit, async (req, res) => {
     username = username.toLowerCase()
     let data = await userFollowingCache.get(username);
     if (!data) {
-        await octokit.rest.users.listFollowingForUser({username}).then(async details => {
+        try {
+            const details = await octokit.rest.users.listFollowingForUser({username});
             //If the response is 200, add the user to the cache
-            if (details) {
-                await userFollowingCache.set(username, details);
-                data = details;
-            } else {
-                return statusCodeHandler({ statusCode: 404 }, res);
-            }
-        }).catch((e) => {
-            console.log(e)
-            return statusCodeHandler({ statusCode: 16001 }, res);
-        })
+            await userFollowingCache.set(username, { data: details.data });
+            data = { data: details.data };
+        } catch (e) {
+            return statusCodeHandler({ statusCode: toGithubError(e, 16001) }, res);
+        }
     }
-
-    if(!data.data) return;
 
     data = data.data;
 
     // Check if the user is in the cache, if not, make a octokit request
     data = await Promise.all(data.map(async user => {
-        let details = await userCache.get(user.login);
+        const details = await getUserDetails(user.login);
 
-        if (!details) {
-            await octokit.rest.users.getByUsername({username: user.login}).then(async response => {
-                if (response.status === 200) {
-                    await userCache.set(user.login, response);
-                    details = response.data;
-                }
-            }).catch(err => {
-                return;
-            });
-
-            // Wait 100 ms and return the details
-            await new Promise(resolve => setTimeout(resolve, 100));
-        } else {
-            details = details.data;
-        }
+        // Wait 100 ms and return the details
+        await new Promise(resolve => setTimeout(resolve, 100));
 
         return betterGithubProfileData(details);
 
@@ -198,21 +149,15 @@ router.get(/\/(.*?)(?:\/repos|\/repositories)/, limit, async (req, res) => {
     username = username.toLowerCase()
     let data = await userRepositoriesCache.get(username);
     if (!data) {
-        await octokit.rest.repos.listForUser({username}).then(async details => {
+        try {
+            const details = await octokit.rest.repos.listForUser({username});
             //If the response is 200, add the user to the cache
-            if (details) {
-                await userRepositoriesCache.set(username, details);
-                data = details;
-            } else {
-                return statusCodeHandler({ statusCode: 404 }, res);
-            }
-        }).catch((e) => {
-            console.log(e)
-            return statusCodeHandler({ statusCode: 16001 }, res);
-        })
+            await userRepositoriesCache.set(username, { data: details.data });
+            data = { data: details.data };
+        } catch (e) {
+            return statusCodeHandler({ statusCode: toGithubError(e, 16001) }, res);
+        }
     }
-
-    if(!data.data) return;
 
     data = data.data;
 
@@ -231,21 +176,15 @@ router.get('/:username/gists', limit, async (req, res) => {
     username = username.toLowerCase()
     let data = await userGistsCache.get(username);
     if (!data) {
-        await octokit.rest.gists.listForUser({username}).then(async details => {
+        try {
+            const details = await octokit.rest.gists.listForUser({username});
             //If the response is 200, add the user to the cache
-            if (details) {
-                await userGistsCache.set(username, details);
-                data = details;
-            } else {
-                return statusCodeHandler({ statusCode: 404 }, res);
-            }
-        }).catch((e) => {
-            console.log(e)
-            return statusCodeHandler({ statusCode: 16001 }, res);
-        })
+            await userGistsCache.set(username, { data: details.data });
+            data = { data: details.data };
+        } catch (e) {
+            return statusCodeHandler({ statusCode: toGithubError(e, 16001) }, res);
+        }
     }
-
-    if(!data.data) return;
 
     data = data.data;
 
@@ -263,21 +202,15 @@ router.get('/:username/events', limit, async (req, res) => {
     username = username.toLowerCase()
     let data = await userEventsCache.get(username);
     if (!data) {
-        await octokit.rest.activity.listEventsForAuthenticatedUser({username}).then(async details => {
+        try {
+            const details = await octokit.rest.activity.listEventsForAuthenticatedUser({username});
             //If the response is 200, add the user to the cache
-            if (details) {
-                await userEventsCache.set(username, details);
-                data = details;
-            } else {
-                return statusCodeHandler({ statusCode: 404 }, res);
-            }
-        }).catch((e) => {
-            console.log(e)
-            return statusCodeHandler({ statusCode: 16001 }, res);
-        })
+            await userEventsCache.set(username, { data: details.data });
+            data = { data: details.data };
+        } catch (e) {
+            return statusCodeHandler({ statusCode: toGithubError(e, 16001) }, res);
+        }
     }
-
-    if(!data.data) return;
 
     data = data.data;
 
@@ -286,45 +219,23 @@ router.get('/:username/events', limit, async (req, res) => {
         if (event.repo) {
             let repo = event.repo.name;
             let owner = event.repo.name.split("/")[0];
-            let details = await userCache.get(owner);
-            if (!details) {
-                await octokit.rest.users.getByUsername({username: owner}).then(async response => {
-                    if (response.status === 200) {
-                        await userCache.set(owner, response);
-                        details = response.data;
-                    }
-                }).catch(err => {
-                    return;
-                });
-            } else {
-                details = details.data;
+            const details = await getUserDetails(owner);
+            if (details) {
+                event.repo = betterGithubProfileData(details);
+                event.repo.name = repo;
             }
-
-            event.repo = betterGithubProfileData(details);
-            event.repo.name = repo;
         }
 
         if (event.actor) {
             let actor = event.actor.login;
-            let details = await userCache.get(actor);
-            if (!details) {
-                await octokit.rest.users.getByUsername({username: actor}).then(async response => {
-                    if (response.status === 200) {
-                        await userCache.set(actor, response);
-                        details = response.data;
-                    }
-                }).catch(err => {
-                    return;
-                });
-            } else {
-                details = details.data;
+            const details = await getUserDetails(actor);
+            if (details) {
+                event.actor = betterGithubProfileData(details);
             }
-
-            event.actor = betterGithubProfileData(details);
         }
 
-        if(data.payload && data.payload.comment) {
-            data.payload.comment = betterGithubCommentData(data.payload.comment);
+        if (event.payload && event.payload.comment) {
+            event.payload.comment = betterGithubCommentData(event.payload.comment);
         }
 
         return event;
@@ -340,39 +251,21 @@ router.get(/\/(.*?)(?:\/orgs|\/organizations)/, limit, async (req, res) => {
     let data = await userOrganizationsCache.get(username);
 
     if (!data) {
-        await octokit.rest.orgs.listForUser({username}).then(async details => {
+        try {
+            const details = await octokit.rest.orgs.listForUser({username});
             //If the response is 200, add the user to the cache
-            if (details) {
-                await userOrganizationsCache.set(username, details);
-                data = details;
-            } else {
-                return statusCodeHandler({ statusCode: 404 }, res);
-            }
-        }).catch((e) => {
-            console.log(e)
-            return statusCodeHandler({ statusCode: 16001 }, res);
-        })
+            await userOrganizationsCache.set(username, { data: details.data });
+            data = { data: details.data };
+        } catch (e) {
+            return statusCodeHandler({ statusCode: toGithubError(e, 16001) }, res);
+        }
     }
-
-    if(!data.data) return;
 
     data = data.data;
 
     // loop every event, format the data
     data = await Promise.all(data.map(async org => {
-        let details = await userCache.get(org.login);
-        if (!details) {
-            await octokit.rest.users.getByUsername({username: org.login}).then(async response => {
-                if (response.status === 200) {
-                    await userCache.set(org.login, response);
-                    details = response.data;
-                }
-            }).catch(err => {
-                return;
-            });
-        } else {
-            details = details.data;
-        }
+        const details = await getUserDetails(org.login);
 
         return betterGithubProfileData(details);
     }));
@@ -385,21 +278,15 @@ router.get('/:username/stars', limit, async (req, res) => {
     username = username.toLowerCase()
     let data = await userStarsCache.get(username);
     if (!data) {
-        await octokit.rest.activity.listReposStarredByUser({username}).then(async details => {
+        try {
+            const details = await octokit.rest.activity.listReposStarredByUser({username});
             //If the response is 200, add the user to the cache
-            if (details) {
-                await userStarsCache.set(username, details);
-                data = details;
-            } else {
-                return statusCodeHandler({ statusCode: 404 }, res);
-            }
-        }).catch((e) => {
-            console.log(e)
-            return statusCodeHandler({ statusCode: 16001 }, res);
-        })
+            await userStarsCache.set(username, { data: details.data });
+            data = { data: details.data };
+        } catch (e) {
+            return statusCodeHandler({ statusCode: toGithubError(e, 16001) }, res);
+        }
     }
-
-    if(!data.data) return;
 
     data = data.data;
 
@@ -418,21 +305,15 @@ router.get('/:username/watched', limit, async (req, res) => {
     username = username.toLowerCase()
     let data = await userWatchedCache.get(username);
     if (!data) {
-        await octokit.rest.activity.listWatchedReposForAuthenticatedUser({username}).then(async details => {
+        try {
+            const details = await octokit.rest.activity.listReposWatchedByUser({username});
             //If the response is 200, add the user to the cache
-            if (details) {
-                await userWatchedCache.set(username, details);
-                data = details;
-            } else {
-                return statusCodeHandler({ statusCode: 404 }, res);
-            }
-        }).catch((e) => {
-            console.log(e)
-            return statusCodeHandler({ statusCode: 16001 }, res);
-        })
+            await userWatchedCache.set(username, { data: details.data });
+            data = { data: details.data };
+        } catch (e) {
+            return statusCodeHandler({ statusCode: toGithubError(e, 16001) }, res);
+        }
     }
-
-    if(!data.data) return;
 
     data = data.data;
 

@@ -1,6 +1,7 @@
 const { Router } = require('express');
 const axios = require('axios');
 const { Cache } = require('../../../../../utils/cache');
+const config = require('../../../../../config');
 
 const router = Router();
 
@@ -24,7 +25,7 @@ const ROUTE_REDIS_TTL_SECONDS = Math.max(
 
 const snapshotCache = new Map();
 const routeFullMemoryCache = new Map();
-const routeFullRedisCache = process.env.REDIS_URL
+const routeFullRedisCache = config.redisUrl
   ? new Cache('trucky-route-full', 3, ROUTE_REDIS_TTL_SECONDS)
   : null;
 
@@ -757,7 +758,7 @@ const fetchLiveJobsFromSupabase = async ({ cutoffMs, companyMap }) => {
 };
 
 
-const buildCoreSnapshot = async ({ days, companiesSource, companyBatchSize, proxyCandidates, useProxyPool }) => {
+const buildCoreSnapshot = async ({ days, companiesSource }) => {
   const cutoffMs = Date.now() - days * 24 * 60 * 60 * 1000;
   const payload = {
     fetchedAt: new Date().toISOString(),
@@ -781,7 +782,7 @@ const buildCoreSnapshot = async ({ days, companiesSource, companyBatchSize, prox
   return payload;
 };
 
-const getCoreSnapshot = async ({ days, useDbCache, companiesSource, companyBatchSize, proxyCandidates, useProxyPool }) => {
+const getCoreSnapshot = async ({ days, useDbCache, companiesSource }) => {
   const cacheContext = {
     days,
     companiesSource: normalizeCompaniesSource(companiesSource),
@@ -801,9 +802,6 @@ const getCoreSnapshot = async ({ days, useDbCache, companiesSource, companyBatch
   const freshSnapshot = await buildCoreSnapshot({
     days,
     companiesSource: cacheContext.companiesSource,
-    companyBatchSize,
-    proxyCandidates,
-    useProxyPool,
   });
   saveSnapshotInMemory(cacheContext, freshSnapshot);
 
@@ -997,9 +995,6 @@ router.get('/', async (req, res) => {
       days: options.days,
       useDbCache: options.useDbCache,
       companiesSource: options.companiesSource,
-      companyBatchSize: options.companyBatchSize,
-      proxyCandidates: [],
-      useProxyPool: false,
     });
 
     return res.json({ ok: true, jobs: snapshot.jobs });
@@ -1015,9 +1010,6 @@ router.get('/summary', async (req, res) => {
       days: options.days,
       useDbCache: options.useDbCache,
       companiesSource: options.companiesSource,
-      companyBatchSize: options.companyBatchSize,
-      proxyCandidates: [],
-      useProxyPool: false,
     });
 
     res.set('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=15');
@@ -1049,9 +1041,6 @@ router.get('/jobs', async (req, res) => {
       days: options.days,
       useDbCache: options.useDbCache,
       companiesSource: options.companiesSource,
-      companyBatchSize: options.companyBatchSize,
-      proxyCandidates: [],
-      useProxyPool: false,
     });
     const paginated = options.fromJobId != null
       ? paginateJobsFromId(snapshot.jobs, options.fromJobId, options.perPage)
@@ -1094,9 +1083,6 @@ router.get('/geo', async (req, res) => {
       days: options.days,
       useDbCache: options.useDbCache,
       companiesSource: options.companiesSource,
-      companyBatchSize: options.companyBatchSize,
-      proxyCandidates: [],
-      useProxyPool: false,
     });
     const paginated = options.fromJobId != null
       ? paginateJobsFromId(snapshot.jobs, options.fromJobId, options.perPage)

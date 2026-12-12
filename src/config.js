@@ -12,6 +12,12 @@ function parseBoolean(value, defaultValue) {
     return defaultValue;
 }
 
+function parseSampleRate(value) {
+    const parsed = parseFloat(value);
+    if (!Number.isFinite(parsed)) return 1.0;
+    return Math.min(1, Math.max(0, parsed));
+}
+
 function parseTrustProxy(value) {
     if (value === undefined || value === null || value === '') {
         return 'loopback, linklocal, uniquelocal';
@@ -43,9 +49,9 @@ const config = Object.freeze({
     httpTimeoutMs: parseInt(env.OUTBOUND_HTTP_TIMEOUT_MS, 10) || 15000,
     sentry: Object.freeze({
         dsn: env.SENTRY_DSN || '',
-        environment: env.ENVIRONMENT || nodeEnv || 'production',
-        tracesSampleRate: parseFloat(env.SENTRY_TRACES_SAMPLE_RATE) || 1.0,
-        profileSessionSampleRate: parseFloat(env.SENTRY_PROFILE_SESSION_SAMPLE_RATE) || 1.0,
+        environment: env.ENVIRONMENT || env.NODE_ENV || 'production',
+        tracesSampleRate: parseSampleRate(env.SENTRY_TRACES_SAMPLE_RATE),
+        profileSessionSampleRate: parseSampleRate(env.SENTRY_PROFILE_SESSION_SAMPLE_RATE),
     }),
 });
 

@@ -15,6 +15,7 @@ const {
   fetchRecentEarthquakes,
 } = require('../../../../utils/igp-scraper');
 const { scheduleJob } = require('../../../../utils/scheduler');
+const requireApiKey = require('../../../../middleware/require-api-key');
 
 let isUpdating = false;
 let lastUpdateTime = null;
@@ -191,7 +192,7 @@ router.get('/earthquakes', async (req, res) => {
     console.error('IGP: error al obtener sismos:', error);
     res.status(500).json({
       success: false,
-      error: error.message,
+      error: 'Error interno del servidor',
       timestamp: new Date().toISOString(),
     });
   }
@@ -215,7 +216,34 @@ router.get('/earthquakes/latest', async (req, res) => {
     console.error('IGP: error al obtener último sismo:', error);
     res.status(500).json({
       success: false,
-      error: error.message,
+      error: 'Error interno del servidor',
+      timestamp: new Date().toISOString(),
+    });
+  }
+});
+
+/**
+ * GET /v2/peru/igp/earthquakes/significant
+ * Obtiene sismos significativos (magnitud >= 4.0 en últimas 24 horas)
+ */
+router.get('/earthquakes/significant', async (req, res) => {
+  try {
+    const magnitudMinima = req.query.magnitud_minima ? parseFloat(req.query.magnitud_minima) : 4.0;
+    const sismos = await getSignificantEarthquakes(magnitudMinima);
+
+    res.json({
+      success: true,
+      count: sismos.length,
+      magnitudeThreshold: magnitudMinima,
+      data: sismos,
+      source: 'database',
+      timestamp: new Date().toISOString(),
+    });
+  } catch (error) {
+    console.error('IGP: error al obtener sismos significativos:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Error interno del servidor',
       timestamp: new Date().toISOString(),
     });
   }
@@ -248,7 +276,7 @@ router.get('/earthquakes/:code', async (req, res) => {
     console.error('IGP: error al obtener sismo por código:', error);
     res.status(500).json({
       success: false,
-      error: error.message,
+      error: 'Error interno del servidor',
       timestamp: new Date().toISOString(),
     });
   }
@@ -278,34 +306,7 @@ router.get('/earthquakes/reference/:reference', async (req, res) => {
     console.error('IGP: error al obtener sismos por referencia:', error);
     res.status(500).json({
       success: false,
-      error: error.message,
-      timestamp: new Date().toISOString(),
-    });
-  }
-});
-
-/**
- * GET /v2/peru/igp/earthquakes/significant
- * Obtiene sismos significativos (magnitud >= 4.0 en últimas 24 horas)
- */
-router.get('/earthquakes/significant', async (req, res) => {
-  try {
-    const magnitudMinima = req.query.magnitud_minima ? parseFloat(req.query.magnitud_minima) : 4.0;
-    const sismos = await getSignificantEarthquakes(magnitudMinima);
-
-    res.json({
-      success: true,
-      count: sismos.length,
-      magnitudeThreshold: magnitudMinima,
-      data: sismos,
-      source: 'database',
-      timestamp: new Date().toISOString(),
-    });
-  } catch (error) {
-    console.error('IGP: error al obtener sismos significativos:', error);
-    res.status(500).json({
-      success: false,
-      error: error.message,
+      error: 'Error interno del servidor',
       timestamp: new Date().toISOString(),
     });
   }
@@ -315,7 +316,7 @@ router.get('/earthquakes/significant', async (req, res) => {
  * POST /v2/peru/igp/earthquakes/update
  * Actualización manual de sismos (para emergencias)
  */
-router.post('/earthquakes/update', async (req, res) => {
+router.post('/earthquakes/update', requireApiKey, async (req, res) => {
   try {
     // Si ya hay una actualización en progreso, retornar estado
     if (isUpdating) {
@@ -351,7 +352,7 @@ router.post('/earthquakes/update', async (req, res) => {
     console.error('IGP: error en actualización manual:', error);
     res.status(500).json({
       success: false,
-      error: error.message,
+      error: 'Error interno del servidor',
       timestamp: new Date().toISOString(),
     });
   }
@@ -385,7 +386,7 @@ router.get('/status', async (req, res) => {
     console.error('IGP: error al obtener estado:', error);
     res.status(500).json({
       success: false,
-      error: error.message,
+      error: 'Error interno del servidor',
       timestamp: new Date().toISOString(),
     });
   }

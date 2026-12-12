@@ -12,7 +12,7 @@ const axios = require('axios');
 const config = require('./config');
 const pkg = require('../package.json');
 const { Sentry, sentryEnabled } = require('./utils/instrument');
-const { statusCodeHandler } = require(join(__dirname, 'utils', 'status-code-handler'));
+const { statusCodeHandler } = require('./utils/status-code-handler');
 const errorHandler = require('./middleware/error-handler');
 
 axios.defaults.timeout = config.httpTimeoutMs;

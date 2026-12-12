@@ -192,7 +192,6 @@ router.get('/', async (req, res) => {
     res.status(500).json({
       success: false,
       error: 'Error al obtener puntos de delitos',
-      message: error.message,
     });
   }
 });
@@ -214,7 +213,6 @@ router.get('/stats', async (req, res) => {
     res.status(500).json({
       success: false,
       error: 'Error al obtener estadísticas',
-      message: error.message,
     });
   }
 });
@@ -237,7 +235,6 @@ router.get('/types', async (req, res) => {
     res.status(500).json({
       success: false,
       error: 'Error al obtener tipos de delitos',
-      message: error.message,
     });
   }
 });
@@ -321,7 +318,6 @@ router.get('/heatmap', async (req, res) => {
     res.status(500).json({
       success: false,
       error: 'Error al obtener datos de heatmap',
-      message: error.message,
     });
   }
 });
@@ -370,7 +366,6 @@ router.get('/by-location', async (req, res) => {
     res.status(500).json({
       success: false,
       error: 'Error al obtener delitos por ubicación',
-      message: error.message,
     });
   }
 });

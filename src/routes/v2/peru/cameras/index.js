@@ -468,10 +468,8 @@ function isLocalhostUrl(url) {
 }
 
 function getBaseUrl(req) {
-  const forwardedHost = req.headers['x-forwarded-host']?.split(',')[0]?.trim();
-  const host = forwardedHost || req.get('host');
-  const forwardedProto = req.headers['x-forwarded-proto']?.split(',')[0]?.trim();
-  const protocol = forwardedProto || req.protocol || 'http';
+  const host = req.host;
+  const protocol = req.protocol || 'http';
   const reqOrigin = host ? `${protocol}://${host}` : null;
 
   const envBase = process.env.BASE_URL ? process.env.BASE_URL.trim().replace(/\/$/, '') : null;

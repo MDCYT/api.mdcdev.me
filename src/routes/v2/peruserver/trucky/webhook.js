@@ -2,6 +2,9 @@
 const express = require("express");
 const router = express.Router();
 
+const config = require("../../../../config");
+const { safeEqual } = require("../../../../utils/security");
+
 const getSupabaseBaseUrl = () => (
   process.env.NEXT_PUBLIC_SUPABASE_URL ||
   process.env.SUPABASE_URL ||
@@ -20,11 +23,19 @@ const getSupabaseKey = () => (
 router.post("/", async (req, res) => {
   try {
     // Check if content-type is application/json
-    if (req.headers["content-type"] !== "application/json") {
+    if (!req.is("application/json")) {
         console.error("Invalid content-type:", req.headers["content-type"]);
       return res
         .status(400)
         .json({ error: "Content-Type must be application/json" });
+    }
+
+    // Optional shared-secret check (disabled when TRUCKY_WEBHOOK_SECRET is not set)
+    if (process.env.TRUCKY_WEBHOOK_SECRET) {
+      const provided = req.headers["x-webhook-secret"] || req.query.secret;
+      if (typeof provided !== "string" || !safeEqual(provided, process.env.TRUCKY_WEBHOOK_SECRET)) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
     }
 
     // Check if x-client and user-agent is Trucky
@@ -40,6 +51,12 @@ router.post("/", async (req, res) => {
     if (!req.headers["x-trucky-company-id"]) {
         console.error("Missing x-trucky-company-id header");
       return res.status(400).json({ error: "Missing ID" });
+    }
+
+    // Check if x-trucky-company-id is digits only
+    if (!/^\d+$/.test(req.headers["x-trucky-company-id"])) {
+        console.error("Invalid x-trucky-company-id header:", req.headers["x-trucky-company-id"]);
+      return res.status(400).json({ error: "Invalid company ID" });
     }
 
     /*
@@ -354,6 +371,7 @@ router.post("/", async (req, res) => {
     if (supabaseUrl.includes("peruserver")) {
       const upstreamRes = await fetch(`${supabaseUrl}/v2/peruserver/trucky/webhook`, {
         method: "POST",
+        signal: AbortSignal.timeout(config.httpTimeoutMs),
         headers: {
           "Content-Type": "application/json",
           "x-client": req.headers["x-client"],
@@ -376,8 +394,9 @@ router.post("/", async (req, res) => {
     }
 
     const companyRes = await fetch(
-      `${supabaseUrl}/rest/v1/trucky_companies?company_id=eq.${companyId}`,
+      `${supabaseUrl}/rest/v1/trucky_companies?company_id=eq.${encodeURIComponent(companyId)}`,
       {
+        signal: AbortSignal.timeout(config.httpTimeoutMs),
         headers: {
           "Content-Type": "application/json",
           apikey: supabaseKey,
@@ -385,6 +404,10 @@ router.post("/", async (req, res) => {
         },
       }
     );
+    if (!companyRes.ok) {
+      console.error("Supabase company lookup failed:", companyRes.status);
+      return res.status(502).json({ error: "Upstream error" });
+    }
     const companyData = await companyRes.json();
     if (!companyData.length) {
         console.error("Company not found for ID:", companyId);
@@ -399,6 +422,10 @@ router.post("/", async (req, res) => {
 
     // Preparar los datos del trabajo
     const jobId = req.body.data.id;
+    if (!Number.isInteger(jobId) || jobId <= 0) {
+        console.error("Invalid job id in request body:", jobId);
+      return res.status(400).json({ error: "Invalid job ID" });
+    }
     const jobData = {
       job_id: jobId,
       company_id: req.headers["x-trucky-company-id"],
@@ -441,19 +468,25 @@ router.post("/", async (req, res) => {
     };
 
     // Buscar si ya existe el job_id
-    const jobRes = await fetch(`${supabaseUrl}/rest/v1/jobs_webhooks?job_id=eq.${jobId}`, {
+    const jobRes = await fetch(`${supabaseUrl}/rest/v1/jobs_webhooks?job_id=eq.${encodeURIComponent(jobId)}`, {
+      signal: AbortSignal.timeout(config.httpTimeoutMs),
       headers: {
         "Content-Type": "application/json",
         apikey: supabaseKey,
         Authorization: `Bearer ${supabaseKey}`,
       },
     });
+    if (!jobRes.ok) {
+      console.error("Supabase job lookup failed:", jobRes.status);
+      return res.status(502).json({ error: "Upstream error" });
+    }
     const jobExists = await jobRes.json();
 
     if (jobExists.length > 0) {
       // Si existe, actualizar (PATCH)
-      const patchRes = await fetch(`${supabaseUrl}/rest/v1/jobs_webhooks?job_id=eq.${jobId}`, {
+      const patchRes = await fetch(`${supabaseUrl}/rest/v1/jobs_webhooks?job_id=eq.${encodeURIComponent(jobId)}`, {
         method: "PATCH",
+        signal: AbortSignal.timeout(config.httpTimeoutMs),
         headers: {
           "Content-Type": "application/json",
           apikey: supabaseKey,
@@ -471,6 +504,7 @@ router.post("/", async (req, res) => {
       jobData.created_at = new Date();
       const insertRes = await fetch(`${supabaseUrl}/rest/v1/jobs_webhooks`, {
         method: "POST",
+        signal: AbortSignal.timeout(config.httpTimeoutMs),
         headers: {
           "Content-Type": "application/json",
           apikey: supabaseKey,
@@ -486,6 +520,7 @@ router.post("/", async (req, res) => {
         try {
           const fallbackRes = await fetch(`${supabaseUrl}/v2/peruserver/trucky/webhook`, {
             method: "POST",
+            signal: AbortSignal.timeout(config.httpTimeoutMs),
             headers: {
               "Content-Type": "application/json",
               "x-client": req.headers["x-client"],

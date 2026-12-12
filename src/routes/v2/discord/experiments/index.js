@@ -1,35 +1,21 @@
 const { Router } = require('express');
 const router = Router();
-const axios = require('axios');
 
 const RateLimit = require('../../../../utils/rate-limit');
 const { statusCodeHandler } = require('../../../../utils/status-code-handler');
-const { Cache } = require('../../../../utils/cache');
 const { responseHandler } = require('../../../../utils/utils');
-
-const cache = new Cache("discord-rollouts", 4, 60 * 60 * 1)
+const { DiscordAPIError, fetchRollouts } = require('../../../../utils/discord/service');
 
 const limit = RateLimit(1, 60, 'v2-discord-experiments');
 
 router.get('/', limit, async (req, res) => {
-    let data = await cache.get('rollouts');
-    if (!data) await axios.get('https://experiments.dscrd.workers.dev/experiments').then(async response => {
-        if (response.status === 200) {
-            await cache.set('rollouts', response.data);
-            data = response.data;
-        } else {
-            return statusCodeHandler({ statusCode: response.status }, res);
-        }
-    }).catch(err => {
-        if (err) {
-            console.log(err.stack);
-            return statusCodeHandler({ statusCode: 503 }, res);
-        }
-        return null;
+    let data;
+    try {
+        data = await fetchRollouts();
+    } catch (e) {
+        if (e instanceof DiscordAPIError) return statusCodeHandler({ statusCode: e.code }, res);
+        throw e;
     }
-    );
-
-    if(!data) return statusCodeHandler({ statusCode: 503 }, res);
 
     return responseHandler(req.headers.accept, res, data, "experiments");
 
