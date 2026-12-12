@@ -44,6 +44,21 @@ function extractRawUniqueId(raw) {
   return null;
 }
 
+function uniqueLocationParts(...parts) {
+  const seen = new Set();
+  const out = [];
+  for (const p of parts) {
+    const clean = String(p || '').trim();
+    if (!clean) continue;
+    const key = clean.toUpperCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      out.push(clean);
+    }
+  }
+  return out;
+}
+
 function normalizeRow(row) {
   if (!row) return row;
 
@@ -57,13 +72,33 @@ function normalizeRow(row) {
   }
 
   const props = parsedRaw && typeof parsedRaw === 'object' ? parsedRaw.properties : null;
-  const locationParts = [row.district, row.province, row.department ?? row.region].filter(Boolean);
+  const rawDanger = props?.['Tipo de peligro'] || parsedRaw?.attributes?.FENOMENO || null;
+  const fenomeno = rawDanger ? String(rawDanger).replace(/^\d+\s+/, '').trim() : (row.event_type ?? row.type ?? null);
+  const locationParts = uniqueLocationParts(row.district, row.province, row.department ?? row.region);
+
+  // Asegurar compatibilidad de raw.attributes si vino de COEN GeoJSON
+  if (parsedRaw && typeof parsedRaw === 'object' && props && !parsedRaw.attributes) {
+    parsedRaw = {
+      ...parsedRaw,
+      attributes: {
+        IDE_SINPAD: row.sinpad_id ?? row.sinpad_code ?? null,
+        OBJECTID: props.id ?? null,
+        FENOMENO: fenomeno,
+        DESCRIPCION: row.description ?? fenomeno,
+        DISTRITO: row.district ?? '',
+        PROVINCIA: row.province ?? '',
+        DEPARTAMENTO: row.department ?? row.region ?? '',
+        REGION: row.department ?? row.region ?? '',
+      },
+    };
+  }
 
   return {
     ...row,
     raw: parsedRaw,
     sinpad_code: row.sinpad_code ?? row.sinpad_id ?? null,
     type: row.type ?? row.event_type ?? null,
+    fenomeno,
     region: row.region ?? row.department ?? null,
     location: row.location ?? (locationParts.length > 0 ? locationParts.join(', ') : null),
     ...(props?.document ? { document: props.document } : {}),

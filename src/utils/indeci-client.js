@@ -82,6 +82,21 @@ function mergeIndeciDateWithCurrentPeruTime(timestampMs, now = new Date()) {
   return new Date(isoPeru).toISOString();
 }
 
+function uniqueLocation(...parts) {
+  const seen = new Set();
+  const result = [];
+  for (const part of parts) {
+    const clean = String(part || '').trim();
+    if (!clean) continue;
+    const key = clean.toUpperCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      result.push(clean);
+    }
+  }
+  return result.join(', ');
+}
+
 function parseGeoJsonFeature(feature, idx, now) {
   const props = feature.properties || {};
   const coords = Array.isArray(feature.geometry?.coordinates) ? feature.geometry.coordinates : [];
@@ -103,17 +118,38 @@ function parseGeoJsonFeature(feature, idx, now) {
     : now.toISOString();
 
   const rawDanger = props['Tipo de peligro'] || props.FENOMENO || '';
+  const dangerLabel = String(rawDanger).replace(/^\d+\s+/, '').trim() || 'EMERGENCIA';
   const hechos = stripHtml(props.Hechos || props.DESCRIPCION || '');
   const district = String(props.Distrito || '').trim();
   const province = String(props.Provincia || '').trim();
   const department = String(props.Departamento || '').trim();
+  const location = uniqueLocation(district, province, department) || 'Ubicacion desconocida';
+
+  const enrichedRaw = {
+    ...feature,
+    // Compatibilidad con clientes que leen raw.attributes del formato anterior de ArcGIS
+    attributes: {
+      IDE_SINPAD: uniqueCode,
+      OBJECTID: props.id ?? null,
+      FENOMENO: dangerLabel,
+      DESCRIPCION: hechos || dangerLabel,
+      DISTRITO: district,
+      PROVINCIA: province,
+      DEPARTAMENTO: department,
+      REGION: department,
+      FECHA: parsedDate && !isNaN(parsedDate.getTime()) ? parsedDate.getTime() : null,
+      NUM_POSY: Number.isFinite(lat) ? lat : 0,
+      NUM_POSX: Number.isFinite(lon) ? lon : 0,
+    },
+  };
 
   return {
     id: uniqueCode,
     sinpad_code: uniqueCode,
-    type: getEmergenciaTypeIndeci(rawDanger),
-    description: hechos || rawDanger.replace(/^\d+\s+/, '').trim() || 'Sin descripcion',
-    location: [district, province, department].filter(Boolean).join(', ') || 'Ubicacion desconocida',
+    type: getEmergenciaTypeIndeci(dangerLabel),
+    fenomeno: dangerLabel,
+    description: hechos || dangerLabel || 'Sin descripcion',
+    location,
     district,
     province,
     region: department,
@@ -123,7 +159,7 @@ function parseGeoJsonFeature(feature, idx, now) {
     affected_people: 0,
     object_id: props.id ?? null,
     raw_timestamp_ms: parsedDate && !isNaN(parsedDate.getTime()) ? parsedDate.getTime() : null,
-    raw: feature,
+    raw: enrichedRaw,
   };
 }
 
