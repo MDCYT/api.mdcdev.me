@@ -3,7 +3,7 @@ const { L, errors, pathParam, ok } = require('../helpers');
 const TAG = 'Twitter';
 const USERNAME = pathParam('username', 'Twitter/X username (handle).', 'Nombre de usuario (handle) de Twitter/X.');
 const TWEET_ID = pathParam('id', 'Tweet ID.', 'ID del tweet.');
-const TW_ERRORS = errors([[404, 'User or tweet not found (codes 15001/17001).', 'Usuario o tweet no encontrado (códigos 15001/17001).'], [502, 'Twitter upstream error (rate limit: code 10008, fetch error: 15003).', 'Error del upstream de Twitter (límite: código 10008, error de obtención: 15003).']]);
+const TW_ERRORS = errors([[404, 'User or tweet not found (codes 15001/17001).', 'Usuario o tweet no encontrado (códigos 15001/17001).'], [502, 'Twitter data source error (rate limit: code 10008, fetch error: 15003).', 'Error de la fuente de datos de Twitter (límite: código 10008, error de obtención: 15003).']]);
 
 const redirectResp = { description: L('Redirect to the image URL.', 'Redirección a la URL de la imagen.'), content: { 'text/plain': { schema: { type: 'string' } } } };
 
@@ -130,7 +130,7 @@ module.exports = {
     get: {
       operationId: 'getTwitterTweetLikes', tags: [TAG],
       summary: L('Tweet likes (unavailable)', 'Likes del tweet (no disponible)'),
-      description: L('Always returns { users: [], message } — the upstream API does not expose tweet likes.', 'Siempre devuelve { users: [], message } — la API de origen no expone los likes de un tweet.'),
+      description: L('Always returns { users: [], message } — the data source does not expose tweet likes.', 'Siempre devuelve { users: [], message } — la fuente de datos no expone los likes de un tweet.'),
       parameters: [TWEET_ID],
       responses: { 200: ok('Empty users list with explanatory message.', 'Lista de usuarios vacía con mensaje explicativo.') },
       'x-sample': { path: '/v2/twitter/tweets/1993948815859040437/likes' },

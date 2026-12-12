@@ -78,7 +78,6 @@ router.get('/', (req, res) => {
       'GET /earthquakes/:code': 'Obtiene detalles de un sismo específico por código',
       'GET /earthquakes/reference/:reference': 'Obtiene sismos por referencia/región',
       'GET /earthquakes/significant': 'Obtiene sismos significativos (magnitud >= 4.0)',
-      'POST /earthquakes/update': 'Actualiza manualmente los sismos (emergencia)',
       'GET /status': 'Estado de las actualizaciones automáticas',
     },
     parameters: {

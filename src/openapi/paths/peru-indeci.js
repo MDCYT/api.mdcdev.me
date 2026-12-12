@@ -6,8 +6,8 @@ const RANGE_PARAMS = [
   queryParam('cantidad', 'Amount (default 24 hours; capped at 30 days or 720 hours).', 'Cantidad (por defecto 24 horas; tope de 30 días o 720 horas).', { type: 'integer', minimum: 1 }),
 ];
 const SRC = {
-  en: 'Data is fetched periodically from INDECI emergency feeds into a local database; responses are DB snapshots.',
-  es: 'Los datos se obtienen periódicamente de los feeds de emergencias de INDECI a una base de datos local; las respuestas son snapshots de la BD.',
+  en: 'Emergency reports published by INDECI, refreshed periodically.',
+  es: 'Reportes de emergencias publicados por INDECI, actualizados periódicamente.',
 };
 
 module.exports = {
@@ -17,7 +17,7 @@ module.exports = {
       summary: L('INDECI incidents', 'Incidentes de INDECI'),
       description: L(`Returns emergency incidents (default: last 24 hours). ${SRC.en}`, `Devuelve incidentes de emergencia (por defecto: últimas 24 horas). ${SRC.es}`),
       parameters: RANGE_PARAMS,
-      responses: { 200: ok('Incidents list.', 'Lista de incidentes.'), ...errors([[500, 'Database unavailable.', 'Base de datos no disponible.']]) },
+      responses: { 200: ok('Incidents list.', 'Lista de incidentes.'), ...errors([[503, 'Service temporarily unavailable.', 'Servicio no disponible temporalmente.']]) },
       'x-sample': { path: '/v2/peru/indeci/incidentes' },
     },
   },
@@ -27,7 +27,7 @@ module.exports = {
       summary: L('Incidents by district', 'Incidentes por distrito'),
       description: L(`Returns incidents filtered by district name. ${SRC.en}`, `Devuelve incidentes filtrados por nombre de distrito. ${SRC.es}`),
       parameters: [pathParam('distrito', 'District name (e.g. Lima).', 'Nombre del distrito (ej. Lima).')],
-      responses: { 200: ok('Incidents list.', 'Lista de incidentes.'), ...errors([[500, 'Database unavailable.', 'Base de datos no disponible.']]) },
+      responses: { 200: ok('Incidents list.', 'Lista de incidentes.'), ...errors([[500, 'Service temporarily unavailable.', 'Servicio no disponible temporalmente.']]) },
       'x-sample': { path: '/v2/peru/indeci/incidentes/distrito/Lima' },
     },
   },
@@ -35,20 +35,19 @@ module.exports = {
     get: {
       operationId: 'getPeruIndeciIncidentesStatus', tags: [TAG],
       summary: L('Update status', 'Estado de actualización'),
-      description: L('Returns the background-update status.', 'Devuelve el estado de las actualizaciones en segundo plano.'),
+      description: L('Returns the data refresh status.', 'Devuelve el estado de actualización de los datos.'),
       responses: { 200: ok('Status object.', 'Objeto de estado.') },
       'x-sample': { path: '/v2/peru/indeci/incidentes/status' },
     },
   },
   '/v2/peru/indeci/incidentes/deduplicate': {
     post: {
-      operationId: 'postPeruIndeciDeduplicate', tags: [TAG],
-      summary: L('Deduplicate incidents (admin)', 'Deduplicar incidentes (admin)'),
-      description: L('Admin: removes duplicate INDECI records from the database. Requires the x-api-key header.', 'Admin: elimina registros duplicados de INDECI de la base de datos. Requiere la cabecera x-api-key.'),
-      security: [{ ApiKey: [] }],
+      operationId: 'postPeruIndeciDeduplicate', tags: [TAG], 'x-internal': true,
+      summary: L('Deduplicate incidents', 'Deduplicar incidentes'),
+      description: L('Removes duplicate INDECI records.', 'Elimina registros duplicados de INDECI.'),
       responses: {
         200: ok('Deduplication result.', 'Resultado de la deduplicación.'),
-        ...errors([[401, 'Missing or invalid API key (code 10003).', 'Clave de API ausente o inválida (código 10003).'], [500, 'Database unavailable.', 'Base de datos no disponible.']]),
+        ...errors([[401, 'Unauthorized (code 10003).', 'No autorizado (código 10003).'], [500, 'Service temporarily unavailable.', 'Servicio no disponible temporalmente.']]),
       },
     },
   },

@@ -2,69 +2,6 @@
   {
     "buckets": [
       0,
-      1
-    ],
-    "creationDate": 1662583385,
-    "defaultConfig": {
-      "enabled": false
-    },
-    "description": [
-      "Control",
-      "Treatment 1: Enable onboarding prompts"
-    ],
-    "hash": 1804122827,
-    "id": "2022-09_guild_onboarding_admin_only",
-    "rollout": {
-      "overrides": [],
-      "overridesFormatted": [
-        {
-          "filters": [
-            {
-              "features": [
-                "GUILD_ONBOARDING_ADMIN_ONLY"
-              ],
-              "type": "feature"
-            }
-          ],
-          "position": [
-            {
-              "bucket": 1,
-              "rollouts": [
-                {
-                  "end": 10000,
-                  "start": 0
-                }
-              ],
-              "treatment": "Treatment 1: Enable onboarding prompts"
-            }
-          ]
-        }
-      ],
-      "populations": [
-        {
-          "filters": [],
-          "position": [
-            {
-              "bucket": -1,
-              "rollouts": [
-                {
-                  "end": 10000,
-                  "start": 0
-                }
-              ],
-              "treatment": "None"
-            }
-          ]
-        }
-      ],
-      "revision": 0
-    },
-    "title": "Guild Onboarding Admin only",
-    "type": "guild"
-  },
-  {
-    "buckets": [
-      0,
       1,
       2
     ],

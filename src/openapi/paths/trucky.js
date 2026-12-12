@@ -2,8 +2,8 @@ const { L, errors, pathParam, queryParam, ok } = require('../helpers');
 
 const TAG = 'PeruServer Trucky';
 const DOWN = {
-  en: 'Feeds the PeruServer ETS2 community. **Note:** the Trucky upstream feed is currently down, so data endpoints may return stale or empty snapshots.',
-  es: 'Alimenta la comunidad PeruServer de ETS2. **Nota:** el feed de origen de Trucky está caído actualmente, por lo que los endpoints de datos pueden devolver snapshots vacíos o desactualizados.',
+  en: 'Feeds the PeruServer ETS2 community. These endpoints may be temporarily unavailable.',
+  es: 'Alimenta la comunidad PeruServer de ETS2. Estos endpoints pueden no estar disponibles temporalmente.',
 };
 const PAGE_PARAMS = [
   queryParam('page', 'Page number.', 'Número de página.', { type: 'integer', minimum: 1, default: 1 }),
@@ -22,7 +22,7 @@ module.exports = {
   },
   '/v2/peruserver/trucky/webhook': {
     post: {
-      operationId: 'postTruckyWebhook', tags: [TAG],
+      operationId: 'postTruckyWebhook', tags: [TAG], 'x-internal': true,
       summary: L('Job ingest webhook', 'Webhook de ingesta de trabajos'),
       description: L('Receives Trucky job payloads. If TRUCKY_WEBHOOK_SECRET is configured, the `x-webhook-secret` header (or `?secret=`) must match.', 'Recibe payloads de trabajos de Trucky. Si TRUCKY_WEBHOOK_SECRET está configurado, la cabecera `x-webhook-secret` (o `?secret=`) debe coincidir.'),
       responses: {

@@ -29,7 +29,7 @@ module.exports = {
       description: L('Returns the full Discord experiments (feature rollouts) dataset.', 'Devuelve el dataset completo de experiments (rollouts de funciones) de Discord.'),
       responses: {
         200: ok(L('Experiments dataset.', 'Dataset de experiments.')),
-        ...errors([[502, 'Upstream error.', 'Error del origen.']]),
+        ...errors([[502, 'Data source error.', 'Error de la fuente de datos.']]),
       },
       'x-sample': { path: '/v2/discord/experiments' },
     },
@@ -42,7 +42,7 @@ module.exports = {
       description: L('Returns only the guild-type experiment rollouts.', 'Devuelve solo los rollouts de experiments de tipo servidor.'),
       responses: {
         200: ok(L('Guild experiments.', 'Experiments de servidores.')),
-        ...errors([[502, 'Upstream error.', 'Error del origen.']]),
+        ...errors([[502, 'Data source error.', 'Error de la fuente de datos.']]),
       },
       'x-sample': { path: '/v2/discord/experiments/guilds' },
     },
@@ -55,7 +55,7 @@ module.exports = {
       description: L('Returns only the user-type experiment rollouts.', 'Devuelve solo los rollouts de experiments de tipo usuario.'),
       responses: {
         200: ok(L('User experiments.', 'Experiments de usuarios.')),
-        ...errors([[502, 'Upstream error.', 'Error del origen.']]),
+        ...errors([[502, 'Data source error.', 'Error de la fuente de datos.']]),
       },
       'x-sample': { path: '/v2/discord/experiments/users' },
     },
@@ -125,11 +125,11 @@ module.exports = {
       operationId: 'getDiscordUserPresence',
       tags: ['Discord'],
       summary: L('User presence (Lanyard)', 'Presencia de usuario (Lanyard)'),
-      description: L('Returns live presence via api.lanyard.rest: status, active platforms, custom status, activities, Spotify, kv. Cached 15 s. Rate limit 60 req/min. The user must be monitored by Lanyard (member of the Lanyard Discord server).', 'Devuelve la presencia en vivo vía api.lanyard.rest: estado, plataformas activas, estado personalizado, actividades, Spotify, kv. Cache 15 s. Límite 60 req/min. El usuario debe estar monitorizado por Lanyard (miembro del servidor de Discord de Lanyard).'),
+      description: L('Returns live presence via api.lanyard.rest: status, active platforms, custom status, activities, Spotify, kv. Data is refreshed at most every 15 s. Rate limit 60 req/min. The user must be monitored by Lanyard (member of the Lanyard Discord server).', 'Devuelve la presencia en vivo vía api.lanyard.rest: estado, plataformas activas, estado personalizado, actividades, Spotify, kv. Los datos se actualizan como máximo cada 15 s. Límite 60 req/min. El usuario debe estar monitorizado por Lanyard (miembro del servidor de Discord de Lanyard).'),
       parameters: [pathParam('id', 'Discord snowflake ID (17-20 digits).', 'ID snowflake de Discord (17-20 dígitos).', { pattern: '^\\d{17,20}$' })],
       responses: {
         200: ok(L('Presence object.', 'Objeto de presencia.')),
-        ...errors([[400, 'Invalid ID format.', 'Formato de ID inválido.'], [404, 'User not monitored by Lanyard (code 11001).', 'Usuario no monitorizado por Lanyard (código 11001).'], [502, 'Lanyard upstream error.', 'Error del upstream de Lanyard.']]),
+        ...errors([[400, 'Invalid ID format.', 'Formato de ID inválido.'], [404, 'User not monitored by Lanyard (code 11001).', 'Usuario no monitorizado por Lanyard (código 11001).'], [502, 'Lanyard data source error.', 'Error de la fuente de datos de Lanyard.']]),
       },
       'x-sample': { path: '/v2/discord/users/1103388964485869609/presence' },
     },

@@ -10,14 +10,14 @@ const PAGE = {
 };
 const TH_ERRORS = errors([
   [400, 'Invalid username, id, page or folder.', 'Usuario, id, página o carpeta inválidos.'],
-  [404, 'Resource not found upstream.', 'Recurso no encontrado en el origen.'],
-  [502, 'Upstream error (private/unavailable page, Cloudflare, malformed HTML).', 'Error del origen (página privada/no disponible, Cloudflare, HTML malformado).'],
-  [503, 'TOYHOUSE_COOKIES not configured.', 'TOYHOUSE_COOKIES no configurado.'],
+  [404, 'Resource not found.', 'Recurso no encontrado.'],
+  [502, 'Data source error (private or unavailable page).', 'Error de la fuente de datos (página privada o no disponible).'],
+  [503, 'Service temporarily unavailable.', 'Servicio no disponible temporalmente.'],
 ]);
 
 const CAVEAT = {
-  en: 'Data is scraped from toyhou.se with a server-side session cookie (TOYHOUSE_COOKIES); if unset, the route responds 503. Cached 6 h (profile: 36 h).',
-  es: 'Los datos se extraen de toyhou.se con una cookie de sesión en el servidor (TOYHOUSE_COOKIES); si no está configurada, la ruta responde 503. Cache 6 h (perfil: 36 h).',
+  en: 'Data is aggregated from public toyhou.se pages. Data is refreshed at most every 6 h (profile: 36 h).',
+  es: 'Los datos se agregan de páginas públicas de toyhou.se. Los datos se actualizan como máximo cada 6 h (perfil: 36 h).',
 };
 
 const userOp = (suffix, operationId, en, es, extra = {}, sample) => ({

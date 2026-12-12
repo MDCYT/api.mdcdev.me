@@ -18,7 +18,7 @@ module.exports = {
       operationId: 'getAvatarGenerator',
       tags: [TAG],
       summary: L('Generate a PNG avatar', 'Generar un avatar PNG'),
-      description: L('Returns an image/png avatar with the given initials/text. Generated images are cached 30 days. Rate limit: 200 req / 15 min.', 'Devuelve un avatar image/png con las iniciales/texto indicado. Las imágenes generadas se cachean 30 días. Límite: 200 req / 15 min.'),
+      description: L('Returns an image/png avatar with the given initials/text. Generated images are retained for 30 days. Rate limit: 200 req / 15 min.', 'Devuelve un avatar image/png con las iniciales/texto indicado. Las imágenes generadas se conservan 30 días. Límite: 200 req / 15 min.'),
       parameters: [pathParam('text', 'Text/initials to render.', 'Texto/iniciales a renderizar.'), ...PARAMS],
       responses: { 200: { description: L('PNG image.', 'Imagen PNG.'), content: pngResp } },
     },

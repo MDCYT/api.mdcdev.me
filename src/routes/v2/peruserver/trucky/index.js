@@ -14,7 +14,6 @@ router.get('/', (req, res) => {
   res.json({
     message: 'Modulo Trucky de PeruServer',
     modules: {
-      '/webhook': 'Webhook interno para registrar trabajos de Trucky',
       '/live-jobs': 'Trabajos en vivo y datos geograficos cacheados',
       '/top-km': 'Top de kilometros por empresa acumulado',
       '/top-km/monthly': 'Top mensual de kilometros por empresa',

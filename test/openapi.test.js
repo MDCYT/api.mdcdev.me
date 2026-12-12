@@ -3,7 +3,7 @@ const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
 const { createApp, getRouteRegistry } = require('../src/app');
-const { buildSpec } = require('../src/openapi');
+const { buildSpec, getRawPaths } = require('../src/openapi');
 
 // RegExp route layers cannot be mapped automatically — every regex route must be
 // listed here (keyed by mount prefix + '|' + regex source) with the documented
@@ -62,10 +62,10 @@ function collectAppRoutes() {
   return routes;
 }
 
-const specPaths = (lang = 'en') => {
-  const spec = buildSpec(lang);
+const specPaths = () => {
+  // raw paths include 'x-internal' ops — those still count as documented
   const set = new Set();
-  for (const [p, item] of Object.entries(spec.paths)) {
+  for (const [p, item] of Object.entries(getRawPaths())) {
     for (const m of Object.keys(item)) {
       if (['get', 'post', 'put', 'patch', 'delete'].includes(m)) set.add(`${m.toUpperCase()} ${p}`);
     }
@@ -76,7 +76,7 @@ const specPaths = (lang = 'en') => {
 describe('OpenAPI coverage', () => {
   it('every registered app route is documented, and every documented route exists', () => {
     const appRoutes = collectAppRoutes();
-    const docRoutes = specPaths('en');
+    const docRoutes = specPaths();
     const missing = [...appRoutes].filter((r) => !docRoutes.has(r));
     const stale = [...docRoutes].filter((r) => !appRoutes.has(r));
     assert.deepEqual(missing, [], `undocumented routes: ${missing.join(', ')}`);
@@ -93,7 +93,8 @@ describe('OpenAPI structure', () => {
     assert.ok(en.info.title && en.info.version && en.info.description);
     assert.deepEqual(en.servers, [{ url: 'https://api.mdcdev.me' }]);
     assert.ok(en.tags.length >= 15);
-    assert.ok(en.components.securitySchemes.ApiKey);
+    assert.ok(Array.isArray(en['x-response-formats']) && en['x-response-formats'].length >= 4);
+    assert.ok(en['x-response-formats'].some((f) => f.default === true && f.name === 'JSON'));
   });
 
   it('every tag has x-displayName and a unique x-slug; x-error-codes is present', () => {
@@ -168,6 +169,23 @@ describe('OpenAPI structure', () => {
     };
     assert.equal(findBilingual(en.paths), false);
     assert.equal(findBilingual(es.paths), false);
+  });
+
+  it('contains no internal/operational terms', () => {
+    // `admin` is word-boundary-matched: real upstream data legitimately
+    // contains siteAdmin / GUILD_ONBOARDING_ADMIN_ONLY / ADMINISTRACION.
+    const forbidden = [
+      /x-api-key/i, /api key/i, /clave de api/i, /INTERNAL_API_KEY/i,
+      /TOYHOUSE_COOKIES/i, /GITHUB_TOKEN/i, /cookie/i, /redis/i,
+      /supabase/i, /mysql/i, /betterGithub/i, /cloudflare/i,
+      /\badmin\b/i, /x-internal/i, /securitySchemes/i,
+    ];
+    for (const spec of [en, es]) {
+      const json = JSON.stringify(spec);
+      for (const term of forbidden) {
+        assert.ok(!term.test(json), `forbidden term ${term} found in spec`);
+      }
+    }
   });
 });
 
