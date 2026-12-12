@@ -13,7 +13,7 @@ Public read-only API aggregator at `https://api.mdcdev.me`. It proxies and norma
 | Perú | `/v2/peru/*` | IGP earthquakes, INDECI, Bomberos, INEI crime, cameras |
 | PeruServer Trucky | `/v2/peruserver/trucky/*` | webhook ingest, live jobs, top-km, public companies |
 | Avatar generator | `/v1/avatar-generator`, `/v2/avatar-generator` | PNG initials avatars |
-| Toyhouse | `/v2/toyhouse/*` | requires `TOYHOUSE_COOKIES` (session cookie, no browser) |
+| Toyhouse | `/v2/toyhouse/*` | requires `TOYHOUSE_COOKIES` (session cookie, no browser) — user profile + `/characters`, `/favorites`, `/stats`, `/art`, `/worlds`, `/comments`, `/bulletins` sub-routes under `/users/:username`, and `/characters/:id` (+ `/gallery`, `/comments`) |
 
 ## Requirements
 
