@@ -96,6 +96,22 @@ describe('OpenAPI structure', () => {
     assert.ok(en.components.securitySchemes.ApiKey);
   });
 
+  it('every tag has x-displayName and a unique x-slug; x-error-codes is present', () => {
+    const slugs = new Set();
+    for (const tag of en.tags) {
+      assert.ok(typeof tag['x-slug'] === 'string' && /^[a-z0-9-]+$/.test(tag['x-slug']), `tag ${tag.name} missing slug`);
+      assert.ok(!slugs.has(tag['x-slug']), `duplicate slug ${tag['x-slug']}`);
+      slugs.add(tag['x-slug']);
+      assert.ok(typeof tag['x-displayName'] === 'string' && tag['x-displayName'].length > 0, `tag ${tag.name} missing x-displayName`);
+    }
+    for (const tag of es.tags) {
+      assert.ok(typeof tag['x-displayName'] === 'string', `es tag ${tag.name} missing x-displayName`);
+    }
+    assert.ok(Array.isArray(en['x-error-codes']) && en['x-error-codes'].length > 0);
+    const e = en['x-error-codes'][0];
+    assert.ok(typeof e.code === 'number' && typeof e.status === 'number' && typeof e.message === 'string');
+  });
+
   it('has unique operationIds and non-empty summaries in both languages', () => {
     const ids = new Set();
     for (const [p, item] of Object.entries(en.paths)) {

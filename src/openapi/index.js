@@ -2,6 +2,7 @@ const { existsSync, readFileSync } = require('fs');
 const { join } = require('path');
 const pkg = require('../../package.json');
 const { L } = require('./helpers');
+const { customErrorCodes } = require('../utils/error-codes');
 
 const EXAMPLES_DIR = join(__dirname, 'examples');
 
@@ -28,25 +29,25 @@ const pathModules = [
 ];
 
 const TAGS = [
-  { name: 'Meta', description: L('Service metadata, health checks and module listings.', 'Metadatos del servicio, chequeos de estado y listados de módulos.') },
-  { name: 'Discord', description: L('Public Discord data: users, guilds, invites, applications, experiments and user presence (via Lanyard).', 'Datos públicos de Discord: usuarios, servidores, invites, aplicaciones, experiments y presencia de usuario (vía Lanyard).') },
-  { name: 'Discord (v1, legacy)', description: L('Deprecated v1 endpoints kept for compatibility. Use the v2 equivalents.', 'Endpoints v1 obsoletos mantenidos por compatibilidad. Usa los equivalentes v2.') },
-  { name: 'GitHub', description: L('Public GitHub data: users, organizations, repositories, releases, commits, issues, pull requests and contribution calendars.', 'Datos públicos de GitHub: usuarios, organizaciones, repositorios, releases, commits, issues, pull requests y calendarios de contribuciones.') },
-  { name: 'Twitter', description: L('Public Twitter/X data: users and tweets.', 'Datos públicos de Twitter/X: usuarios y tweets.') },
-  { name: 'Toyhouse', description: L('Public Toyhouse data scraped from user and character pages. Requires a server-side session cookie.', 'Datos públicos de Toyhouse extraídos de páginas de usuarios y personajes. Requiere una cookie de sesión en el servidor.') },
-  { name: 'Avatar generator', description: L('Simple PNG avatar generation from text.', 'Generación de avatares PNG simples a partir de texto.') },
-  { name: 'Peru', description: L('Module index for Peru-related APIs.', 'Índice del módulo de APIs relacionadas con Perú.') },
-  { name: 'Peru – IGP', description: L('Earthquakes reported by the Instituto Geofísico del Perú (IGP).', 'Sismos reportados por el Instituto Geofísico del Perú (IGP).') },
-  { name: 'Peru – INDECI', description: L('Emergencies reported by INDECI.', 'Emergencias reportadas por INDECI.') },
-  { name: 'Peru – Bomberos', description: L('Incidents reported by the firefighters of Peru (CGBVP).', 'Incidentes reportados por los bomberos del Perú (CGBVP).') },
-  { name: 'Peru – INEI', description: L('Crime statistics and geographic data from INEI.', 'Estadísticas de criminalidad y datos geográficos del INEI.') },
-  { name: 'Peru – Cameras', description: L('Public traffic/security camera streams in Peru.', 'Streams de cámaras públicas de tráfico/seguridad en Perú.') },
-  { name: 'Peru – BCRP', description: L('Exchange rates and economic series from the Banco Central de Reserva del Perú (BCRP).', 'Tipo de cambio y series económicas del Banco Central de Reserva del Perú (BCRP).') },
-  { name: 'Peru – Holidays', description: L('National holidays of Peru computed locally.', 'Feriados nacionales de Perú calculados localmente.') },
-  { name: 'Peru – Ubigeo', description: L('INEI ubigeo codes: departments, provinces and districts of Peru.', 'Códigos de ubigeo INEI: departamentos, provincias y distritos del Perú.') },
-  { name: 'Peru – SENAMHI', description: L('Weather warnings and forecasts from SENAMHI.', 'Avisos meteorológicos y pronósticos del SENAMHI.') },
-  { name: 'SUNAT', description: L('RUC (taxpayer registry) lookups against the SUNAT registry.', 'Consultas de RUC (registro de contribuyentes) contra el padrón de SUNAT.') },
-  { name: 'PeruServer Trucky', description: L('Trucky job tracking for the PeruServer ETS2 community.', 'Seguimiento de trabajos de Trucky para la comunidad PeruServer de ETS2.') },
+  { name: 'Meta', 'x-slug': 'meta', 'x-displayName': L('Meta', 'Meta'), description: L('Service metadata, health checks and module listings.', 'Metadatos del servicio, chequeos de estado y listados de módulos.') },
+  { name: 'Discord', 'x-slug': 'discord', 'x-displayName': L('Discord', 'Discord'), description: L('Public Discord data: users, guilds, invites, applications, experiments and user presence (via Lanyard).', 'Datos públicos de Discord: usuarios, servidores, invites, aplicaciones, experiments y presencia de usuario (vía Lanyard).') },
+  { name: 'Discord (v1, legacy)', 'x-slug': 'discord-v1', 'x-displayName': L('Discord (v1, legacy)', 'Discord (v1, obsoleto)'), description: L('Deprecated v1 endpoints kept for compatibility. Use the v2 equivalents.', 'Endpoints v1 obsoletos mantenidos por compatibilidad. Usa los equivalentes v2.') },
+  { name: 'GitHub', 'x-slug': 'github', 'x-displayName': L('GitHub', 'GitHub'), description: L('Public GitHub data: users, organizations, repositories, releases, commits, issues, pull requests and contribution calendars.', 'Datos públicos de GitHub: usuarios, organizaciones, repositorios, releases, commits, issues, pull requests y calendarios de contribuciones.') },
+  { name: 'Twitter', 'x-slug': 'twitter', 'x-displayName': L('Twitter', 'Twitter'), description: L('Public Twitter/X data: users and tweets.', 'Datos públicos de Twitter/X: usuarios y tweets.') },
+  { name: 'Toyhouse', 'x-slug': 'toyhouse', 'x-displayName': L('Toyhouse', 'Toyhouse'), description: L('Public Toyhouse data scraped from user and character pages. Requires a server-side session cookie.', 'Datos públicos de Toyhouse extraídos de páginas de usuarios y personajes. Requiere una cookie de sesión en el servidor.') },
+  { name: 'Avatar generator', 'x-slug': 'avatar-generator', 'x-displayName': L('Avatar generator', 'Generador de avatares'), description: L('Simple PNG avatar generation from text.', 'Generación de avatares PNG simples a partir de texto.') },
+  { name: 'Peru', 'x-slug': 'peru', 'x-displayName': L('Peru', 'Perú'), description: L('Module index for Peru-related APIs.', 'Índice del módulo de APIs relacionadas con Perú.') },
+  { name: 'Peru – IGP', 'x-slug': 'peru-igp', 'x-displayName': L('Peru – IGP', 'Perú – IGP'), description: L('Earthquakes reported by the Instituto Geofísico del Perú (IGP).', 'Sismos reportados por el Instituto Geofísico del Perú (IGP).') },
+  { name: 'Peru – INDECI', 'x-slug': 'peru-indeci', 'x-displayName': L('Peru – INDECI', 'Perú – INDECI'), description: L('Emergencies reported by INDECI.', 'Emergencias reportadas por INDECI.') },
+  { name: 'Peru – Bomberos', 'x-slug': 'peru-bomberos', 'x-displayName': L('Peru – Bomberos', 'Perú – Bomberos'), description: L('Incidents reported by the firefighters of Peru (CGBVP).', 'Incidentes reportados por los bomberos del Perú (CGBVP).') },
+  { name: 'Peru – INEI', 'x-slug': 'peru-inei', 'x-displayName': L('Peru – INEI', 'Perú – INEI'), description: L('Crime statistics and geographic data from INEI.', 'Estadísticas de criminalidad y datos geográficos del INEI.') },
+  { name: 'Peru – Cameras', 'x-slug': 'peru-cameras', 'x-displayName': L('Peru – Cameras', 'Perú – Cámaras'), description: L('Public traffic/security camera streams in Peru.', 'Streams de cámaras públicas de tráfico/seguridad en Perú.') },
+  { name: 'Peru – BCRP', 'x-slug': 'peru-bcrp', 'x-displayName': L('Peru – BCRP', 'Perú – BCRP'), description: L('Exchange rates and economic series from the Banco Central de Reserva del Perú (BCRP).', 'Tipo de cambio y series económicas del Banco Central de Reserva del Perú (BCRP).') },
+  { name: 'Peru – Holidays', 'x-slug': 'peru-holidays', 'x-displayName': L('Peru – Holidays', 'Perú – Feriados'), description: L('National holidays of Peru computed locally.', 'Feriados nacionales de Perú calculados localmente.') },
+  { name: 'Peru – Ubigeo', 'x-slug': 'peru-ubigeo', 'x-displayName': L('Peru – Ubigeo', 'Perú – Ubigeo'), description: L('INEI ubigeo codes: departments, provinces and districts of Peru.', 'Códigos de ubigeo INEI: departamentos, provincias y distritos del Perú.') },
+  { name: 'Peru – SENAMHI', 'x-slug': 'peru-senamhi', 'x-displayName': L('Peru – SENAMHI', 'Perú – SENAMHI'), description: L('Weather warnings and forecasts from SENAMHI.', 'Avisos meteorológicos y pronósticos del SENAMHI.') },
+  { name: 'SUNAT', 'x-slug': 'sunat', 'x-displayName': L('SUNAT', 'SUNAT'), description: L('RUC (taxpayer registry) lookups against the SUNAT registry.', 'Consultas de RUC (registro de contribuyentes) contra el padrón de SUNAT.') },
+  { name: 'PeruServer Trucky', 'x-slug': 'peruserver-trucky', 'x-displayName': L('PeruServer Trucky', 'PeruServer Trucky'), description: L('Trucky job tracking for the PeruServer ETS2 community.', 'Seguimiento de trabajos de Trucky para la comunidad PeruServer de ETS2.') },
 ];
 
 const components = {
@@ -146,6 +147,9 @@ function buildSpec(lang = 'en') {
   const resolved = resolveLang({
     openapi: '3.1.0',
     'x-lang': lang,
+    'x-error-codes': Object.entries(customErrorCodes)
+      .map(([code, e]) => ({ code: Number(code), status: e.code, message: e.message }))
+      .sort((a, b) => a.code - b.code),
     info,
     servers: [{ url: 'https://api.mdcdev.me' }],
     tags: TAGS,

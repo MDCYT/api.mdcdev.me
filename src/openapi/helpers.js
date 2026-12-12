@@ -1,4 +1,7 @@
-const L = (en, es) => ({ en, es });
+const L = (en, es) => {
+  if (en && typeof en === 'object' && 'en' in en) return en;
+  return { en, es };
+};
 
 const errorResponse = (en, es) => ({
   description: L(en, es),
