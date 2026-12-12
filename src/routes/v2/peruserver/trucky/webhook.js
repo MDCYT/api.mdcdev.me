@@ -514,7 +514,7 @@ router.post("/", async (req, res) => {
       });
       if (!insertRes.ok) {
         const error = await insertRes.text();
-        console.error("Failed to insert job data via /rest/v1:", error);
+        console.error("Failed to insert job data via /rest/v1:", error.message);
 
         // Fallback al webhook nativo de PeruServer si está disponible
         try {
@@ -536,7 +536,7 @@ router.post("/", async (req, res) => {
             return res.status(fallbackRes.status).json(fallbackData);
           }
         } catch (fallbackErr) {
-          console.error("Fallback to native webhook failed:", fallbackErr);
+          console.error("Fallback to native webhook failed:", fallbackErr.message);
         }
 
         return res.status(500).json({ error: "Failed to insert", details: error });
@@ -544,7 +544,7 @@ router.post("/", async (req, res) => {
       return res.status(200).json({ ok: true, inserted: true });
     }
   } catch (err) {
-    console.error("Webhook error:", err);
+    console.error("Webhook error:", err.message);
     res.status(500).json({ error: "Internal server error" });
   }
 });

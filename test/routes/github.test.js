@@ -64,6 +64,20 @@ mock.method(globalThis, 'fetch', async (url) => {
             },
         ]), { status: 200, headers: { 'content-type': 'application/json' } });
     }
+    if (u.includes('/users/foll/followers')) {
+        return new Response(JSON.stringify([
+            { login: 'okuser', id: 10, avatar_url: '' },
+            { login: 'goneuser', id: 11, avatar_url: '' },
+        ]), { status: 200, headers: { 'content-type': 'application/json' } });
+    }
+    if (u.includes('/users/okuser')) {
+        return new Response(JSON.stringify({
+            login: 'okuser',
+            id: 10,
+            created_at: '2020-01-01T00:00:00Z',
+            updated_at: '2020-01-01T00:00:00Z',
+        }), { status: 200, headers: { 'content-type': 'application/json' } });
+    }
     // enrichment calls for repo owners / actors
     if (u.includes('/users/watcher') || u.includes('/users/ev')) {
         return new Response(JSON.stringify({
@@ -110,6 +124,17 @@ test('github: watched hits /users/:u/subscriptions and keeps description', async
     assert.equal(res.status, 200);
     assert.ok(calls.some((u) => u.includes('/users/watcher/subscriptions')));
     assert.equal(res.body.repositories[0].description, 'a repo description');
+});
+
+test('github: followers list keeps raw item when enrichment 404s', async () => {
+    const res = await request(app).get('/v2/github/users/foll/followers');
+    assert.equal(res.status, 200);
+    assert.equal(res.body.users.length, 2);
+    // enriched user comes through the profile formatter
+    assert.equal(res.body.users[0].username, 'okuser');
+    // failed enrichment falls back to the raw follower object
+    assert.equal(res.body.users[1].login, 'goneuser');
+    assert.equal(res.body.users[1].username, undefined);
 });
 
 test('github: events with comment payload are formatted', async () => {

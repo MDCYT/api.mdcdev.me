@@ -20,7 +20,7 @@ const {
 const limit = RateLimit(15, 50, 'v2-twitter-users');
 
 function handleTwitterError(err, res, fallbackCode = 15003) {
-    console.error('[twitter/users]', err);
+    console.error('[twitter/users]', err.message);
     if (isRateLimitError(err)) {
         return statusCodeHandler({ statusCode: 10008 }, res);
     }

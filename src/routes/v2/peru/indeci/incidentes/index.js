@@ -129,7 +129,7 @@ router.get('/', async (req, res) => {
       timestamp: new Date().toISOString(),
     });
   } catch (error) {
-    console.error('INDECI: error al obtener incidentes:', error);
+    console.error('INDECI: error al obtener incidentes:', error.message);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor',
@@ -160,7 +160,7 @@ router.get('/distrito/:distrito', async (req, res) => {
       timestamp: new Date().toISOString(),
     });
   } catch (error) {
-    console.error('INDECI: error al obtener incidentes por distrito:', error);
+    console.error('INDECI: error al obtener incidentes por distrito:', error.message);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor',
@@ -197,7 +197,7 @@ router.get('/status', async (req, res) => {
       timestamp: new Date().toISOString(),
     });
   } catch (error) {
-    console.error('INDECI: error al obtener estado:', error);
+    console.error('INDECI: error al obtener estado:', error.message);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor',
@@ -225,7 +225,7 @@ router.post('/deduplicate', requireApiKey, async (req, res) => {
       timestamp: new Date().toISOString(),
     });
   } catch (error) {
-    console.error('INDECI: error en desduplicacion manual:', error);
+    console.error('INDECI: error en desduplicacion manual:', error.message);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor',

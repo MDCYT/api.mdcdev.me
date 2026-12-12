@@ -189,7 +189,7 @@ router.get('/earthquakes', async (req, res) => {
       timestamp: new Date().toISOString(),
     });
   } catch (error) {
-    console.error('IGP: error al obtener sismos:', error);
+    console.error('IGP: error al obtener sismos:', error.message);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor',
@@ -213,7 +213,7 @@ router.get('/earthquakes/latest', async (req, res) => {
       timestamp: new Date().toISOString(),
     });
   } catch (error) {
-    console.error('IGP: error al obtener último sismo:', error);
+    console.error('IGP: error al obtener último sismo:', error.message);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor',
@@ -240,7 +240,7 @@ router.get('/earthquakes/significant', async (req, res) => {
       timestamp: new Date().toISOString(),
     });
   } catch (error) {
-    console.error('IGP: error al obtener sismos significativos:', error);
+    console.error('IGP: error al obtener sismos significativos:', error.message);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor',
@@ -273,7 +273,7 @@ router.get('/earthquakes/:code', async (req, res) => {
       timestamp: new Date().toISOString(),
     });
   } catch (error) {
-    console.error('IGP: error al obtener sismo por código:', error);
+    console.error('IGP: error al obtener sismo por código:', error.message);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor',
@@ -303,7 +303,7 @@ router.get('/earthquakes/reference/:reference', async (req, res) => {
       timestamp: new Date().toISOString(),
     });
   } catch (error) {
-    console.error('IGP: error al obtener sismos por referencia:', error);
+    console.error('IGP: error al obtener sismos por referencia:', error.message);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor',
@@ -349,7 +349,7 @@ router.post('/earthquakes/update', requireApiKey, async (req, res) => {
       timestamp: new Date().toISOString(),
     });
   } catch (error) {
-    console.error('IGP: error en actualización manual:', error);
+    console.error('IGP: error en actualización manual:', error.message);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor',
@@ -383,7 +383,7 @@ router.get('/status', async (req, res) => {
       timestamp: new Date().toISOString(),
     });
   } catch (error) {
-    console.error('IGP: error al obtener estado:', error);
+    console.error('IGP: error al obtener estado:', error.message);
     res.status(500).json({
       success: false,
       error: 'Error interno del servidor',

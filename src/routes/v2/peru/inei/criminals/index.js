@@ -188,7 +188,7 @@ router.get('/', async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Error obteniendo puntos de delitos:', error);
+    console.error('Error obteniendo puntos de delitos:', error.message);
     res.status(500).json({
       success: false,
       error: 'Error al obtener puntos de delitos',
@@ -209,7 +209,7 @@ router.get('/stats', async (req, res) => {
       data: stats,
     });
   } catch (error) {
-    console.error('Error obteniendo estadísticas de delitos:', error);
+    console.error('Error obteniendo estadísticas de delitos:', error.message);
     res.status(500).json({
       success: false,
       error: 'Error al obtener estadísticas',
@@ -231,7 +231,7 @@ router.get('/types', async (req, res) => {
       total: types.length,
     });
   } catch (error) {
-    console.error('Error obteniendo tipos de delitos:', error);
+    console.error('Error obteniendo tipos de delitos:', error.message);
     res.status(500).json({
       success: false,
       error: 'Error al obtener tipos de delitos',
@@ -314,7 +314,7 @@ router.get('/heatmap', async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Error obteniendo datos de heatmap:', error);
+    console.error('Error obteniendo datos de heatmap:', error.message);
     res.status(500).json({
       success: false,
       error: 'Error al obtener datos de heatmap',
@@ -362,7 +362,7 @@ router.get('/by-location', async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Error obteniendo delitos por ubicación:', error);
+    console.error('Error obteniendo delitos por ubicación:', error.message);
     res.status(500).json({
       success: false,
       error: 'Error al obtener delitos por ubicación',

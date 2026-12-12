@@ -104,7 +104,8 @@ router.get('/:username/followers', limit, async (req, res) => {
         // Wait 100 ms and return the details
         await new Promise(resolve => setTimeout(resolve, 100));
 
-        return betterGithubProfileData(details);
+        // If the enrichment failed (deleted user, rate limit) keep the raw item
+        return details ? betterGithubProfileData(details) : user;
 
     }));
 
@@ -136,7 +137,8 @@ router.get('/:username/following', limit, async (req, res) => {
         // Wait 100 ms and return the details
         await new Promise(resolve => setTimeout(resolve, 100));
 
-        return betterGithubProfileData(details);
+        // If the enrichment failed (deleted user, rate limit) keep the raw item
+        return details ? betterGithubProfileData(details) : user;
 
     }));
 
@@ -267,7 +269,8 @@ router.get(/\/(.*?)(?:\/orgs|\/organizations)/, limit, async (req, res) => {
     data = await Promise.all(data.map(async org => {
         const details = await getUserDetails(org.login);
 
-        return betterGithubProfileData(details);
+        // If the enrichment failed (deleted org, rate limit) keep the raw item
+        return details ? betterGithubProfileData(details) : org;
     }));
 
     return responseHandler(req.headers.accept, res, {organizations: data}, "organizations");
