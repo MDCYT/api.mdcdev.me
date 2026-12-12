@@ -18,6 +18,7 @@ const userEventsCache = new Cache("github-users-events", 0, 60 * 60 * 6)
 const userOrganizationsCache = new Cache("github-users-organizations", 0, 60 * 60 * 6)
 const userStarsCache = new Cache("github-users-stars", 0, 60 * 60 * 6)
 const userWatchedCache = new Cache("github-users-watched", 0, 60 * 60 * 6)
+const userContributionsCache = new Cache("github-users-contributions", 0, 60 * 60 * 1)
 
 const limit = RateLimit(15, 50, 'v2-github-users');
 
@@ -143,6 +144,113 @@ router.get('/:username/following', limit, async (req, res) => {
     }));
 
     return responseHandler(req.headers.accept, res, {users: data}, "users");
+
+});
+
+const REPO_TYPES = new Set(['owner', 'all', 'member']);
+const REPO_SORTS = new Set(['created', 'updated', 'pushed', 'full_name']);
+const REPO_DIRECTIONS = new Set(['asc', 'desc']);
+const CONTRIBUTION_LEVELS = { NONE: 0, FIRST_QUARTILE: 1, SECOND_QUARTILE: 2, THIRD_QUARTILE: 3, FOURTH_QUARTILE: 4 };
+
+const parseReposQuery = (query) => {
+    const type = query.type ?? 'owner';
+    // Mismo orden por defecto que GitHub (y que la ruta original): full_name asc
+    const sort = query.sort ?? 'full_name';
+    const direction = query.direction;
+    const page = Number(query.page ?? 1);
+    const perPage = Number(query.per_page ?? 30);
+    if (!REPO_TYPES.has(type) || !REPO_SORTS.has(sort) || (direction !== undefined && !REPO_DIRECTIONS.has(direction))) return null;
+    if (!Number.isInteger(page) || page < 1) return null;
+    if (!Number.isInteger(perPage) || perPage < 1 || perPage > 100) return null;
+    return { type, sort, direction, page, perPage };
+};
+
+// Registered before the /repos|repositories/ regex route so both aliases get the paginated shape
+router.get(['/:username/repos', '/:username/repositories'], limit, async (req, res) => {
+    let { username } = req.params;
+    username = username.toLowerCase()
+    const params = parseReposQuery(req.query);
+    if (!params) {
+        return statusCodeHandler({ statusCode: 400 }, res);
+    }
+    const key = `${username}:${params.type}:${params.sort}:${params.direction ?? 'default'}:${params.page}:${params.perPage}`;
+    let data = await userRepositoriesCache.get(key);
+    if (!data) {
+        try {
+            const details = await octokit.rest.repos.listForUser({ username, type: params.type, sort: params.sort, direction: params.direction, per_page: params.perPage, page: params.page });
+            await userRepositoriesCache.set(key, { data: details.data }, 60 * 60);
+            data = { data: details.data };
+        } catch (e) {
+            return statusCodeHandler({ statusCode: toGithubError(e, 16001) }, res);
+        }
+    }
+
+    const repositories = data.data.map(repo => betterGithubRepositoriesData(repo));
+
+    return responseHandler(req.headers.accept, res, { username, page: params.page, perPage: params.perPage, repositories }, "repositories");
+
+});
+
+router.get('/:username/contributions', limit, async (req, res) => {
+    let { username } = req.params;
+    username = username.toLowerCase()
+
+    let year = null;
+    if (req.query.year !== undefined) {
+        const y = Number(req.query.year);
+        if (!Number.isInteger(y) || y < 2008 || y > new Date().getFullYear()) {
+            return statusCodeHandler({ statusCode: 400 }, res);
+        }
+        year = y;
+    }
+
+    if (!process.env.GITHUB_TOKEN) {
+        return statusCodeHandler({ statusCode: 503 }, res);
+    }
+
+    const key = `${username}:${year ?? 'latest'}`;
+    let data = await userContributionsCache.get(key);
+    if (!data) {
+        try {
+            const variables = { login: username };
+            if (year !== null) {
+                variables.from = `${year}-01-01T00:00:00Z`;
+                variables.to = `${year}-12-31T23:59:59Z`;
+            }
+            const result = await octokit.graphql(
+                `query($login: String!${year !== null ? ', $from: DateTime!, $to: DateTime!' : ''}) {
+                    user(login: $login) {
+                        contributionsCollection${year !== null ? '(from: $from, to: $to)' : ''} {
+                            contributionCalendar {
+                                totalContributions
+                                weeks { contributionDays { date contributionCount color contributionLevel } }
+                            }
+                        }
+                    }
+                }`,
+                variables
+            );
+            if (!result.user) {
+                return statusCodeHandler({ statusCode: 16001 }, res);
+            }
+            const calendar = result.user.contributionsCollection.contributionCalendar;
+            const days = calendar.weeks.flatMap(week => week.contributionDays).map(day => ({
+                date: day.date,
+                count: day.contributionCount,
+                level: CONTRIBUTION_LEVELS[day.contributionLevel] ?? 0,
+                color: day.color,
+            }));
+            data = { data: { total: calendar.totalContributions, days } };
+            await userContributionsCache.set(key, data);
+        } catch (e) {
+            if (e?.errors?.some(err => err.type === 'NOT_FOUND')) {
+                return statusCodeHandler({ statusCode: 16001 }, res);
+            }
+            return statusCodeHandler({ statusCode: toGithubError(e, 16001) }, res);
+        }
+    }
+
+    return responseHandler(req.headers.accept, res, { username, year, total: data.data.total, days: data.data.days }, "contributions");
 
 });
 

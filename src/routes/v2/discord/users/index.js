@@ -1,13 +1,127 @@
 const { Router } = require('express');
 const router = Router();
+const axios = require('axios');
 
+const config = require('../../../../config');
 const { Image } = require('../../../../utils/discord/images');
+const { Cache } = require('../../../../utils/cache');
 const RateLimit = require('../../../../utils/rate-limit');
 const { statusCodeHandler } = require('../../../../utils/status-code-handler');
 const { responseHandler } = require('../../../../utils/utils');
 const { DiscordAPIError, fetchUser, formatUserV2 } = require('../../../../utils/discord/service');
 
 const limit = RateLimit(15, 50, 'v2-discord-users');
+const presenceLimit = RateLimit(1, 60, 'v2-discord-users-presence');
+const presenceCache = new Cache("discord-presence", 0, 15);
+
+const toISO = (ms) => (Number.isFinite(Number(ms)) ? new Date(Number(ms)).toISOString() : null);
+
+const resolveAssetUrl = (asset, applicationId) => {
+    if (!asset) return null;
+    if (asset.startsWith('mp:')) return `https://media.discordapp.net/${asset.slice(3)}`;
+    if (asset.startsWith('spotify:')) return `https://i.scdn.co/image/${asset.slice(8)}`;
+    return `https://cdn.discordapp.com/app-assets/${applicationId}/${asset}.png`;
+};
+
+router.get('/:id/presence', presenceLimit, async (req, res) => {
+    const { id } = req.params;
+    if (!/^\d{17,20}$/.test(id)) {
+        return statusCodeHandler({ statusCode: 400 }, res);
+    }
+
+    let data = await presenceCache.get(id);
+    if (!data) {
+        let response;
+        try {
+            response = await axios.get(`https://api.lanyard.rest/v1/users/${id}`, {
+                timeout: config.httpTimeoutMs,
+                validateStatus: () => true,
+            });
+        } catch {
+            return statusCodeHandler({ statusCode: 502 }, res);
+        }
+
+        if (response.data?.error?.code === 'user_not_monitored' || response.status === 404) {
+            return statusCodeHandler({ statusCode: 11001 }, res);
+        }
+        if (response.status !== 200 || !response.data?.success || !response.data?.data) {
+            console.warn('Discord presence: estado inesperado', response.status, 'para', id);
+            return statusCodeHandler({ statusCode: 502 }, res);
+        }
+
+        const d = response.data.data;
+
+        const customActivity = (d.activities || []).find((a) => a.type === 4);
+        const customStatus = customActivity
+            ? {
+                text: customActivity.state ?? null,
+                emoji: customActivity.emoji
+                    ? {
+                        name: customActivity.emoji.name ?? null,
+                        id: customActivity.emoji.id ?? null,
+                        animated: customActivity.emoji.animated ?? false,
+                        url: customActivity.emoji.id
+                            ? `https://cdn.discordapp.com/emojis/${customActivity.emoji.id}.${customActivity.emoji.animated ? 'gif' : 'png'}`
+                            : null,
+                    }
+                    : null,
+            }
+            : null;
+
+        const activities = (d.activities || [])
+            .filter((a) => a.type !== 4 && a.name !== 'Spotify' && a.id !== 'spotify:1')
+            .map((a) => ({
+                type: a.type,
+                name: a.name,
+                state: a.state ?? null,
+                details: a.details ?? null,
+                applicationId: a.application_id ?? null,
+                createdAt: toISO(a.created_at),
+                timestamps: a.timestamps
+                    ? { start: toISO(a.timestamps.start), end: toISO(a.timestamps.end) }
+                    : null,
+                assets: a.assets
+                    ? {
+                        largeImage: resolveAssetUrl(a.assets.large_image, a.application_id),
+                        largeText: a.assets.large_text ?? null,
+                        smallImage: resolveAssetUrl(a.assets.small_image, a.application_id),
+                        smallText: a.assets.small_text ?? null,
+                    }
+                    : null,
+            }));
+
+        data = {
+            id,
+            status: d.discord_status ?? null,
+            activeOn: {
+                desktop: d.active_on_discord_desktop ?? false,
+                web: d.active_on_discord_web ?? false,
+                mobile: d.active_on_discord_mobile ?? false,
+                embedded: d.active_on_discord_embedded ?? false,
+                vr: d.active_on_discord_vr ?? false,
+            },
+            customStatus,
+            activities,
+            spotify: d.spotify
+                ? {
+                    trackId: d.spotify.track_id ?? null,
+                    song: d.spotify.song ?? null,
+                    artist: d.spotify.artist ?? null,
+                    album: d.spotify.album ?? null,
+                    albumArtUrl: d.spotify.album_art_url ?? null,
+                    start: toISO(d.spotify.timestamps?.start),
+                    end: toISO(d.spotify.timestamps?.end),
+                }
+                : null,
+            kv: d.kv ?? {},
+        };
+
+        await presenceCache.set(id, data);
+    }
+
+    return responseHandler(req.headers.accept, res, data, "presence");
+
+});
 
 router.get('/:id', limit, async (req, res) => {
     const { id } = req.params;

@@ -40,6 +40,31 @@ const repositoryWatchersCache = new Cache(
   0,
   60 * 60 * 1
 );
+const repositoryReleasesCache = new Cache(
+  "github-repositories-releases",
+  0,
+  60 * 60 * 1
+);
+const repositoryCommitsCache = new Cache(
+  "github-repositories-commits",
+  0,
+  60 * 60 * 1
+);
+const repositoryIssuesCache = new Cache(
+  "github-repositories-issues",
+  0,
+  60 * 60 * 1
+);
+const repositoryPullsCache = new Cache(
+  "github-repositories-pulls",
+  0,
+  60 * 60 * 1
+);
+const repositoryReadmeCache = new Cache(
+  "github-repositories-readme",
+  0,
+  60 * 60 * 1
+);
 
 const limit = RateLimit(15, 50, 'v2-github-repositories');
 
@@ -205,6 +230,236 @@ router.get("/:username/:repository/watchers", limit, async (req, res) => {
   data = data.data.map((user) => betterGithubProfileData(user));
 
   return responseHandler(req.headers.accept, res, data, "watchers");
+});
+
+const ISSUE_STATES = new Set(['open', 'closed', 'all']);
+
+const parseListQuery = (query) => {
+  const page = Number(query.page ?? 1);
+  const perPage = Number(query.per_page ?? 30);
+  if (!Number.isInteger(page) || page < 1) return null;
+  if (!Number.isInteger(perPage) || perPage < 1 || perPage > 100) return null;
+  return { page, perPage };
+};
+
+const mapRelease = (release) => ({
+  id: release.id,
+  tagName: release.tag_name,
+  name: release.name,
+  body: release.body,
+  draft: release.draft,
+  prerelease: release.prerelease,
+  createdAt: release.created_at,
+  publishedAt: release.published_at,
+  url: release.html_url,
+  author: release.author
+    ? { login: release.author.login, avatarUrl: release.author.avatar_url }
+    : null,
+  assets: (release.assets || []).map((asset) => ({
+    id: asset.id,
+    name: asset.name,
+    size: asset.size,
+    downloadCount: asset.download_count,
+    contentType: asset.content_type,
+    url: asset.browser_download_url,
+  })),
+});
+
+router.get("/:username/:repository/releases/latest", limit, async (req, res) => {
+  let { username, repository } = req.params;
+  username = username.toLowerCase();
+  repository = repository.toLowerCase();
+  const key = `${username}/${repository}:latest`;
+  let data = await repositoryReleasesCache.get(key);
+  if (!data) {
+    try {
+      const details = await octokit.repos.getLatestRelease({ owner: username, repo: repository });
+      await repositoryReleasesCache.set(key, { data: details.data });
+      data = { data: details.data };
+    } catch (e) {
+      return statusCodeHandler({ statusCode: toGithubError(e, 18001) }, res);
+    }
+  }
+
+  return responseHandler(req.headers.accept, res, mapRelease(data.data), "release");
+});
+
+router.get("/:username/:repository/releases", limit, async (req, res) => {
+  let { username, repository } = req.params;
+  username = username.toLowerCase();
+  repository = repository.toLowerCase();
+  const params = parseListQuery(req.query);
+  if (!params) {
+    return statusCodeHandler({ statusCode: 400 }, res);
+  }
+  const key = `${username}/${repository}:${params.page}:${params.perPage}`;
+  let data = await repositoryReleasesCache.get(key);
+  if (!data) {
+    try {
+      const details = await octokit.repos.listReleases({ owner: username, repo: repository, per_page: params.perPage, page: params.page });
+      await repositoryReleasesCache.set(key, { data: details.data });
+      data = { data: details.data };
+    } catch (e) {
+      return statusCodeHandler({ statusCode: toGithubError(e, 18001) }, res);
+    }
+  }
+
+  const releases = data.data.map((release) => mapRelease(release));
+
+  return responseHandler(req.headers.accept, res, { releases }, "releases");
+});
+
+router.get("/:username/:repository/commits", limit, async (req, res) => {
+  let { username, repository } = req.params;
+  username = username.toLowerCase();
+  repository = repository.toLowerCase();
+  const params = parseListQuery(req.query);
+  if (!params) {
+    return statusCodeHandler({ statusCode: 400 }, res);
+  }
+  const { sha } = req.query;
+  if (sha !== undefined && (typeof sha !== 'string' || sha.length < 1 || sha.length > 100)) {
+    return statusCodeHandler({ statusCode: 400 }, res);
+  }
+  const key = `${username}/${repository}:${sha || ''}:${params.page}:${params.perPage}`;
+  let data = await repositoryCommitsCache.get(key);
+  if (!data) {
+    try {
+      const details = await octokit.repos.listCommits({ owner: username, repo: repository, sha, per_page: params.perPage, page: params.page });
+      await repositoryCommitsCache.set(key, { data: details.data });
+      data = { data: details.data };
+    } catch (e) {
+      return statusCodeHandler({ statusCode: toGithubError(e, 18001) }, res);
+    }
+  }
+
+  // Deliberately no author/committer emails in the response
+  const commits = data.data.map((commit) => ({
+    sha: commit.sha,
+    message: commit.commit?.message ?? null,
+    url: commit.html_url,
+    date: commit.commit?.author?.date ?? null,
+    author: {
+      name: commit.commit?.author?.name ?? null,
+      login: commit.author?.login ?? null,
+      avatarUrl: commit.author?.avatar_url ?? null,
+    },
+  }));
+
+  return responseHandler(req.headers.accept, res, { commits }, "commits");
+});
+
+const mapIssueOrPullUser = (user) => (user
+  ? { login: user.login, avatarUrl: user.avatar_url }
+  : null);
+
+router.get("/:username/:repository/issues", limit, async (req, res) => {
+  let { username, repository } = req.params;
+  username = username.toLowerCase();
+  repository = repository.toLowerCase();
+  const params = parseListQuery(req.query);
+  const state = req.query.state ?? 'open';
+  if (!params || !ISSUE_STATES.has(state)) {
+    return statusCodeHandler({ statusCode: 400 }, res);
+  }
+  const key = `${username}/${repository}:${state}:${params.page}:${params.perPage}`;
+  let data = await repositoryIssuesCache.get(key);
+  if (!data) {
+    try {
+      const details = await octokit.issues.listForRepo({ owner: username, repo: repository, state, per_page: params.perPage, page: params.page });
+      await repositoryIssuesCache.set(key, { data: details.data });
+      data = { data: details.data };
+    } catch (e) {
+      return statusCodeHandler({ statusCode: toGithubError(e, 18001) }, res);
+    }
+  }
+
+  // listForRepo returns pull requests too — exclude them
+  const issues = data.data
+    .filter((issue) => !issue.pull_request)
+    .map((issue) => ({
+      number: issue.number,
+      title: issue.title,
+      state: issue.state,
+      url: issue.html_url,
+      comments: issue.comments,
+      labels: (issue.labels || []).map((label) => (typeof label === 'string' ? label : label.name)),
+      author: mapIssueOrPullUser(issue.user),
+      createdAt: issue.created_at,
+      updatedAt: issue.updated_at,
+      closedAt: issue.closed_at,
+    }));
+
+  return responseHandler(req.headers.accept, res, { issues }, "issues");
+});
+
+router.get("/:username/:repository/pulls", limit, async (req, res) => {
+  let { username, repository } = req.params;
+  username = username.toLowerCase();
+  repository = repository.toLowerCase();
+  const params = parseListQuery(req.query);
+  const state = req.query.state ?? 'open';
+  if (!params || !ISSUE_STATES.has(state)) {
+    return statusCodeHandler({ statusCode: 400 }, res);
+  }
+  const key = `${username}/${repository}:${state}:${params.page}:${params.perPage}`;
+  let data = await repositoryPullsCache.get(key);
+  if (!data) {
+    try {
+      const details = await octokit.pulls.list({ owner: username, repo: repository, state, per_page: params.perPage, page: params.page });
+      await repositoryPullsCache.set(key, { data: details.data });
+      data = { data: details.data };
+    } catch (e) {
+      return statusCodeHandler({ statusCode: toGithubError(e, 18001) }, res);
+    }
+  }
+
+  const pulls = data.data.map((pull) => ({
+    number: pull.number,
+    title: pull.title,
+    state: pull.state,
+    draft: pull.draft ?? false,
+    merged: pull.merged_at != null,
+    url: pull.html_url,
+    author: mapIssueOrPullUser(pull.user),
+    head: pull.head?.ref ?? null,
+    base: pull.base?.ref ?? null,
+    createdAt: pull.created_at,
+    updatedAt: pull.updated_at,
+    closedAt: pull.closed_at,
+    mergedAt: pull.merged_at,
+  }));
+
+  return responseHandler(req.headers.accept, res, { pulls }, "pulls");
+});
+
+router.get("/:username/:repository/readme", limit, async (req, res) => {
+  let { username, repository } = req.params;
+  username = username.toLowerCase();
+  repository = repository.toLowerCase();
+  const key = `${username}/${repository}`;
+  let data = await repositoryReadmeCache.get(key);
+  if (!data) {
+    try {
+      const details = await octokit.repos.getReadme({ owner: username, repo: repository });
+      await repositoryReadmeCache.set(key, { data: details.data });
+      data = { data: details.data };
+    } catch (e) {
+      return statusCodeHandler({ statusCode: toGithubError(e, 18001) }, res);
+    }
+  }
+
+  const readme = {
+    name: data.data.name,
+    path: data.data.path,
+    url: data.data.html_url,
+    downloadUrl: data.data.download_url,
+    content: data.data.content
+      ? Buffer.from(data.data.content, data.data.encoding === 'base64' ? 'base64' : 'utf8').toString('utf8')
+      : null,
+  };
+
+  return responseHandler(req.headers.accept, res, readme, "readme");
 });
 
 module.exports = router;

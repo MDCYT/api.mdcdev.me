@@ -6,8 +6,8 @@ Public read-only API aggregator at `https://api.mdcdev.me`. It proxies and norma
 
 | Area | Base path | Notes |
 | --- | --- | --- |
-| Discord | `/v1/*`, `/v2/discord/*` | users, guilds, invites, applications, experiments |
-| GitHub | `/v2/github/*` | users, repositories |
+| Discord | `/v1/*`, `/v2/discord/*` | users (incl. `/users/:id/presence` via Lanyard), guilds, invites, applications, experiments |
+| GitHub | `/v2/github/*` | users (`/repos`, `/orgs`, `/contributions` — contributions needs `GITHUB_TOKEN`), repositories (`/releases`, `/commits`, `/issues`, `/pulls`, `/readme`) |
 | Twitter/X | `/v2/twitter/*` | users, tweets |
 | SUNAT | `/v2/sunat/*` | RUC lookup (currently blocked upstream — see notes) |
 | Perú | `/v2/peru/*` | IGP earthquakes, INDECI, Bomberos, INEI crime, cameras |
