@@ -1,7 +1,15 @@
 const axios = require('axios');
+const { HttpsProxyAgent } = require('https-proxy-agent');
+const {
+  fetchProxiesFromAPI,
+  getRandomProxy,
+  getCachedProxies,
+} = require('./proxy-manager');
 
 const DEFAULT_INDECI_URL =
   'https://coen.indeci.gob.pe/api/v2/mer/emergencies/geojson-last-emergencies?daysAgo=7';
+const FALLBACK_INDECI_24H_URL =
+  'https://coen.indeci.gob.pe/api/v2/mer/emergencies/geojson-last-twenty-four';
 
 function stripHtml(text) {
   if (!text) return '';
@@ -15,6 +23,21 @@ function stripHtml(text) {
     .replace(/&#39;/gi, "'")
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+function uniqueLocation(...parts) {
+  const seen = new Set();
+  const result = [];
+  for (const part of parts) {
+    const clean = String(part || '').trim();
+    if (!clean) continue;
+    const key = clean.toUpperCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      result.push(clean);
+    }
+  }
+  return result.join(', ');
 }
 
 /**
@@ -34,7 +57,7 @@ function getEmergenciaTypeIndeci(fenomeno) {
   if (fenomenoUpper.includes('SISMO') || fenomenoUpper.includes('TERREMOTO')) return 'SISMO';
   if (fenomenoUpper.includes('HELADA') || fenomenoUpper.includes('FRIAJE') || fenomenoUpper.includes('FRIO')) return 'HELADA';
   if (fenomenoUpper.includes('SEQUIA') || fenomenoUpper.includes('DEFICIT') || fenomenoUpper.includes('DÉFICIT')) return 'SEQUIA';
-  if (fenomenoUpper.includes('INCENDIO FORESTAL')) return 'INCENDIO FORESTAL';
+  if (fenomenoUpper.includes('INCENDIO') && fenomenoUpper.includes('FORESTAL')) return 'INCENDIO FORESTAL';
   if (fenomenoUpper.includes('INCENDIO') || fenomenoUpper.includes('FUEGO')) return 'INCENDIO';
   if (fenomenoUpper.includes('OLEAJE')) return 'OLEAJE ANOMALO';
   if (fenomenoUpper.includes('VANDALISMO')) return 'VANDALISMO';
@@ -82,19 +105,16 @@ function mergeIndeciDateWithCurrentPeruTime(timestampMs, now = new Date()) {
   return new Date(isoPeru).toISOString();
 }
 
-function uniqueLocation(...parts) {
-  const seen = new Set();
-  const result = [];
-  for (const part of parts) {
-    const clean = String(part || '').trim();
-    if (!clean) continue;
-    const key = clean.toUpperCase();
-    if (!seen.has(key)) {
-      seen.add(key);
-      result.push(clean);
+function pickMostRecentDate(candidates, fallback) {
+  let best = null;
+  for (const raw of candidates) {
+    if (!raw) continue;
+    const d = new Date(raw);
+    if (!isNaN(d.getTime()) && (!best || d.getTime() > best.getTime())) {
+      best = d;
     }
   }
-  return result.join(', ');
+  return best || fallback;
 }
 
 function parseGeoJsonFeature(feature, idx, now) {
@@ -107,15 +127,17 @@ function parseGeoJsonFeature(feature, idx, now) {
   const coenId = props.id != null ? `COEN-${props.id}` : `INDECI-${idx}`;
   const uniqueCode = sinpadRaw ? String(sinpadRaw).trim() : coenId;
 
-  const rawDate =
-    props['Fecha de ocurrencia'] ||
-    props['Fecha de registro'] ||
-    props['Fecha de actualización'] ||
-    null;
-  const parsedDate = rawDate ? new Date(rawDate) : null;
-  const occurredAtIso = parsedDate && !isNaN(parsedDate.getTime())
-    ? parsedDate.toISOString()
-    : now.toISOString();
+  // COEN publica reportes sobre eventos ocurridos horas antes; usar la fecha mas reciente
+  // entre actualizacion/registro/ocurrencia para que aparezcan en la ventana de 24h
+  const effectiveDate = pickMostRecentDate(
+    [
+      props['Fecha de actualización'],
+      props['Fecha de registro'],
+      props['Fecha de ocurrencia'],
+    ],
+    now
+  );
+  const occurredAtIso = effectiveDate.toISOString();
 
   const rawDanger = props['Tipo de peligro'] || props.FENOMENO || '';
   const dangerLabel = String(rawDanger).replace(/^\d+\s+/, '').trim() || 'EMERGENCIA';
@@ -137,7 +159,7 @@ function parseGeoJsonFeature(feature, idx, now) {
       PROVINCIA: province,
       DEPARTAMENTO: department,
       REGION: department,
-      FECHA: parsedDate && !isNaN(parsedDate.getTime()) ? parsedDate.getTime() : null,
+      FECHA: effectiveDate.getTime(),
       NUM_POSY: Number.isFinite(lat) ? lat : 0,
       NUM_POSX: Number.isFinite(lon) ? lon : 0,
     },
@@ -158,7 +180,7 @@ function parseGeoJsonFeature(feature, idx, now) {
     longitude: Number.isFinite(lon) ? lon : 0,
     affected_people: 0,
     object_id: props.id ?? null,
-    raw_timestamp_ms: parsedDate && !isNaN(parsedDate.getTime()) ? parsedDate.getTime() : null,
+    raw_timestamp_ms: effectiveDate.getTime(),
     raw: enrichedRaw,
   };
 }
@@ -201,37 +223,26 @@ function resolveIndeciUrl() {
   return configured;
 }
 
-async function fetchIndeciEmergencias() {
-  const url = resolveIndeciUrl();
+async function requestJson(url, { proxyUrl = null, timeout = 12000, noCompress = false } = {}) {
+  const options = {
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+      Referer: 'https://geo.indeci.gob.pe/visorindeci/',
+      Accept: 'application/json',
+      ...(noCompress ? { 'Accept-Encoding': 'identity', Connection: 'close' } : {}),
+    },
+    timeout,
+    responseType: 'json',
+    validateStatus: () => true,
+  };
 
-  let response;
-  let lastError;
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    try {
-      response = await axios.get(url, {
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-          Referer: 'https://geo.indeci.gob.pe/visorindeci/',
-          Accept: 'application/json',
-          ...(attempt > 1 ? { 'Accept-Encoding': 'identity', Connection: 'close' } : {}),
-        },
-        timeout: 30000,
-        responseType: 'json',
-        validateStatus: () => true,
-      });
-      break;
-    } catch (error) {
-      lastError = error;
-      if (attempt < 3) {
-        await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
-      }
-    }
+  if (proxyUrl) {
+    const normalizedProxy = /^(http|https):\/\//i.test(proxyUrl) ? proxyUrl : `http://${proxyUrl}`;
+    options.httpsAgent = new HttpsProxyAgent(normalizedProxy);
+    options.proxy = false;
   }
 
-  if (!response) {
-    throw lastError || new Error('No se pudo conectar con la API de INDECI');
-  }
-
+  const response = await axios.get(url, options);
   if (response.status < 200 || response.status >= 300) {
     throw new Error(`INDECI API error: ${response.status}`);
   }
@@ -239,6 +250,84 @@ async function fetchIndeciEmergencias() {
   const data = typeof response.data === 'string' ? JSON.parse(response.data) : response.data;
   if (data?.error) {
     throw new Error(`INDECI API error ${data.error.code || ''}: ${data.error.message || JSON.stringify(data.error)}`.trim());
+  }
+
+  return data;
+}
+
+async function fetchJsonWithProxyFallback(url) {
+  let lastError = null;
+  const directTimeout = parseInt(process.env.INDECI_DIRECT_TIMEOUT_MS, 10) || 12000;
+  const proxyTimeout = parseInt(process.env.INDECI_PROXY_TIMEOUT_MS, 10) || 12000;
+  const maxProxyAttempts = parseInt(process.env.INDECI_MAX_PROXY_RETRIES, 10) || 6;
+
+  // 1. Si hay proxy dedicado configurado en .env, usarlo primero
+  if (process.env.INDECI_PROXY) {
+    try {
+      return await requestJson(url, { proxyUrl: process.env.INDECI_PROXY.trim(), timeout: 20000 });
+    } catch (error) {
+      lastError = error;
+      console.warn('INDECI: fallo con INDECI_PROXY:', error.message);
+    }
+  }
+
+  // 2. Intento directo
+  try {
+    return await requestJson(url, { timeout: directTimeout });
+  } catch (error) {
+    lastError = error;
+    console.warn(`INDECI: conexion directa fallida (${error.message}), intentando con proxies...`);
+  }
+
+  // 3. Fallback con proxies de proxy-manager (solo http/https compatibles con HttpsProxyAgent)
+  let cached = getCachedProxies();
+  if (cached.length === 0) {
+    try {
+      cached = await fetchProxiesFromAPI();
+    } catch {
+      cached = [];
+    }
+  }
+
+  const httpProxies = cached.filter((p) => !/^socks/i.test(p));
+  const used = new Set();
+
+  for (let i = 0; i < Math.min(maxProxyAttempts, httpProxies.length); i++) {
+    let proxy = null;
+    for (let tries = 0; tries < 10 && !proxy; tries++) {
+      const candidate = httpProxies[Math.floor(Math.random() * httpProxies.length)] || getRandomProxy();
+      if (candidate && !/^socks/i.test(candidate) && !used.has(candidate)) {
+        proxy = candidate;
+        used.add(candidate);
+      }
+    }
+    if (!proxy) break;
+
+    try {
+      const data = await requestJson(url, { proxyUrl: proxy, timeout: proxyTimeout, noCompress: true });
+      console.log(`INDECI: datos obtenidos via proxy (${proxy})`);
+      return data;
+    } catch (error) {
+      lastError = error;
+    }
+  }
+
+  throw lastError || new Error('No se pudo conectar con la API de INDECI');
+}
+
+async function fetchIndeciEmergencias() {
+  const primaryUrl = resolveIndeciUrl();
+  let data;
+
+  try {
+    data = await fetchJsonWithProxyFallback(primaryUrl);
+  } catch (primaryError) {
+    if (primaryUrl !== FALLBACK_INDECI_24H_URL) {
+      console.warn(`INDECI: fallo endpoint principal (${primaryError.message}), probando endpoint 24h...`);
+      data = await fetchJsonWithProxyFallback(FALLBACK_INDECI_24H_URL);
+    } else {
+      throw primaryError;
+    }
   }
 
   const features = Array.isArray(data?.features) ? data.features : [];

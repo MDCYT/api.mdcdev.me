@@ -72,9 +72,9 @@ async function fetchProxiesFromAPI() {
       throw new Error('No proxies disponibles en la API');
     }
 
-    // Filtrar proxies vivos y con buen tiempo de respuesta
+    // Filtrar proxies HTTP/HTTPS vivos (compatibles con HttpsProxyAgent) y con buen tiempo de respuesta
     const validProxies = data.proxies
-      .filter(p => p.alive && p.timeout < 5000) // Menos de 5 segundos
+      .filter(p => p.alive && p.timeout < 5000 && (!p.protocol || p.protocol === 'http' || p.protocol === 'https'))
       .map(p => p.proxy)
       .slice(0, 100); // Limitar a 100 proxies
 

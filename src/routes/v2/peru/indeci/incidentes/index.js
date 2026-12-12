@@ -10,6 +10,7 @@ const {
   getIndeciLastUpdateStatus,
 } = require(require('path').join(global.__basedir, 'utils', 'indeci-db'));
 const { fetchIndeciEmergencias } = require(require('path').join(global.__basedir, 'utils', 'indeci-client'));
+const { startPeriodicProxyUpdate } = require(require('path').join(global.__basedir, 'utils', 'proxy-manager'));
 
 let isUpdating = false;
 let lastUpdateTime = null;
@@ -64,6 +65,7 @@ function startPeriodicUpdate() {
 }
 
 if (!global.indeciUpdateStarted) {
+  startPeriodicProxyUpdate();
   startPeriodicUpdate();
   global.indeciUpdateStarted = true;
   
