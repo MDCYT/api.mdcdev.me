@@ -59,6 +59,20 @@ function uniqueLocationParts(...parts) {
   return out;
 }
 
+function stripHtml(text) {
+  if (!text) return '';
+  return String(text)
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function normalizeRow(row) {
   if (!row) return row;
 
@@ -74,17 +88,19 @@ function normalizeRow(row) {
   const props = parsedRaw && typeof parsedRaw === 'object' ? parsedRaw.properties : null;
   const rawDanger = props?.['Tipo de peligro'] || parsedRaw?.attributes?.FENOMENO || null;
   const fenomeno = rawDanger ? String(rawDanger).replace(/^\d+\s+/, '').trim() : (row.event_type ?? row.type ?? null);
+  const hechos = stripHtml(props?.Hechos) || parsedRaw?.attributes?.DESCRIPCION || row.description || fenomeno;
   const locationParts = uniqueLocationParts(row.district, row.province, row.department ?? row.region);
 
   // Asegurar compatibilidad de raw.attributes si vino de COEN GeoJSON
-  if (parsedRaw && typeof parsedRaw === 'object' && props && !parsedRaw.attributes) {
+  if (parsedRaw && typeof parsedRaw === 'object' && props) {
     parsedRaw = {
       ...parsedRaw,
       attributes: {
+        ...(parsedRaw.attributes || {}),
         IDE_SINPAD: row.sinpad_id ?? row.sinpad_code ?? null,
         OBJECTID: props.id ?? null,
         FENOMENO: fenomeno,
-        DESCRIPCION: row.description ?? fenomeno,
+        DESCRIPCION: hechos,
         DISTRITO: row.district ?? '',
         PROVINCIA: row.province ?? '',
         DEPARTAMENTO: row.department ?? row.region ?? '',
@@ -99,6 +115,10 @@ function normalizeRow(row) {
     sinpad_code: row.sinpad_code ?? row.sinpad_id ?? null,
     type: row.type ?? row.event_type ?? null,
     fenomeno,
+    // Mantener description con el nombre corto del fenomeno (como en la API original de ArcGIS)
+    // y exponer el detalle narrativo en `hechos` y `raw.attributes.DESCRIPCION`
+    description: fenomeno || row.description || null,
+    hechos,
     region: row.region ?? row.department ?? null,
     location: row.location ?? (locationParts.length > 0 ? locationParts.join(', ') : null),
     ...(props?.document ? { document: props.document } : {}),
