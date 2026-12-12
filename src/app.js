@@ -115,7 +115,8 @@ function createApp() {
     return app;
 }
 
-if (require.main === module) {
+// ts-node --esm (Pterodactyl) carga el archivo sin require.main.
+if (require.main === module || !require.main) {
     require('./server').start(createApp());
 }
 
