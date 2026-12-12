@@ -42,7 +42,6 @@
     "json-xml-parse": "^1.3.0",
     "morgan": "^1.12.1",
     "mysql2": "^3.26.1",
-    "playwright-core": "^1.65.2",
     "rate-limit-redis": "^6.0.2",
     "redis": "^4.7.1"
   },

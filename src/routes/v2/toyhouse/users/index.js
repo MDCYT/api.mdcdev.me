@@ -1,7 +1,9 @@
 const { Router } = require("express");
 const router = Router();
-const { firefox, devices } = require("playwright-core");
+const axios = require("axios");
+const cheerio = require("cheerio");
 
+const config = require("../../../../config");
 const { Cache } = require('../../../../utils/cache');
 const RateLimit = require('../../../../utils/rate-limit');
 const { statusCodeHandler } = require('../../../../utils/status-code-handler');
@@ -10,6 +12,84 @@ const { responseHandler } = require('../../../../utils/utils');
 const userCache = new Cache("toyhouse-users", 0, 60 * 60 * 24 * 1.5);
 
 const limit = RateLimit(15, 50, 'v2-toyhouse-users');
+
+const TOYHOUSE_BASE = "https://toyhou.se";
+
+// innerText-like text extraction: block elements and <br> become newlines
+const innerText = ($, el) => {
+    const $clone = $(el).clone();
+    $clone.find("br").replaceWith("\n");
+    $clone.find("p, div, li, h1, h2, h3, h4, h5, h6, tr, blockquote").after("\n");
+    return $clone.text()
+        .split("\n")
+        .map((line) => line.replace(/[ \t]+/g, " ").trim())
+        .join("\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+};
+
+const parseTime = (timeElement) => {
+    let timeString = (timeElement.attr("data-original-title") || timeElement.attr("title") || "").trim();
+    if (timeString && !/[-+]\d{2}:\d{2}$/.test(timeString)) {
+        timeString = `${timeString}-08:00`;
+    }
+    const time = timeString ? new Date(timeString) : new Date();
+    return time;
+};
+
+const parseComment = ($, element) => {
+    const $el = $(element);
+    const contentElement = $el.find(".user-content").first();
+    const content = contentElement.length
+        ? innerText($, contentElement)
+        : "Deleted content";
+
+    const userBadge = $el.find(".forum-post-user-badge a").first();
+    const user = userBadge.length ? userBadge.text().trim() : null;
+    const avatar = $el.find(".forum-post-avatar img").first().attr("src") || null;
+
+    const permalink = $el.find(".forum-post-permalink").first().attr("href");
+    const url = permalink ? new URL(permalink, TOYHOUSE_BASE).href : undefined;
+    const time = parseTime($el.find(".forum-post-time > abbr").first());
+
+    // Las respuestas viven en el siguiente hermano .comment-replies
+    const $next = $el.next();
+    const replies = $next.length && $next.hasClass("comment-replies")
+        ? $next.find(".comment.forum-post").toArray().map((reply) => parseComment($, reply))
+        : [];
+
+    return {
+        user,
+        avatarUrl: avatar,
+        url,
+        content: content.trim(),
+        createdAt: time.toISOString(),
+        createdAtTimestamp: time.getTime(),
+        replies,
+    };
+};
+
+const parseBulletin = ($) => {
+    const wrapper = $(".bulletin-wrapper").first();
+    if (!wrapper.length) return null;
+    try {
+        const titleEl = wrapper.find(".bulletin-title a").first();
+        const postEl = wrapper.find(".bulletin-post").first();
+        const time = parseTime(wrapper.find(".bulletin-time > abbr").first());
+        return {
+            title: titleEl.text().trim(),
+            url: titleEl.attr("href") ? new URL(titleEl.attr("href"), TOYHOUSE_BASE).href : undefined,
+            content: postEl.length ? innerText($, postEl) : null,
+            contentHTML: postEl.length ? postEl.html() : null,
+            avatarUrl: wrapper.find(".bulletin-header-avatar img").first().attr("src"),
+            user: wrapper.find(".bulletin-user-badge a").first().text().trim(),
+            createdAt: time.toISOString(),
+            createdAtTimestamp: time.getTime(),
+        };
+    } catch {
+        return null;
+    }
+};
 
 router.get("/:username", limit, async (req, res) => {
   let { username } = req.params;
@@ -21,176 +101,85 @@ router.get("/:username", limit, async (req, res) => {
     return responseHandler(req.headers.accept, res, data, "user");
   }
 
-  if (!process.env.BROWSER_PLAYWRIGHT_ENDPOINT || !process.env.TOYHOUSE_COOKIES) {
+  if (!process.env.TOYHOUSE_COOKIES) {
     return statusCodeHandler({ statusCode: 503 }, res);
   }
 
-  let browser;
-  let context;
+  let response;
   try {
-  // Launch broser headless
-  browser = await firefox.connect(
-    process.env.BROWSER_PLAYWRIGHT_ENDPOINT,
-    { timeout: 15000 }
-  );
-  context = await browser.newContext(devices["Desktop Firefox HiDPI"]);
-  // Add cookies from process.env.TOYHOUSE_COOKIES
-  const cookies = process.env.TOYHOUSE_COOKIES.split("=");
-  await context.addCookies([
-    {
-      name: cookies[0],
-      value: cookies[1],
-      domain: "toyhou.se",
-      path: "/",
-    },
-  ]);
+    response = await axios.get(`${TOYHOUSE_BASE}/${encodeURIComponent(username)}`, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0',
+        Accept: 'text/html,application/xhtml+xml',
+        'Accept-Language': 'en-US,en;q=0.9',
+        Cookie: process.env.TOYHOUSE_COOKIES,
+      },
+      timeout: config.httpTimeoutMs,
+      validateStatus: () => true,
+      responseType: 'text',
+    });
+  } catch (error) {
+    console.warn('Toyhouse: error de red para', username, '-', error.code || error.message);
+    return statusCodeHandler({ statusCode: 502 }, res);
+  }
 
-  const page = await context.newPage();
+  if (response.status === 404) {
+    return statusCodeHandler({ statusCode: 404 }, res);
+  }
 
-  // Go to the page
-  await page.goto(`https://toyhou.se/${username}`);
+  if (response.status !== 200) {
+    console.warn('Toyhouse: estado inesperado', response.status, 'para', username);
+    return statusCodeHandler({ statusCode: 502 }, res);
+  }
 
-  // Wait for the page to load
-  await page.waitForSelector(".profile-characters-content");
+  const $ = cheerio.load(response.data);
+  // .user-profile existe en todo perfil, aunque no tenga personajes ni comentarios
+  if ($(".user-profile").length === 0) {
+    console.warn('Toyhouse: HTML sin .user-profile para', username);
+    return statusCodeHandler({ statusCode: 502 }, res);
+  }
 
-  const name = await page.$eval(
-    ".display-user > a > .display-user-username",
-    (el) => el?.innerText || username
-  );
-  const avatarUrl = await page.$eval(
-    ".display-user-avatar",
-    (el) =>
-      el?.src ||
-      `https://f2.toyhou.se/file/f2-toyhou-se/users/${name}?${Date.now()}`
-  );
+  const name = $(".display-user > a > .display-user-username").first().text().trim() || username;
+  const avatarUrl = $(".display-user-avatar").first().attr("src")
+    || `https://f2.toyhou.se/file/f2-toyhou-se/users/${name}?${Date.now()}`;
   const avatarVersion = avatarUrl.split("?")[1];
-  // Profile content is a html element
-  const profileContent = await page
-    .$eval(
-      ".profile-section.profile-content-section.user-content",
-      (el) => el.innerText
-    )
-    .catch(() => null);
-  const profileContentHTML = await page
-    .$eval(
-      ".profile-section.profile-content-section.user-content",
-      (el) => el.innerHTML
-    )
-    .catch(() => null);
 
-  const characters = await page.$$eval(
-    ".gallery-thumb.character-thumb",
-    (elements) => {
-      return elements.map((element) => {
-        const name = element.querySelector(".thumb-character-name a").innerText;
-        const url = element.querySelector(".thumb-image a").href;
-        const id = url.split("/")[3].split(".")[0];
-        const img =
-          element.querySelector(".thumb-image img")?.src ||
-          `https://f2.toyhou.se/file/f2-toyhou-se/characters/${id}?${Date.now()}`;
-        const favorites =
-          Number(
-            element.querySelector(
-              ".thumb-character-stat.favorites span.th-favorite-count"
-            )?.innerText
-          ) || 0;
-        const images =
-          Number(
-            element.querySelector(".thumb-character-stat.images")?.innerText
-          ) || 0;
-        return {
-          name,
-          url,
-          id,
-          imageUrl: img,
-          favoritesCount: favorites,
-          imagesCount: images,
-        };
-      });
-    }
-  );
-  const comments = await page.$$eval(".comment.forum-post", (elements) => {
-    // Función recursiva para procesar comentarios y sus respuestas
-    const processComment = (element) => {
-      const contentElement = element.querySelector(".user-content");
-      const content = contentElement
-        ? contentElement.innerText
-        : "Deleted content";
+  const profileEl = $(".profile-section.profile-content-section.user-content").first();
+  const profileContent = profileEl.length ? innerText($, profileEl) : null;
+  const profileContentHTML = profileEl.length ? profileEl.html() : null;
 
-      // Obtener información del usuario (manejar cuentas eliminadas)
-      let user = null;
-      let avatar = null;
-      const userBadge = element.querySelector(".forum-post-user-badge a");
-      if (userBadge) {
-        user = userBadge.innerText;
-        avatar = element.querySelector(".forum-post-avatar img")?.src;
-      }
-
-      // Procesar fecha
-      const timeElement = element.querySelector(".forum-post-time > abbr");
-      const url = element.querySelector(".forum-post-permalink")?.href;
-      let timeString = timeElement?.getAttribute("data-original-title") || "";
-      if (timeString && !/[-+]\d{2}:\d{2}$/.test(timeString)) {
-        timeString = `${timeString}-08:00`;
-      }
-      const time = timeString ? new Date(timeString) : new Date();
-
-      // Procesar respuestas
-      const repliesContainer = element.nextElementSibling?.classList.contains(
-        "comment-replies"
-      )
-        ? element.nextElementSibling
-        : null;
-
-      const replies = repliesContainer
-        ? Array.from(
-            repliesContainer.querySelectorAll(".comment.forum-post")
-          ).map(processComment)
-        : [];
-
-      return {
-        user,
-        avatarUrl: avatar,
-        url,
-        content: content.trim(),
-        createdAt: time.toISOString(),
-        createdAtTimestamp: time.getTime(),
-        replies,
-      };
+  const characters = $(".gallery-thumb.character-thumb").toArray()
+    .filter((element) => $(element).find(".thumb-image a").first().attr("href"))
+    .map((element) => {
+    const $el = $(element);
+    const name = $el.find(".thumb-character-name a").first().text().replace(/\s+/g, " ").trim();
+    const url = new URL($el.find(".thumb-image a").first().attr("href"), TOYHOUSE_BASE).href;
+    const id = url.split("/")[3].split(".")[0];
+    const img = $el.find(".thumb-image img").first().attr("src")
+        || `https://f2.toyhou.se/file/f2-toyhou-se/characters/${id}?${Date.now()}`;
+    const favorites = Number(
+        $el.find(".thumb-character-stat.favorites span.th-favorite-count").first().text().trim()
+    ) || 0;
+    const images = Number(
+        $el.find(".thumb-character-stat.images").first().text().trim()
+    ) || 0;
+    return {
+      name,
+      url,
+      id,
+      imageUrl: img,
+      favoritesCount: favorites,
+      imagesCount: images,
     };
-
-    return elements.map(processComment);
   });
 
-  const bulletin = await page
-    .$eval(".bulletin-wrapper", (element) => {
-      const title = element.querySelector(".bulletin-title a").innerText;
-      const url = element.querySelector(".bulletin-title a").href;
-      const content = element.querySelector(".bulletin-post").innerText;
-      const contentHTML = element.querySelector(".bulletin-post").innerHTML;
-      const avatar = element.querySelector(".bulletin-header-avatar img").src;
-      const user = element.querySelector(".bulletin-user-badge a").innerText;
-      const timeElement = element.querySelector(".bulletin-time > abbr");
-      let timeString = timeElement.getAttribute("data-original-title");
-      // Asegúrate de que la cadena incluya el offset -08:00 si no está presente
-      if (!/[-+]\d{2}:\d{2}$/.test(timeString)) {
-        timeString = `${timeString}-08:00`;
-      }
-      const time = new Date(timeString);
-      const createdAt = time.toISOString();
-      const createdAtTimestamp = time.getTime();
-      return {
-        title,
-        url,
-        content,
-        contentHTML,
-        avatarUrl: avatar,
-        user,
-        createdAt,
-        createdAtTimestamp,
-      };
-    })
-    .catch(() => null);
+  // Función recursiva para procesar comentarios y sus respuestas
+  const comments = $(".comment.forum-post")
+    .toArray()
+    .filter((element) => $(element).parents(".comment-replies").length === 0)
+    .map((element) => parseComment($, element));
+
+  const bulletin = parseBulletin($);
 
   data = {
     id: username,
@@ -207,10 +196,6 @@ router.get("/:username", limit, async (req, res) => {
   await userCache.set(username, data);
 
   return responseHandler(req.headers.accept, res, data, "user");
-  } finally {
-    if (context) await context.close().catch(() => {});
-    if (browser) await browser.close().catch(() => {});
-  }
 });
 
 module.exports = router;
