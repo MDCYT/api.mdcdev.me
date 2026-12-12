@@ -159,7 +159,6 @@ function buildSpec(lang = 'en') {
 
   for (const item of Object.values(resolved.paths)) {
     for (const operation of Object.values(item)) {
-      delete operation['x-sample'];
       attachExample(operation);
     }
   }
