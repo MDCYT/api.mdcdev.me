@@ -141,13 +141,12 @@ function getOrCreateClient(database) {
     return client;
 }
 
-async function getRedisClient(database, { waitForReadyMs = config.redisCommandTimeoutMs } = {}) {
-    if (!config.redisUrl) {
-        throw new Error('Redis: REDIS_URL no configurada');
-    }
-    const client = getOrCreateClient(database);
-    if (!client.isReady) {
-        await new Promise((resolve, reject) => {
+const readyWaits = new Map();
+
+function waitForReady(client, database, waitForReadyMs) {
+    let pending = readyWaits.get(client);
+    if (!pending) {
+        pending = new Promise((resolve, reject) => {
             const timer = setTimeout(() => {
                 cleanup();
                 reject(new Error(`Redis (DB ${database}): cliente no conectado`));
@@ -160,9 +159,22 @@ async function getRedisClient(database, { waitForReadyMs = config.redisCommandTi
             const cleanup = () => {
                 clearTimeout(timer);
                 client.off('ready', onReady);
+                readyWaits.delete(client);
             };
             client.on('ready', onReady);
         });
+        readyWaits.set(client, pending);
+    }
+    return pending;
+}
+
+async function getRedisClient(database, { waitForReadyMs = config.redisCommandTimeoutMs } = {}) {
+    if (!config.redisUrl) {
+        throw new Error('Redis: REDIS_URL no configurada');
+    }
+    const client = getOrCreateClient(database);
+    if (!client.isReady) {
+        await waitForReady(client, database, waitForReadyMs);
     }
     return client;
 }
