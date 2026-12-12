@@ -115,8 +115,9 @@ function createApp() {
     return app;
 }
 
-// ts-node --esm (Pterodactyl) carga el archivo sin require.main.
-if (require.main === module || !require.main) {
+// No se usa require.main: bajo ts-node --esm (Pterodactyl) apunta al entrypoint
+// de ts-node. Los tests cargan la app con NODE_ENV=test y no deben levantarla.
+if (!config.isTest) {
     require('./server').start(createApp());
 }
 

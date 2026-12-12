@@ -51,10 +51,6 @@ process.on('uncaughtException', (err, origin) => {
     console.error(`Caught exception: ${err}\nException origin: ${origin}`);
 });
 
-if (require.main === module) {
-    start(require('./app').createApp());
-}
-
 module.exports = {
     start,
 };
