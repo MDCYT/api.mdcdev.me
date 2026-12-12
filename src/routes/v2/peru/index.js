@@ -10,6 +10,10 @@ router.get('/', (req, res) => {
       '/igp': 'APIs relacionadas con sismos del IGP',
       '/cameras': 'Lista de cámaras y streams proxy',
       '/inei': 'APIs relacionadas con datos del INEI (delitos, estadísticas)',
+      '/bcrp': 'Tipo de cambio y series del BCRP (/exchange-rate, /series/:code)',
+      '/feriados': 'Feriados nacionales del Perú (no incluye días no laborables ad-hoc)',
+      '/ubigeo': 'Códigos de ubigeo INEI (departamentos, provincias, distritos)',
+      '/senamhi': 'Avisos meteorológicos y pronóstico del SENAMHI',
     },
   });
 });
