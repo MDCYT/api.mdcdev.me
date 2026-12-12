@@ -375,7 +375,7 @@ router.get('/', async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Error en /top-km/monthly:', error);
+    console.error('Error en /top-km/monthly:', error.message);
     return res.status(500).json({
       ok: false,
       error: error.message || 'Error interno',

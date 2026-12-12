@@ -1,21 +1,20 @@
 const { Router } = require('express');
 const router = Router();
-const { join } = require('node:path');
 
-const RateLimit = require(join(__basedir, 'utils', 'rate-limit'));
-const { statusCodeHandler } = require(join(__basedir, 'utils', 'status-code-handler'));
-const { responseHandler } = require(join(__basedir, 'utils', 'utils'));
-const { isRateLimitError } = require(join(__basedir, 'utils', 'twitter', 'client'));
+const RateLimit = require('../../../../utils/rate-limit');
+const { statusCodeHandler } = require('../../../../utils/status-code-handler');
+const { responseHandler } = require('../../../../utils/utils');
+const { isRateLimitError } = require('../../../../utils/twitter/client');
 const {
     getTweet,
     getTweetWithQuoted,
     getTweetRetweeters,
-} = require(join(__basedir, 'utils', 'twitter', 'service'));
+} = require('../../../../utils/twitter/service');
 
-const limit = RateLimit(15, 50);
+const limit = RateLimit(15, 50, 'v2-twitter-tweets');
 
 function handleTwitterError(err, res, fallbackCode = 17001) {
-    console.error('[twitter/tweets]', err);
+    console.error('[twitter/tweets]', err.message);
     if (isRateLimitError(err)) {
         return statusCodeHandler({ statusCode: 10008 }, res);
     }

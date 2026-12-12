@@ -1,7 +1,10 @@
+const { onShutdown } = require('../lifecycle');
+
 let emusksModulePromise = null;
 let clientInstance = null;
 let loginPromise = null;
-let shutdownHookRegistered = false;
+
+onShutdown('twitter-client', closeTwitterClient);
 
 /**
  * Extracts a raw X/Twitter `auth_token` from:
@@ -46,20 +49,6 @@ async function loadEmusks() {
     return emusksModulePromise;
 }
 
-function registerShutdownHooks(Emusks) {
-    if (shutdownHookRegistered) return;
-    shutdownHookRegistered = true;
-
-    const cleanup = () => {
-        if (typeof Emusks?.close === 'function') {
-            Emusks.close().catch(() => {});
-        }
-    };
-
-    process.once('SIGINT', cleanup);
-    process.once('SIGTERM', cleanup);
-}
-
 /**
  * Returns an authenticated singleton Emusks client instance.
  * Deduplicates concurrent login calls and supports optional proxy / guest fallback.
@@ -81,10 +70,9 @@ async function getTwitterClient(options = {}) {
     if (!loginPromise) {
         loginPromise = (async () => {
             const { default: Emusks } = await loadEmusks();
-            registerShutdownHooks(Emusks);
 
             const client = new Emusks();
-            const rawToken = process.env.TWITTER_AUTH_TOKEN || process.env.TWITTER_TOKEN;
+            const rawToken = process.env.TWITTER_AUTH_TOKEN || process.env.TWITTER_TOKEN || process.env.TWITTER_AUTHTOKEN;
             const authToken = extractAuthToken(rawToken);
             const proxy = process.env.TWITTER_PROXY || undefined;
 

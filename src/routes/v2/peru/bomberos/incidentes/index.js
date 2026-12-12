@@ -1,7 +1,6 @@
 const { Router } = require('express');
 const router = Router();
 const { 
-  getIncidentes, 
   getIncidentesMissingGeo,
   getIncidentesByHoursRange,
   getIncidentesByDaysRange,
@@ -9,10 +8,11 @@ const {
   getLastUpdateStatus,
   batchUpsertIncidentes,
   updateIncidenteGeo
-} = require(require('path').join(global.__basedir, 'utils', 'bomberos-db'));
-const { parseBomberos24HorasReal } = require(require('path').join(global.__basedir, 'utils', 'bomberos-scraper'));
-const { startPeriodicProxyUpdate, getProxyStatus } = require(require('path').join(global.__basedir, 'utils', 'proxy-manager'));
-const { isValidCoord, normalizeLocation, geocodeApprox } = require(require('path').join(global.__basedir, 'utils', 'geocode'));
+} = require('../../../../../utils/bomberos-db');
+const { parseBomberos24HorasReal } = require('../../../../../utils/bomberos-scraper');
+const { startPeriodicProxyUpdate, getProxyStatus } = require('../../../../../utils/proxy-manager');
+const { isValidCoord, normalizeLocation, geocodeApprox } = require('../../../../../utils/geocode');
+const { scheduleJob } = require('../../../../../utils/scheduler');
 
 // Variables globales para el estado
 let isUpdating = false;
@@ -68,15 +68,9 @@ async function backfillMissingGeo() {
 }
 
 function startPeriodicBackfill() {
-  backfillMissingGeo().catch(error => {
-    console.warn('Geocoding backfill inicial fallido:', error.message);
-  });
-
-  setInterval(() => {
+  scheduleJob('bomberos-geocode-backfill', async () => {
     if (!isUpdating) {
-      backfillMissingGeo().catch(error => {
-        console.warn('Geocoding backfill fallido:', error.message);
-      });
+      await backfillMissingGeo();
     }
   }, GEOCODE_BACKFILL_INTERVAL);
 }
@@ -124,24 +118,14 @@ async function updateBomberosData() {
  */
 function startPeriodicUpdate() {
   console.log(`Bomberos: actualizaciones cada ${UPDATE_INTERVAL / 60000} minutos`);
-  
-  // Realizar primera actualización inmediatamente
-  updateBomberosData();
-  
-  // Luego periódicamente
-  setInterval(() => {
-    updateBomberosData();
-  }, UPDATE_INTERVAL);
+  scheduleJob('bomberos-update', updateBomberosData, UPDATE_INTERVAL);
 }
 
 // Iniciar las actualizaciones en background cuando se carga el módulo
-if (!global.bomberosUpdateStarted) {
-  console.log('Bomberos: iniciando sistemas...');
-  startPeriodicProxyUpdate();
-  startPeriodicUpdate();
-  startPeriodicBackfill();
-  global.bomberosUpdateStarted = true;
-}
+console.log('Bomberos: iniciando sistemas...');
+startPeriodicProxyUpdate();
+startPeriodicUpdate();
+startPeriodicBackfill();
 
 /**
  * GET /v2/peru/bomberos/incidentes
@@ -202,10 +186,10 @@ router.get('/', async (req, res) => {
     
     res.json(response);
   } catch (error) {
-    console.error('Error al obtener incidentes:', error);
+    console.error('Error al obtener incidentes:', error.message);
     res.status(500).json({
       success: false,
-      error: error.message,
+      error: 'Error interno del servidor',
       timestamp: new Date().toISOString(),
     });
   }
@@ -241,10 +225,10 @@ router.get('/distrito/:distrito', async (req, res) => {
     
     res.json(response);
   } catch (error) {
-    console.error('Error al obtener incidentes por distrito:', error);
+    console.error('Error al obtener incidentes por distrito:', error.message);
     res.status(500).json({
       success: false,
-      error: error.message,
+      error: 'Error interno del servidor',
       timestamp: new Date().toISOString(),
     });
   }
@@ -287,10 +271,10 @@ router.get('/status', async (req, res) => {
     
     res.json(response);
   } catch (error) {
-    console.error('Error al obtener estado:', error);
+    console.error('Error al obtener estado:', error.message);
     res.status(500).json({
       success: false,
-      error: error.message,
+      error: 'Error interno del servidor',
       timestamp: new Date().toISOString(),
     });
   }

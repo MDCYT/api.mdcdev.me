@@ -1,11 +1,6 @@
 const { Router } = require('express');
 const router = Router();
 
-// Subrutas
-const criminalsRoutes = require('./criminals');
-
-router.use('/criminals', criminalsRoutes);
-
 router.get('/', (req, res) => {
   res.json({
     message: 'Módulo INEI - Instituto Nacional de Estadística e Informática',

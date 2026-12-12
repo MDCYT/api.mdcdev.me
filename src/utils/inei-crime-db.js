@@ -12,6 +12,9 @@ const pool = mysql.createPool({
   queueLimit: 0,
   enableKeepAlive: true,
 });
+const { onShutdown } = require('./lifecycle');
+onShutdown('inei-crime-mysql-pool', () => pool.end());
+
 
 function truncate(value, maxLen) {
   if (value === null || value === undefined) return null;

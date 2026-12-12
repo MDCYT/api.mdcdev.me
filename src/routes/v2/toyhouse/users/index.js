@@ -1,21 +1,15 @@
 const { Router } = require("express");
 const router = Router();
-const { join } = require("node:path");
-const { firefox, devices } = require("playwright");
-const fs = require("fs");
+const { firefox, devices } = require("playwright-core");
 
-const { Cache } = require(join(__basedir, "utils", "cache"));
-const RateLimit = require(join(__basedir, "utils", "rate-limit"));
-// const { statusCodeHandler } = require(join(
-//   __basedir,
-//   "utils",
-//   "status-code-handler"
-// ));
-const { responseHandler } = require(join(__basedir, "utils", "utils"));
+const { Cache } = require('../../../../utils/cache');
+const RateLimit = require('../../../../utils/rate-limit');
+const { statusCodeHandler } = require('../../../../utils/status-code-handler');
+const { responseHandler } = require('../../../../utils/utils');
 
 const userCache = new Cache("toyhouse-users", 0, 60 * 60 * 24 * 1.5);
 
-const limit = RateLimit(15, 50);
+const limit = RateLimit(15, 50, 'v2-toyhouse-users');
 
 router.get("/:username", limit, async (req, res) => {
   let { username } = req.params;
@@ -26,11 +20,20 @@ router.get("/:username", limit, async (req, res) => {
   if (data) {
     return responseHandler(req.headers.accept, res, data, "user");
   }
+
+  if (!process.env.BROWSER_PLAYWRIGHT_ENDPOINT || !process.env.TOYHOUSE_COOKIES) {
+    return statusCodeHandler({ statusCode: 503 }, res);
+  }
+
+  let browser;
+  let context;
+  try {
   // Launch broser headless
-  const browser = await firefox.connect(
-    process.env.BROWSER_PLAYWRIGHT_ENDPOINT
+  browser = await firefox.connect(
+    process.env.BROWSER_PLAYWRIGHT_ENDPOINT,
+    { timeout: 15000 }
   );
-  const context = await browser.newContext(devices["Desktop Firefox HiDPI"]);
+  context = await browser.newContext(devices["Desktop Firefox HiDPI"]);
   // Add cookies from process.env.TOYHOUSE_COOKIES
   const cookies = process.env.TOYHOUSE_COOKIES.split("=");
   await context.addCookies([
@@ -49,10 +52,6 @@ router.get("/:username", limit, async (req, res) => {
 
   // Wait for the page to load
   await page.waitForSelector(".profile-characters-content");
-
-  // Make a file of the content of the page
-  const content = await page.content();
-  fs.writeFileSync("page.html", content);
 
   const name = await page.$eval(
     ".display-user > a > .display-user-username",
@@ -206,9 +205,12 @@ router.get("/:username", limit, async (req, res) => {
   };
 
   await userCache.set(username, data);
-  await browser.close();
 
   return responseHandler(req.headers.accept, res, data, "user");
+  } finally {
+    if (context) await context.close().catch(() => {});
+    if (browser) await browser.close().catch(() => {});
+  }
 });
 
 module.exports = router;

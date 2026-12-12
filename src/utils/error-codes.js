@@ -19,6 +19,10 @@ const errorCodes = {
         message: "Method not allowed",
         code: 405
     },
+    413: {
+        message: "Payload too large",
+        code: 413
+    },
     429: {
         message: "Too many requests",
         code: 429

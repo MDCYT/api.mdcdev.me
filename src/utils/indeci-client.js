@@ -257,7 +257,7 @@ async function requestJson(url, { proxyUrl = null, timeout = 12000, noCompress =
 }
 
 async function fetchJsonWithProxyFallback(url) {
-  let lastError = null;
+  let lastError;
   const directTimeout = parseInt(process.env.INDECI_DIRECT_TIMEOUT_MS, 10) || 12000;
   const proxyTimeout = parseInt(process.env.INDECI_PROXY_TIMEOUT_MS, 10) || 12000;
   const maxProxyAttempts = parseInt(process.env.INDECI_MAX_PROXY_RETRIES, 10) || 6;
@@ -267,7 +267,6 @@ async function fetchJsonWithProxyFallback(url) {
     try {
       return await requestJson(url, { proxyUrl: process.env.INDECI_PROXY.trim(), timeout: 20000 });
     } catch (error) {
-      lastError = error;
       console.warn('INDECI: fallo con INDECI_PROXY:', error.message);
     }
   }

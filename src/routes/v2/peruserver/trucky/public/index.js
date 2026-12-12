@@ -1272,7 +1272,7 @@ router.get('/users/ranking', async (req, res) => {
     res.set('Cache-Control', 'public, s-maxage=180, stale-while-revalidate=60');
     return res.json(payload);
   } catch (error) {
-    console.error('Error en /users/ranking:', error);
+    console.error('Error en /users/ranking:', error.message);
     return res.status(500).json({
       ok: false,
       error: error.message || 'Error interno',
@@ -1317,7 +1317,7 @@ router.get('/users/top', async (req, res) => {
     res.set('Cache-Control', 'public, s-maxage=180, stale-while-revalidate=60');
     return res.json(payload);
   } catch (error) {
-    console.error('Error en /users/top:', error);
+    console.error('Error en /users/top:', error.message);
     return res.status(500).json({
       ok: false,
       error: error.message || 'Error interno',

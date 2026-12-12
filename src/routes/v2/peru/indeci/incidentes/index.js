@@ -8,9 +8,11 @@ const {
   getIndeciByDaysRange,
   getIndeciByDistrito,
   getIndeciLastUpdateStatus,
-} = require(require('path').join(global.__basedir, 'utils', 'indeci-db'));
-const { fetchIndeciEmergencias } = require(require('path').join(global.__basedir, 'utils', 'indeci-client'));
-const { startPeriodicProxyUpdate } = require(require('path').join(global.__basedir, 'utils', 'proxy-manager'));
+} = require('../../../../../utils/indeci-db');
+const { fetchIndeciEmergencias } = require('../../../../../utils/indeci-client');
+const { startPeriodicProxyUpdate } = require('../../../../../utils/proxy-manager');
+const { scheduleJob, scheduleOnce } = require('../../../../../utils/scheduler');
+const requireApiKey = require('../../../../../middleware/require-api-key');
 
 let isUpdating = false;
 let lastUpdateTime = null;
@@ -58,28 +60,22 @@ async function updateIndeciData() {
 
 function startPeriodicUpdate() {
   console.log(`INDECI: actualizaciones cada ${UPDATE_INTERVAL / 60000} minutos`);
-  updateIndeciData();
-  setInterval(() => {
-    updateIndeciData();
-  }, UPDATE_INTERVAL);
+  scheduleJob('indeci-update', updateIndeciData, UPDATE_INTERVAL);
 }
 
-if (!global.indeciUpdateStarted) {
-  startPeriodicProxyUpdate();
-  startPeriodicUpdate();
-  global.indeciUpdateStarted = true;
-  
-  // Desduplicar al arrancar para limpiar registros viejos duplicados
-  setTimeout(async () => {
-    try {
-      console.log('INDECI: ejecutando desduplicacion de inicio...');
-      const duplicatesRemoved = await deduplicateIndeciRecords();
-      console.log(`INDECI: desduplicacion inicial completada (${duplicatesRemoved} duplicados eliminados)`);
-    } catch (error) {
-      console.error('INDECI: error en desduplicacion inicial:', error.message);
-    }
-  }, 5000);
-}
+startPeriodicProxyUpdate();
+startPeriodicUpdate();
+
+// Desduplicar al arrancar para limpiar registros viejos duplicados
+scheduleOnce('indeci-startup-dedupe', async () => {
+  try {
+    console.log('INDECI: ejecutando desduplicacion de inicio...');
+    const duplicatesRemoved = await deduplicateIndeciRecords();
+    console.log(`INDECI: desduplicacion inicial completada (${duplicatesRemoved} duplicados eliminados)`);
+  } catch (error) {
+    console.error('INDECI: error en desduplicacion inicial:', error.message);
+  }
+}, 5000);
 
 /**
  * GET /v2/peru/indeci/incidentes
@@ -133,10 +129,10 @@ router.get('/', async (req, res) => {
       timestamp: new Date().toISOString(),
     });
   } catch (error) {
-    console.error('INDECI: error al obtener incidentes:', error);
+    console.error('INDECI: error al obtener incidentes:', error.message);
     res.status(500).json({
       success: false,
-      error: error.message,
+      error: 'Error interno del servidor',
       timestamp: new Date().toISOString(),
     });
   }
@@ -164,10 +160,10 @@ router.get('/distrito/:distrito', async (req, res) => {
       timestamp: new Date().toISOString(),
     });
   } catch (error) {
-    console.error('INDECI: error al obtener incidentes por distrito:', error);
+    console.error('INDECI: error al obtener incidentes por distrito:', error.message);
     res.status(500).json({
       success: false,
-      error: error.message,
+      error: 'Error interno del servidor',
       timestamp: new Date().toISOString(),
     });
   }
@@ -201,10 +197,10 @@ router.get('/status', async (req, res) => {
       timestamp: new Date().toISOString(),
     });
   } catch (error) {
-    console.error('INDECI: error al obtener estado:', error);
+    console.error('INDECI: error al obtener estado:', error.message);
     res.status(500).json({
       success: false,
-      error: error.message,
+      error: 'Error interno del servidor',
       timestamp: new Date().toISOString(),
     });
   }
@@ -214,7 +210,7 @@ router.get('/status', async (req, res) => {
  * POST /v2/peru/indeci/incidentes/deduplicate
  * Ejecuta desduplicacion manual de registros
  */
-router.post('/deduplicate', async (req, res) => {
+router.post('/deduplicate', requireApiKey, async (req, res) => {
   try {
     console.log('INDECI: iniciando desduplicacion manual...');
     
@@ -229,10 +225,10 @@ router.post('/deduplicate', async (req, res) => {
       timestamp: new Date().toISOString(),
     });
   } catch (error) {
-    console.error('INDECI: error en desduplicacion manual:', error);
+    console.error('INDECI: error en desduplicacion manual:', error.message);
     res.status(500).json({
       success: false,
-      error: error.message,
+      error: 'Error interno del servidor',
       timestamp: new Date().toISOString(),
     });
   }

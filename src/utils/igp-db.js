@@ -12,6 +12,9 @@ const pool = mysql.createPool({
   queueLimit: 0,
   enableKeepAlive: true,
 });
+const { onShutdown } = require('./lifecycle');
+onShutdown('igp-mysql-pool', () => pool.end());
+
 
 /**
  * Combina una fecha y una hora (que pueden estar separadas) en un datetime completo

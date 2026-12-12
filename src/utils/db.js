@@ -1,235 +1,306 @@
 const { createClient } = require('redis');
+const config = require('../config');
+const { onShutdown } = require('./lifecycle');
 
 // Almacenar clientes por número de base de datos
-const clientCache = {};
-const memoryStore = {};
+const clientCache = new Map();
+let memoryFallbackLogged = false;
+const warnTimestamps = new Map();
 
-// Clase para almacenar datos en RAM como fallback
-class MemoryStore {
-    constructor(prefix = "") {
-        this.prefix = prefix;
-        this.data = {};
-        this.expiry = {};
-    }
-
-    async set(key, value) {
-        const fullKey = `${this.prefix}-${key}`;
-        this.data[fullKey] = value;
-        // Limpiar expiración anterior si existe
-        if (this.expiry[fullKey]) {
-            clearTimeout(this.expiry[fullKey]);
-        }
-    }
-
-    async get(key) {
-        const fullKey = `${this.prefix}-${key}`;
-        return this.data[fullKey] || null;
-    }
-
-    async del(key) {
-        const fullKey = `${this.prefix}-${key}`;
-        delete this.data[fullKey];
-        if (this.expiry[fullKey]) {
-            clearTimeout(this.expiry[fullKey]);
-            delete this.expiry[fullKey];
-        }
-    }
-
-    async exists(key) {
-        const fullKey = `${this.prefix}-${key}`;
-        return fullKey in this.data ? 1 : 0;
-    }
-
-    async keys() {
-        return Object.keys(this.data);
-    }
-
-    async flushDb() {
-        Object.keys(this.expiry).forEach(key => clearTimeout(this.expiry[key]));
-        this.data = {};
-        this.expiry = {};
-    }
-
-    async quit() {
-        await this.flushDb();
-    }
-
-    async expire(key, seconds) {
-        const fullKey = `${this.prefix}-${key}`;
-        if (this.expiry[fullKey]) {
-            clearTimeout(this.expiry[fullKey]);
-        }
-        this.expiry[fullKey] = setTimeout(() => {
-            delete this.data[fullKey];
-            delete this.expiry[fullKey];
-        }, seconds * 1000);
-    }
-
-    async sendCommand(args) {
-        throw new Error('sendCommand no está disponible en MemoryStore');
+function logMemoryFallbackOnce() {
+    if (!memoryFallbackLogged) {
+        memoryFallbackLogged = true;
+        console.info('Redis: REDIS_URL no configurada, usando almacenamiento en memoria');
     }
 }
 
+function throttledWarn(key, message, ...args) {
+    const now = Date.now();
+    const last = warnTimestamps.get(key) || 0;
+    if (now - last > 60000) {
+        warnTimestamps.set(key, now);
+        console.warn(message, ...args);
+    }
+}
+
+function withTimeout(promise, ms) {
+    let timeoutId;
+    const timeout = new Promise((resolve, reject) => {
+        timeoutId = setTimeout(() => reject(new Error(`Redis: comando agotó el tiempo de espera (${ms}ms)`)), ms);
+        if (typeof timeoutId.unref === 'function') timeoutId.unref();
+    });
+    return Promise.race([promise, timeout]).finally(() => clearTimeout(timeoutId));
+}
+
+// Almacén en RAM con expiración real de TTL
+class MemoryStore {
+    constructor() {
+        this.data = new Map();
+    }
+
+    _fullKey(prefix, key) {
+        return `${prefix}-${key}`;
+    }
+
+    _isExpired(entry) {
+        return entry.expiresAt !== null && entry.expiresAt <= Date.now();
+    }
+
+    _getEntry(fullKey) {
+        const entry = this.data.get(fullKey);
+        if (!entry) return null;
+        if (this._isExpired(entry)) {
+            this.data.delete(fullKey);
+            return null;
+        }
+        return entry;
+    }
+
+    async set(fullKey, value, ttlSeconds = null) {
+        const expiresAt = Number.isFinite(ttlSeconds) && ttlSeconds > 0
+            ? Date.now() + ttlSeconds * 1000
+            : null;
+        this.data.set(fullKey, { value, expiresAt });
+    }
+
+    async get(fullKey) {
+        const entry = this._getEntry(fullKey);
+        return entry ? entry.value : null;
+    }
+
+    async del(fullKey) {
+        this.data.delete(fullKey);
+    }
+
+    async exists(fullKey) {
+        return this._getEntry(fullKey) ? 1 : 0;
+    }
+
+    async keys() {
+        const result = [];
+        for (const key of this.data.keys()) {
+            if (this._getEntry(key)) result.push(key);
+        }
+        return result;
+    }
+
+    async flushDb() {
+        this.data.clear();
+    }
+
+    async expire(fullKey, seconds) {
+        const entry = this._getEntry(fullKey);
+        if (entry && Number.isFinite(seconds) && seconds > 0) {
+            entry.expiresAt = Date.now() + seconds * 1000;
+        }
+    }
+}
+
+const memoryStore = new MemoryStore();
+
+function buildRedisUrl(database) {
+    const url = new URL(config.redisUrl);
+    url.pathname = `/${database}`;
+    return url.toString();
+}
+
+function getOrCreateClient(database) {
+    let client = clientCache.get(database);
+    if (client) return client;
+
+    let errorLogged = false;
+    client = createClient({
+        url: buildRedisUrl(database),
+        disableOfflineQueue: true,
+        pingInterval: 30000,
+        socket: {
+            connectTimeout: 5000,
+            reconnectStrategy: (retries) => {
+                errorLogged = false;
+                return Math.min(retries * 500, 30000);
+            },
+        },
+    });
+
+    client.on('error', (error) => {
+        if (!errorLogged) {
+            errorLogged = true;
+            throttledWarn(`redis-conn-${database}`, `Redis (DB ${database}): error de conexión:`, error.message);
+        }
+    });
+
+    client.on('ready', () => {
+        errorLogged = false;
+    });
+
+    client.connect().catch(() => {
+        // El cliente sigue reintentando en segundo plano
+    });
+
+    clientCache.set(database, client);
+    return client;
+}
+
+async function getRedisClient(database, { waitForReadyMs = config.redisCommandTimeoutMs } = {}) {
+    if (!config.redisUrl) {
+        throw new Error('Redis: REDIS_URL no configurada');
+    }
+    const client = getOrCreateClient(database);
+    if (!client.isReady) {
+        await new Promise((resolve, reject) => {
+            const timer = setTimeout(() => {
+                cleanup();
+                reject(new Error(`Redis (DB ${database}): cliente no conectado`));
+            }, waitForReadyMs);
+            if (typeof timer.unref === 'function') timer.unref();
+            const onReady = () => {
+                cleanup();
+                resolve();
+            };
+            const cleanup = () => {
+                clearTimeout(timer);
+                client.off('ready', onReady);
+            };
+            client.on('ready', onReady);
+        });
+    }
+    return client;
+}
+
+async function quitAllClients() {
+    for (const client of clientCache.values()) {
+        try {
+            if (client.isOpen) {
+                const quitting = client.quit();
+                quitting.catch(() => {});
+                await Promise.race([
+                    quitting,
+                    new Promise((resolve) => setTimeout(resolve, 1000)),
+                ]);
+            }
+        } catch {
+            // ignorado
+        }
+        try {
+            await Promise.resolve(client.disconnect()).catch(() => {});
+        } catch {
+            // ignorado
+        }
+    }
+    clientCache.clear();
+}
+
+onShutdown('redis-clients', quitAllClients);
+
 class DB {
     constructor(database, prefix = "") {
-        // Reutilizar cliente existente si ya está conectado a esta base de datos
-        if (!clientCache[database]) {
-            const client = createClient({
-                url: process.env.REDIS_URL + "/" + database,
-                socket: {
-                    reconnectStrategy: (retries) => {
-                        if (retries > 3) {
-                            console.warn(`Redis: reconexion fallida tras ${retries} intentos, usando memoria RAM como fallback.`);
-                            return false;
-                        }
-                        return Math.min(retries * 50, 500);
-                    }
-                }
-            });
-
-            let isRedisConnected = false;
-
-            client.on('error', (error) => {
-                if (!isRedisConnected) {
-                    console.error(`Redis (DB ${database}): error de conexion:`, error.message);
-                }
-            });
-
-            client.on('connect', () => {
-                isRedisConnected = true;
-                console.log(`Redis (DB ${database}): conectado`);
-            });
-
-            client.on('reconnecting', () => {
-                console.warn(`Redis (DB ${database}): intentando reconectar...`);
-            });
-
-            // Conectar el cliente solo una vez con timeout
-            client.connect()
-                .then(() => {
-                    isRedisConnected = true;
-                    console.log(`Redis (DB ${database}): conexion establecida`);
-                })
-                .catch((err) => {
-                    console.warn(`Redis (DB ${database}): no se pudo conectar, usando memoria RAM temporalmente.`);
-                    console.warn(`Redis: la memoria RAM no persiste, asegurate de que Redis este disponible.`);
-                    isRedisConnected = false;
-                    // Crear un MemoryStore como fallback
-                    clientCache[database] = new MemoryStore("");
-                    return;
-                });
-
-            clientCache[database] = client;
-        }
-
-        this.client = clientCache[database];
+        this.database = database;
         this.prefix = prefix;
     }
 
-    async set(key, value) {
+    _key(key) {
+        return `${this.prefix}-${key}`;
+    }
+
+    async _execute(operation, memoryFallback) {
+        if (!config.redisUrl) {
+            logMemoryFallbackOnce();
+            return memoryFallback();
+        }
         try {
-            await this.client.set(`${this.prefix}-${key}`, JSON.stringify(value));
-        } catch (err) {
-            console.warn(`Redis: error al guardar, usando memoria RAM:`, err.message);
-            // Fallback a MemoryStore si Redis falla
-            if (!(this.client instanceof MemoryStore)) {
-                this.client = new MemoryStore(this.prefix);
-            }
-            await this.client.set(key, JSON.stringify(value));
+            const client = getOrCreateClient(this.database);
+            return await withTimeout(operation(client), config.redisCommandTimeoutMs);
+        } catch (error) {
+            throttledWarn(`redis-op-${this.database}`, `Redis (DB ${this.database}): error en operación, usando memoria:`, error.message);
+            return memoryFallback();
         }
     }
 
+    async set(key, value) {
+        const fullKey = this._key(key);
+        const serialized = JSON.stringify(value);
+        return this._execute(
+            (client) => client.set(fullKey, serialized),
+            () => memoryStore.set(fullKey, serialized)
+        );
+    }
+
+    async setEx(key, seconds, value) {
+        const fullKey = this._key(key);
+        const serialized = JSON.stringify(value);
+        return this._execute(
+            (client) => client.set(fullKey, serialized, { EX: seconds }),
+            () => memoryStore.set(fullKey, serialized, seconds)
+        );
+    }
+
     async get(key) {
+        const fullKey = this._key(key);
+        const raw = await this._execute(
+            (client) => client.get(fullKey),
+            () => memoryStore.get(fullKey)
+        );
+        if (raw === null || raw === undefined) return null;
         try {
-            return JSON.parse(await this.client.get(`${this.prefix}-${key}`));
-        } catch (err) {
-            console.warn(`Redis: error al leer, usando memoria RAM:`, err.message);
-            if (!(this.client instanceof MemoryStore)) {
-                this.client = new MemoryStore(this.prefix);
-            }
-            const data = await this.client.get(key);
-            return data ? JSON.parse(data) : null;
+            return JSON.parse(raw);
+        } catch {
+            return null;
         }
     }
 
     async delete(key) {
-        try {
-            await this.client.del(`${this.prefix}-${key}`);
-        } catch (err) {
-            console.warn(`Redis: error al eliminar:`, err.message);
-            if (!(this.client instanceof MemoryStore)) {
-                this.client = new MemoryStore(this.prefix);
-            }
-            await this.client.del(key);
-        }
+        const fullKey = this._key(key);
+        return this._execute(
+            (client) => client.del(fullKey),
+            () => memoryStore.del(fullKey)
+        );
     }
 
     async exists(key) {
-        try {
-            return await this.client.exists(`${this.prefix}-${key}`);
-        } catch (err) {
-            console.warn(`Redis: error al verificar existencia:`, err.message);
-            if (!(this.client instanceof MemoryStore)) {
-                this.client = new MemoryStore(this.prefix);
-            }
-            return await this.client.exists(key);
-        }
+        const fullKey = this._key(key);
+        return this._execute(
+            (client) => client.exists(fullKey),
+            () => memoryStore.exists(fullKey)
+        );
     }
 
     async keys() {
-        try {
-            return await this.client.keys('*');
-        } catch (err) {
-            console.warn(`Redis: error al obtener keys:`, err.message);
-            if (!(this.client instanceof MemoryStore)) {
-                this.client = new MemoryStore(this.prefix);
-            }
-            return await this.client.keys();
-        }
+        return this._execute(
+            (client) => client.keys('*'),
+            () => memoryStore.keys()
+        );
     }
 
     async flush() {
-        try {
-            await this.client.flushDb();
-        } catch (err) {
-            console.warn(`Redis: error al limpiar:`, err.message);
-            if (!(this.client instanceof MemoryStore)) {
-                this.client = new MemoryStore(this.prefix);
-            }
-            await this.client.flushDb();
-        }
+        return this._execute(
+            (client) => client.flushDb(),
+            () => memoryStore.flushDb()
+        );
     }
 
     async close() {
-        try {
-            await this.client.quit();
-        } catch (err) {
-            console.warn(`Redis: error al cerrar conexion:`, err.message);
-        }
+        // Los clientes compartidos se cierran mediante los hooks de apagado
     }
 
     async expire(key, seconds) {
-        try {
-            await this.client.expire(`${this.prefix}-${key}`, seconds);
-        } catch (err) {
-            console.warn(`Redis: error al establecer expiracion:`, err.message);
-            if (!(this.client instanceof MemoryStore)) {
-                this.client = new MemoryStore(this.prefix);
-            }
-            await this.client.expire(key, seconds);
-        }
+        const fullKey = this._key(key);
+        return this._execute(
+            (client) => client.expire(fullKey, seconds),
+            () => memoryStore.expire(fullKey, seconds)
+        );
     }
 
     async sendCommand(args) {
-        try {
-            return await this.client.sendCommand(args);
-        } catch (err) {
-            console.warn(`Redis: error al ejecutar comando:`, err.message);
-            throw err;
+        if (!config.redisUrl) {
+            throw new Error('sendCommand no está disponible sin Redis');
         }
+        const client = await getRedisClient(this.database);
+        return withTimeout(client.sendCommand(args), config.redisCommandTimeoutMs);
     }
-}	
+}
 
 module.exports = {
-    DB
+    DB,
+    getRedisClient,
+    quitAllClients,
 };

@@ -1,5 +1,6 @@
 const { Router } = require('express');
 const axios = require('axios');
+const { scheduleJob } = require('../../../../utils/scheduler');
 
 const router = Router();
 
@@ -467,10 +468,8 @@ function isLocalhostUrl(url) {
 }
 
 function getBaseUrl(req) {
-  const forwardedHost = req.headers['x-forwarded-host']?.split(',')[0]?.trim();
-  const host = forwardedHost || req.get('host');
-  const forwardedProto = req.headers['x-forwarded-proto']?.split(',')[0]?.trim();
-  const protocol = forwardedProto || req.protocol || 'http';
+  const host = req.host;
+  const protocol = req.protocol || 'http';
   const reqOrigin = host ? `${protocol}://${host}` : null;
 
   const envBase = process.env.BASE_URL ? process.env.BASE_URL.trim().replace(/\/$/, '') : null;
@@ -523,19 +522,10 @@ async function updateCameraStatuses() {
 }
 
 function startCameraStatusUpdater() {
-  updateCameraStatuses().catch(() => {});
-  const timer = setInterval(() => {
-    updateCameraStatuses().catch(() => {});
-  }, CAMERA_STATUS_INTERVAL_MS);
-  if (typeof timer.unref === 'function') {
-    timer.unref();
-  }
+  scheduleJob('cameras-status', updateCameraStatuses, CAMERA_STATUS_INTERVAL_MS);
 }
 
-if (!global.camerasStatusStarted) {
-  startCameraStatusUpdater();
-  global.camerasStatusStarted = true;
-}
+startCameraStatusUpdater();
 
 router.get('/', (req, res) => {
   const baseUrl = getBaseUrl(req);

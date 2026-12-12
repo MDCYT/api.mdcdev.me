@@ -1,9 +1,9 @@
 const axios = require('axios');
+const { scheduleJob } = require('./scheduler');
 
 let cachedProxies = [];
 let lastProxyUpdate = null;
 let isUpdatingProxies = false;
-let proxyUpdateIntervalId = null;
 
 async function requestJsonWithRetry(url, headers = {}, timeout = 30000, maxAttempts = 3) {
   let lastError;
@@ -126,25 +126,8 @@ function getProxyStatus() {
  * Inicia la actualización periódica de proxies
  */
 function startPeriodicProxyUpdate() {
-  if (proxyUpdateIntervalId) {
-    return;
-  }
-
   const intervalMs = parseInt(process.env.PROXY_UPDATE_INTERVAL) || 3600000; // 1 hora por defecto
-
-  console.log(`Proxies: actualizaciones cada ${intervalMs / 60000} minutos`);
-
-  // Actualizar inmediatamente
-  fetchProxiesFromAPI();
-
-  // Luego periódicamente
-  proxyUpdateIntervalId = setInterval(() => {
-    fetchProxiesFromAPI();
-  }, intervalMs);
-
-  if (typeof proxyUpdateIntervalId.unref === 'function') {
-    proxyUpdateIntervalId.unref();
-  }
+  scheduleJob('proxy-update', fetchProxiesFromAPI, intervalMs);
 }
 
 module.exports = {

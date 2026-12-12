@@ -5,7 +5,6 @@
  */
 
 if (process.env.NODE_ENV !== 'production') require('dotenv').config();
-const fetch = require('node-fetch');
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:4200';
 

@@ -1,16 +1,15 @@
 const { Router } = require("express");
 const router = Router();
-const { join } = require("node:path");
 const axios = require("axios");
 const cheerio = require("cheerio");
 
-const { Cache } = require(join(__basedir, "utils", "cache"));
-const RateLimit = require(join(__basedir, "utils", "rate-limit"));
-const { responseHandler } = require(join(__basedir, "utils", "utils"));
+const { Cache } = require('../../../../utils/cache');
+const RateLimit = require('../../../../utils/rate-limit');
+const { responseHandler } = require('../../../../utils/utils');
 
 const rucCache = new Cache("sunat-ruc", 0, 60 * 60 * 24 * 1.5);
 
-const limit = RateLimit(15, 50);
+const limit = RateLimit(15, 50, 'v2-sunat-ruc');
 
 // Utility function to decode HTML entities and fix encoding
 const decodeHTMLEntities = (text) => {

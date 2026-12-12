@@ -11,6 +11,7 @@ const {
   fetchAllCrimePoints,
   fetchCrimePointsByBounds,
 } = require('../../../../../utils/inei-crime-scraper');
+const { scheduleJob, scheduleOnce } = require('../../../../../utils/scheduler');
 
 const router = Router();
 
@@ -48,21 +49,11 @@ async function syncIneiCrimeData(force = false) {
   }
 }
 
-if (!global.ineiCrimeUpdateStarted) {
-  global.ineiCrimeUpdateStarted = true;
-  console.log(`INEI: actualizaciones cada ${Math.round(UPDATE_INTERVAL / 3600000)} horas`);
+console.log(`INEI: actualizaciones cada ${Math.round(UPDATE_INTERVAL / 3600000)} horas`);
 
-  // Si la tabla esta vacia al arrancar, poblarla en segundo plano
-  syncIneiCrimeData(false);
-
-  const timer = setInterval(() => {
-    syncIneiCrimeData(true);
-  }, UPDATE_INTERVAL);
-
-  if (typeof timer.unref === 'function') {
-    timer.unref();
-  }
-}
+// Si la tabla esta vacia al arrancar, poblarla en segundo plano
+scheduleOnce('inei-crime-initial-sync', () => syncIneiCrimeData(false), 0);
+scheduleJob('inei-crime-sync', () => syncIneiCrimeData(true), UPDATE_INTERVAL, { runImmediately: false });
 
 async function fetchLiveBboxFallback(filters) {
   if (
@@ -197,11 +188,10 @@ router.get('/', async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Error obteniendo puntos de delitos:', error);
+    console.error('Error obteniendo puntos de delitos:', error.message);
     res.status(500).json({
       success: false,
       error: 'Error al obtener puntos de delitos',
-      message: error.message,
     });
   }
 });
@@ -219,11 +209,10 @@ router.get('/stats', async (req, res) => {
       data: stats,
     });
   } catch (error) {
-    console.error('Error obteniendo estadísticas de delitos:', error);
+    console.error('Error obteniendo estadísticas de delitos:', error.message);
     res.status(500).json({
       success: false,
       error: 'Error al obtener estadísticas',
-      message: error.message,
     });
   }
 });
@@ -242,11 +231,10 @@ router.get('/types', async (req, res) => {
       total: types.length,
     });
   } catch (error) {
-    console.error('Error obteniendo tipos de delitos:', error);
+    console.error('Error obteniendo tipos de delitos:', error.message);
     res.status(500).json({
       success: false,
       error: 'Error al obtener tipos de delitos',
-      message: error.message,
     });
   }
 });
@@ -326,11 +314,10 @@ router.get('/heatmap', async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Error obteniendo datos de heatmap:', error);
+    console.error('Error obteniendo datos de heatmap:', error.message);
     res.status(500).json({
       success: false,
       error: 'Error al obtener datos de heatmap',
-      message: error.message,
     });
   }
 });
@@ -375,11 +362,10 @@ router.get('/by-location', async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Error obteniendo delitos por ubicación:', error);
+    console.error('Error obteniendo delitos por ubicación:', error.message);
     res.status(500).json({
       success: false,
       error: 'Error al obtener delitos por ubicación',
-      message: error.message,
     });
   }
 });

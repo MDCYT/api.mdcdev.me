@@ -38,7 +38,6 @@ function betterGithubRepositoriesData(data) {
     delete data.contents_url;
     delete data.contributors_url;
     delete data.deployments_url;
-    delete data.description;
     delete data.downloads_url;
     delete data.events_url;
     delete data.forks_url;

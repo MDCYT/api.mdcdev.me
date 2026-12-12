@@ -1,11 +1,10 @@
 const { Router } = require('express');
 const router = Router();
-const { join } = require('node:path');
 
-const RateLimit = require(join(__basedir, 'utils', 'rate-limit'));
-const { statusCodeHandler } = require(join(__basedir, 'utils', 'status-code-handler'));
-const { responseHandler } = require(join(__basedir, 'utils', 'utils'));
-const { isRateLimitError } = require(join(__basedir, 'utils', 'twitter', 'client'));
+const RateLimit = require('../../../../utils/rate-limit');
+const { statusCodeHandler } = require('../../../../utils/status-code-handler');
+const { responseHandler } = require('../../../../utils/utils');
+const { isRateLimitError } = require('../../../../utils/twitter/client');
 const {
     getTweetWithQuoted,
     getUser,
@@ -16,12 +15,12 @@ const {
     getUserMedia,
     getUserHighlights,
     getUserSubscriptions,
-} = require(join(__basedir, 'utils', 'twitter', 'service'));
+} = require('../../../../utils/twitter/service');
 
-const limit = RateLimit(15, 50);
+const limit = RateLimit(15, 50, 'v2-twitter-users');
 
 function handleTwitterError(err, res, fallbackCode = 15003) {
-    console.error('[twitter/users]', err);
+    console.error('[twitter/users]', err.message);
     if (isRateLimitError(err)) {
         return statusCodeHandler({ statusCode: 10008 }, res);
     }
@@ -38,12 +37,7 @@ const betterTwitterProfileData = async (data) => {
     // Expand pinned tweet if it is a tweet ID string
     if (profile.pinnedTweet && typeof profile.pinnedTweet === 'string') {
         const pinnedTweetId = profile.pinnedTweet;
-        let tweet = null;
-        try {
-            tweet = await getTweetWithQuoted(pinnedTweetId, 3, 0);
-        } catch {
-            tweet = null;
-        }
+        const tweet = await getTweetWithQuoted(pinnedTweetId, 3, 0).catch(() => null);
 
         if (tweet) {
             const cleanedTweet = { ...tweet };
@@ -75,7 +69,7 @@ router.get('/:username', limit, async (req, res) => {
     }
 });
 
-router.get('/:username/avatar:ext?', limit, async (req, res) => {
+router.get('/:username/avatar{:ext}', limit, async (req, res) => {
     const username = req.params.username.toLowerCase();
 
     try {
@@ -97,7 +91,7 @@ router.get('/:username/avatar:ext?', limit, async (req, res) => {
     }
 });
 
-router.get('/:username/banner:ext?', limit, async (req, res) => {
+router.get('/:username/banner{:ext}', limit, async (req, res) => {
     const username = req.params.username.toLowerCase();
 
     try {
