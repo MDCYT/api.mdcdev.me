@@ -1,0 +1,30 @@
+{
+  "centros": [
+    {
+      "address": "ASENT. JUNA PABLO II MZ 90 LT.10",
+      "departamento": "LIMA",
+      "distrito": "LOS OLIVOS",
+      "lines": {
+        "number": "1",
+        "total": null,
+        "type": "MENOR (1)"
+      },
+      "name": "VERITECK E.I.R.L.",
+      "operationStart": {
+        "date": "2026-11-18",
+        "document": "R.D.N° 0663-2026-MTC/17.03"
+      },
+      "phones": [
+        "984984063"
+      ],
+      "provincia": "LIMA",
+      "resolution": {
+        "date": "2026-11-18",
+        "number": "0663-2026-MTC/17.03"
+      },
+      "sanctionUit": null,
+      "schedule": "LU: 08:00-19:00  DO: 08:00-19:00  SA: 08:00-19:00  VI: 08:00-19:00  JU: 08:00-19:00  MI: 08:00-19:00  MA: 08:00-19:00"
+    }
+  ],
+  "total": 1
+}

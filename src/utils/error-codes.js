@@ -168,6 +168,17 @@ const GithubRepositoryErrorCodes = {
     }
 }
 
+const MtcCitvErrorCodes = {
+    19001: {
+        message: "Captcha session not found or expired",
+        code: 400
+    },
+    19002: {
+        message: "Invalid captcha",
+        code: 400
+    }
+}
+
 const customErrorCodes = {
     ...errorCodes,
     ...genericErrorCodes,
@@ -178,7 +189,8 @@ const customErrorCodes = {
     ...TwitterUserErrorCodes,
     ...TwitterTweetErrorCodes,
     ...GithubUserErrorCodes,
-    ...GithubRepositoryErrorCodes
+    ...GithubRepositoryErrorCodes,
+    ...MtcCitvErrorCodes
 }
 
 function getCustomErrorCodes(code) {

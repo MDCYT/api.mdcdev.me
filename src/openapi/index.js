@@ -24,6 +24,7 @@ const pathModules = [
   require('./paths/peru-feriados'),
   require('./paths/peru-ubigeo'),
   require('./paths/peru-senamhi'),
+  require('./paths/peru-mtc'),
   require('./paths/sunat'),
   require('./paths/trucky'),
 ];
@@ -46,6 +47,7 @@ const TAGS = [
   { name: 'Peru – Holidays', 'x-slug': 'peru-holidays', 'x-displayName': L('Peru – Holidays', 'Perú – Feriados'), description: L('National holidays of Peru computed locally.', 'Feriados nacionales de Perú calculados localmente.') },
   { name: 'Peru – Ubigeo', 'x-slug': 'peru-ubigeo', 'x-displayName': L('Peru – Ubigeo', 'Perú – Ubigeo'), description: L('INEI ubigeo codes: departments, provinces and districts of Peru.', 'Códigos de ubigeo INEI: departamentos, provincias y distritos del Perú.') },
   { name: 'Peru – SENAMHI', 'x-slug': 'peru-senamhi', 'x-displayName': L('Peru – SENAMHI', 'Perú – SENAMHI'), description: L('Weather warnings and forecasts from SENAMHI.', 'Avisos meteorológicos y pronósticos del SENAMHI.') },
+  { name: 'Peru – MTC', 'x-slug': 'peru-mtc', 'x-displayName': L('Peru – MTC', 'Perú – MTC'), description: L('Vehicle inspection (CITV) certificates and authorized inspection centers from the Ministerio de Transportes y Comunicaciones (MTC).', 'Certificados de inspección técnica vehicular (CITV) y centros de inspección autorizados del Ministerio de Transportes y Comunicaciones (MTC).') },
   { name: 'SUNAT', 'x-slug': 'sunat', 'x-displayName': L('SUNAT', 'SUNAT'), description: L('RUC (taxpayer registry) lookups against the SUNAT registry.', 'Consultas de RUC (registro de contribuyentes) contra el padrón de SUNAT.') },
   { name: 'PeruServer Trucky', 'x-slug': 'peruserver-trucky', 'x-displayName': L('PeruServer Trucky', 'PeruServer Trucky'), description: L('Trucky job tracking for the PeruServer ETS2 community.', 'Seguimiento de trabajos de Trucky para la comunidad PeruServer de ETS2.') },
 ];
