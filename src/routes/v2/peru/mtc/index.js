@@ -85,11 +85,15 @@ function queryRetryAfterSeconds() {
 }
 
 async function mtcGet(path, extraHeaders = {}) {
-  const response = await axios.get(`${MTC}${path}`, {
-    timeout: config.httpTimeoutMs,
-    headers: { ...UA, ...extraHeaders },
-  });
-  return response;
+  try {
+    return await axios.get(`${MTC}${path}`, {
+      timeout: config.httpTimeoutMs,
+      headers: { ...UA, ...extraHeaders },
+    });
+  } catch (err) {
+    console.warn(`MTC ${path.split('?')[0]}: ${err.response ? `HTTP ${err.response.status}` : err.code || 'error de red'}`);
+    throw err;
+  }
 }
 
 // Pide un captcha nuevo al MTC y devuelve la cookie ASP.NET + la imagen en base64
@@ -111,6 +115,7 @@ async function fetchCaptchaSession() {
   const cookie = setCookie.map((c) => String(c)).find((c) => c.startsWith('ASP.NET_SessionId='));
   const sessionCookie = cookie && cookie.split(';')[0].split('=')[1];
   if (!data || data.orStatus !== true || !data.orResult || !sessionCookie) {
+    console.warn(`MTC /CITV/refrescarCaptcha: respuesta inesperada (orStatus=${data && data.orStatus}, cookie=${Boolean(sessionCookie)})`);
     const error = new Error('MTC captcha: respuesta inesperada');
     error.statusCode = 502;
     throw error;
