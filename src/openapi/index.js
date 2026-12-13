@@ -26,6 +26,7 @@ const pathModules = [
   require('./paths/peru-senamhi'),
   require('./paths/peru-mtc'),
   require('./paths/sunat'),
+  require('./paths/ocr'),
   require('./paths/trucky'),
 ];
 
@@ -49,6 +50,7 @@ const TAGS = [
   { name: 'Peru – SENAMHI', 'x-slug': 'peru-senamhi', 'x-displayName': L('Peru – SENAMHI', 'Perú – SENAMHI'), description: L('Weather warnings and forecasts from SENAMHI.', 'Avisos meteorológicos y pronósticos del SENAMHI.') },
   { name: 'Peru – MTC', 'x-slug': 'peru-mtc', 'x-displayName': L('Peru – MTC', 'Perú – MTC'), description: L('Vehicle inspection (CITV) certificates and authorized inspection centers from the Ministerio de Transportes y Comunicaciones (MTC).', 'Certificados de inspección técnica vehicular (CITV) y centros de inspección autorizados del Ministerio de Transportes y Comunicaciones (MTC).') },
   { name: 'SUNAT', 'x-slug': 'sunat', 'x-displayName': L('SUNAT', 'SUNAT'), description: L('RUC (taxpayer registry) lookups against the SUNAT registry.', 'Consultas de RUC (registro de contribuyentes) contra el padrón de SUNAT.') },
+  { name: 'OCR', 'x-slug': 'ocr', 'x-displayName': L('OCR', 'OCR'), description: L('Text recognition (OCR) over images, including captchas.', 'Reconocimiento de texto (OCR) sobre imágenes, incluidos captchas.') },
   { name: 'PeruServer Trucky', 'x-slug': 'peruserver-trucky', 'x-displayName': L('PeruServer Trucky', 'PeruServer Trucky'), description: L('Trucky job tracking for the PeruServer ETS2 community.', 'Seguimiento de trabajos de Trucky para la comunidad PeruServer de ETS2.') },
 ];
 

@@ -8,6 +8,7 @@ const RateLimit = require('../../../../utils/rate-limit');
 const config = require('../../../../config');
 const { statusCodeHandler } = require('../../../../utils/status-code-handler');
 const { responseHandler } = require('../../../../utils/utils');
+const ocr = require('../../../../utils/ocr');
 const ubigeo = require('../../../../data/ubigeo.json');
 
 const MTC = 'https://rec.mtc.gob.pe';
@@ -22,6 +23,7 @@ for (const d of ubigeo.departamentos) {
 const sessionStore = new Cache('mtc-citv-sessions', 0, 300);
 const centrosCache = new Cache('mtc-citv-centros', 0, 60 * 60 * 24);
 const ubigeoCache = new Cache('mtc-ubigeo', 0, 60 * 60 * 24);
+const citvCache = new Cache('mtc-citv-results', 0, 60 * 60 * 12);
 
 const captchaLimit = RateLimit(15, 30, 'v2-peru-mtc-citv-captcha');
 const queryLimit = RateLimit(15, 30, 'v2-peru-mtc-citv-query');
@@ -31,9 +33,56 @@ const SESSION_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 const CAPTCHA_RE = /^[A-Za-z0-9]{4,6}$/;
 const PLACA_RE = /^[A-Z0-9]{5,8}$/;
 const CERTIFICADO_RE = /^[A-Z0-9-]{5,40}$/;
+const CAPTCHA_DIGITS_RE = /^\d{6}$/;
+const LOCAL_ATTEMPTS = 5;
+const AI_ATTEMPTS = 3;
+const MAX_AUTO_QUERIES = 4;
+const MTC_QUERY_BUDGET = 20;
+const QUERY_WINDOW_MS = 60 * 1000;
+const BLOCK_MS = 10 * 60 * 1000;
 
 const norm = (s) => String(s ?? '').trim().toLowerCase()
   .normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+// Cloudflare (error 1015) banea la IP por ráfagas contra JrCITVConsultarFiltro:
+// pausa global tras un bloqueo + presupuesto compartido de consultas por minuto
+let blockedUntil = 0;
+const queryWindow = [];
+const citvCacheKeys = new Set();
+
+const citvCacheKey = (filtro, placa, certificado) => `${filtro}:${filtro === '1' ? placa : certificado}`;
+
+function isRateBlock(err) {
+  const status = err && err.response && err.response.status;
+  if (status === 429) return true;
+  if (status === 403) {
+    const data = err.response.data;
+    const body = typeof data === 'string' ? data : JSON.stringify(data ?? '');
+    return body.includes('1015');
+  }
+  return false;
+}
+
+function sendBlocked(res, retryAfterSeconds) {
+  const wait = Number.isFinite(retryAfterSeconds)
+    ? retryAfterSeconds
+    : Math.max(1, Math.ceil((blockedUntil - Date.now()) / 1000));
+  res.set('Retry-After', String(Math.max(1, wait)));
+  return statusCodeHandler({ statusCode: 19004 }, res);
+}
+
+function takeQueryToken() {
+  const now = Date.now();
+  while (queryWindow.length && now - queryWindow[0] >= QUERY_WINDOW_MS) queryWindow.shift();
+  if (queryWindow.length >= MTC_QUERY_BUDGET) return false;
+  queryWindow.push(now);
+  return true;
+}
+
+function queryRetryAfterSeconds() {
+  if (!queryWindow.length) return Math.ceil(QUERY_WINDOW_MS / 1000);
+  return Math.max(1, Math.ceil((QUERY_WINDOW_MS - (Date.now() - queryWindow[0])) / 1000));
+}
 
 async function mtcGet(path, extraHeaders = {}) {
   const response = await axios.get(`${MTC}${path}`, {
@@ -43,28 +92,49 @@ async function mtcGet(path, extraHeaders = {}) {
   return response;
 }
 
+// Pide un captcha nuevo al MTC y devuelve la cookie ASP.NET + la imagen en base64
+async function fetchCaptchaSession() {
+  let response;
+  try {
+    response = await mtcGet('/CITV/refrescarCaptcha');
+  } catch (err) {
+    if (isRateBlock(err)) {
+      blockedUntil = Date.now() + BLOCK_MS;
+      const e = new Error('MTC: rate limit');
+      e.blocked = true;
+      throw e;
+    }
+    throw err;
+  }
+  const data = response.data;
+  const setCookie = response.headers['set-cookie'] || [];
+  const cookie = setCookie.map((c) => String(c)).find((c) => c.startsWith('ASP.NET_SessionId='));
+  const sessionCookie = cookie && cookie.split(';')[0].split('=')[1];
+  if (!data || data.orStatus !== true || !data.orResult || !sessionCookie) {
+    const error = new Error('MTC captcha: respuesta inesperada');
+    error.statusCode = 502;
+    throw error;
+  }
+  return { cookie: sessionCookie, imageBase64: data.orResult };
+}
+
 /**
  * GET /v2/peru/mtc/citv/captcha
  * Paso 1: emite una sesión de consulta CITV y la imagen captcha para mostrar al usuario final.
  */
 router.get('/citv/captcha', captchaLimit, async (req, res) => {
+  if (Date.now() < blockedUntil) return sendBlocked(res);
   try {
-    const response = await mtcGet('/CITV/refrescarCaptcha');
-    const data = response.data;
-    const setCookie = response.headers['set-cookie'] || [];
-    const cookie = setCookie.map((c) => String(c)).find((c) => c.startsWith('ASP.NET_SessionId='));
-    const sessionCookie = cookie && cookie.split(';')[0].split('=')[1];
-    if (!data || data.orStatus !== true || !data.orResult || !sessionCookie) {
-      return statusCodeHandler({ statusCode: 502 }, res);
-    }
+    const { cookie, imageBase64 } = await fetchCaptchaSession();
     const sessionId = crypto.randomUUID();
-    await sessionStore.set(sessionId, sessionCookie);
+    await sessionStore.set(sessionId, cookie);
     return responseHandler(req.headers.accept, res, {
       sessionId,
-      image: `data:image/jpeg;base64,${data.orResult}`,
+      image: `data:image/jpeg;base64,${imageBase64}`,
       expiresIn: 300,
     }, 'captcha');
-  } catch {
+  } catch (err) {
+    if (err && err.blocked) return sendBlocked(res);
     return statusCodeHandler({ statusCode: 502 }, res);
   }
 });
@@ -110,45 +180,64 @@ function mapCertificate(r) {
   return out;
 }
 
-async function citvQuery(filtro, placa, certificado, sessionId, captcha, req, res) {
-  if (!SESSION_RE.test(sessionId ?? '') || !CAPTCHA_RE.test(captcha ?? '')) {
-    return statusCodeHandler({ statusCode: 400 }, res);
-  }
-  const sessionCookie = await sessionStore.get(sessionId);
-  if (!sessionCookie) {
-    return statusCodeHandler({ statusCode: 19001 }, res);
-  }
-  // Las sesiones son de un solo uso: MTC regenera el captcha tras cada consulta
-  await sessionStore.delete(sessionId);
-
+// Ejecuta la consulta CITV contra el MTC -> { rows } | { error: <statusCode> | 'blocked' }
+// Solo cachea resultados reales (filas o "no encontrado"), nunca errores.
+async function runCitvQuery(filtro, placa, certificado, cookie, captcha) {
   let data;
   try {
     const params = encodeURIComponent(`${filtro}|${placa}|${certificado}|${captcha}`);
     const response = await mtcGet(`/CITV/JrCITVConsultarFiltro?pArrParametros=${params}`, {
-      Cookie: `ASP.NET_SessionId=${sessionCookie}`,
+      Cookie: `ASP.NET_SessionId=${cookie}`,
     });
     data = response.data;
-  } catch {
-    return statusCodeHandler({ statusCode: 502 }, res);
+  } catch (err) {
+    if (isRateBlock(err)) {
+      blockedUntil = Date.now() + BLOCK_MS;
+      return { error: 'blocked' };
+    }
+    return { error: 502 };
   }
 
   if (!data || data.orStatus !== true) {
     if (data && String(data.orCodigo) === '-1') {
-      return statusCodeHandler({ statusCode: 19002 }, res);
+      return { error: 19002 };
     }
-    return statusCodeHandler({ statusCode: 502 }, res);
+    return { error: 502 };
   }
 
   let rows;
   try {
     rows = JSON.parse(data.orResult[0]);
   } catch {
-    return statusCodeHandler({ statusCode: 502 }, res);
+    return { error: 502 };
   }
   if (!Array.isArray(rows) || rows.length === 0) {
-    return statusCodeHandler({ statusCode: 404 }, res);
+    if (Array.isArray(rows)) {
+      const key = citvCacheKey(filtro, placa, certificado);
+      await citvCache.set(key, [], 3600);
+      citvCacheKeys.add(key);
+    }
+    return { error: 404 };
   }
+  const key = citvCacheKey(filtro, placa, certificado);
+  await citvCache.set(key, rows);
+  citvCacheKeys.add(key);
+  return { rows };
+}
 
+// Respuesta desde el caché CITV (filas -> 200, [] -> 404); true si se respondió
+async function sendCitvCached(req, res, filtro, placa, certificado) {
+  const cached = await citvCache.get(citvCacheKey(filtro, placa, certificado));
+  if (cached === null) return false;
+  if (!Array.isArray(cached) || cached.length === 0) {
+    statusCodeHandler({ statusCode: 404 }, res);
+    return true;
+  }
+  sendCitvResult(req, res, filtro, placa, certificado, cached);
+  return true;
+}
+
+function sendCitvResult(req, res, filtro, placa, certificado, rows) {
   const type = filtro === '1' ? 'placa' : 'certificado';
   return responseHandler(req.headers.accept, res, {
     query: { type, value: filtro === '1' ? placa : certificado },
@@ -156,24 +245,129 @@ async function citvQuery(filtro, placa, certificado, sessionId, captcha, req, re
   }, 'citv');
 }
 
+async function citvQuery(filtro, placa, certificado, sessionId, captcha, req, res) {
+  if (!SESSION_RE.test(sessionId ?? '') || !CAPTCHA_RE.test(captcha ?? '')) {
+    return statusCodeHandler({ statusCode: 400 }, res);
+  }
+  if (await sendCitvCached(req, res, filtro, placa, certificado)) return;
+  if (Date.now() < blockedUntil) return sendBlocked(res);
+  const sessionCookie = await sessionStore.get(sessionId);
+  if (!sessionCookie) {
+    return statusCodeHandler({ statusCode: 19001 }, res);
+  }
+  if (!takeQueryToken()) return sendBlocked(res, queryRetryAfterSeconds());
+  // Las sesiones son de un solo uso: MTC regenera el captcha tras cada consulta
+  await sessionStore.delete(sessionId);
+
+  const result = await runCitvQuery(filtro, placa, certificado, sessionCookie, captcha);
+  if (result.error === 'blocked') return sendBlocked(res);
+  if (result.error) return statusCodeHandler({ statusCode: result.error }, res);
+  return sendCitvResult(req, res, filtro, placa, certificado, result.rows);
+}
+
+// Resuelve el captcha automáticamente: primero OCR local gratuito (hasta
+// LOCAL_ATTEMPTS captchas) y luego, si está configurado, OCR de IA (hasta
+// AI_ATTEMPTS). Cada intento pide un captcha nuevo al MTC.
+async function citvQueryAuto(filtro, placa, certificado, req, res) {
+  if (await sendCitvCached(req, res, filtro, placa, certificado)) return;
+  if (Date.now() < blockedUntil) return sendBlocked(res);
+
+  // queriesUsed cuenta solo las consultas reales al MTC (todas las fases)
+  let queriesUsed = 0;
+  const runQuery = async (cookie, captcha) => {
+    if (!takeQueryToken()) return sendBlocked(res, queryRetryAfterSeconds());
+    queriesUsed++;
+    const result = await runCitvQuery(filtro, placa, certificado, cookie, captcha);
+    if (result.error === 19002) return 'retry'; // captcha mal leído: captcha nuevo
+    if (result.error === 'blocked') return sendBlocked(res);
+    if (result.error) return statusCodeHandler({ statusCode: result.error }, res);
+    return sendCitvResult(req, res, filtro, placa, certificado, result.rows);
+  };
+
+  // Fase 1: motor local (dígitos). Resultados que no son 6 dígitos o errores del
+  // OCR no se consultan al MTC: simplemente cuentan como intento fallido.
+  for (let attempt = 0; attempt < LOCAL_ATTEMPTS && queriesUsed < MAX_AUTO_QUERIES; attempt++) {
+    let session;
+    try {
+      session = await fetchCaptchaSession();
+    } catch (err) {
+      if (err && err.blocked) return sendBlocked(res);
+      return statusCodeHandler({ statusCode: 502 }, res);
+    }
+    let captcha;
+    try {
+      const recognized = await ocr.recognizeLocal(`data:image/jpeg;base64,${session.imageBase64}`, {
+        mode: 'digits',
+        validate: CAPTCHA_DIGITS_RE,
+      });
+      captcha = recognized.text;
+    } catch {
+      continue;
+    }
+    if (!CAPTCHA_DIGITS_RE.test(captcha)) continue;
+    const out = await runQuery(session.cookie, captcha);
+    if (out === 'retry') continue;
+    return out;
+  }
+
+  // Fase 2: motor de IA (alfanumérico), solo si el servidor lo tiene configurado
+  if (ocr.isOcrConfigured()) {
+    for (let attempt = 0; attempt < AI_ATTEMPTS && queriesUsed < MAX_AUTO_QUERIES; attempt++) {
+      let session;
+      try {
+        session = await fetchCaptchaSession();
+      } catch (err) {
+        if (err && err.blocked) return sendBlocked(res);
+        return statusCodeHandler({ statusCode: 502 }, res);
+      }
+      let captcha;
+      try {
+        const recognized = await ocr.recognizeAi(`data:image/jpeg;base64,${session.imageBase64}`, { mode: 'alphanumeric' });
+        captcha = recognized.text;
+      } catch {
+        continue; // fallo del OCR de IA: cuenta como intento y sigue
+      }
+      if (!CAPTCHA_RE.test(captcha)) continue;
+      const out = await runQuery(session.cookie, captcha);
+      if (out === 'retry') continue;
+      return out;
+    }
+  }
+
+  return statusCodeHandler({ statusCode: 19003 }, res);
+}
+
+function citvHandler(filtro, placa, certificado, req, res) {
+  const { session, captcha } = req.query;
+  if (session !== undefined && captcha !== undefined) {
+    return citvQuery(filtro, placa, certificado, session, captcha, req, res);
+  }
+  if (session === undefined && captcha === undefined) {
+    return citvQueryAuto(filtro, placa, certificado, req, res);
+  }
+  return statusCodeHandler({ statusCode: 400 }, res);
+}
+
 /**
  * GET /v2/peru/mtc/citv/placa/:placa?session=&captcha=
  * Paso 2 (placa): consulta CITV por placa con la respuesta captcha del usuario.
+ * Sin session/captcha resuelve el captcha automáticamente (OCR local; OCR de IA si está configurado).
  */
 router.get('/citv/placa/:placa', queryLimit, async (req, res) => {
   const placa = String(req.params.placa ?? '').toUpperCase().replace(/[-\s]/g, '');
   if (!PLACA_RE.test(placa)) return statusCodeHandler({ statusCode: 400 }, res);
-  return citvQuery('1', placa, '', req.query.session, req.query.captcha, req, res);
+  return citvHandler('1', placa, '', req, res);
 });
 
 /**
  * GET /v2/peru/mtc/citv/certificado/:numero?session=&captcha=
  * Paso 2 (certificado): consulta CITV por número de certificado.
+ * Sin session/captcha resuelve el captcha automáticamente (OCR local; OCR de IA si está configurado).
  */
 router.get('/citv/certificado/:numero', queryLimit, async (req, res) => {
   const numero = String(req.params.numero ?? '').toUpperCase().replace(/\s/g, '');
   if (!CERTIFICADO_RE.test(numero)) return statusCodeHandler({ statusCode: 400 }, res);
-  return citvQuery('2', '', numero, req.query.session, req.query.captcha, req, res);
+  return citvHandler('2', '', numero, req, res);
 });
 
 async function mtcList(path) {
@@ -321,5 +515,16 @@ router.get('/citv/centros', centrosLimit, async (req, res) => {
     return statusCodeHandler({ statusCode: error.statusCode || 502 }, res);
   }
 });
+
+// Solo para tests: reinicia el breaker, el presupuesto de consultas y el caché CITV
+router._test = {
+  resetMtcGuards: async () => {
+    blockedUntil = 0;
+    queryWindow.length = 0;
+    for (const key of citvCacheKeys) await citvCache.delete(key);
+    citvCacheKeys.clear();
+  },
+  takeQueryToken,
+};
 
 module.exports = router;

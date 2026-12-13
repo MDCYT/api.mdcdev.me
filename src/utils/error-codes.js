@@ -176,6 +176,14 @@ const MtcCitvErrorCodes = {
     19002: {
         message: "Invalid captcha",
         code: 400
+    },
+    19003: {
+        message: "Captcha could not be solved automatically",
+        code: 502
+    },
+    19004: {
+        message: "MTC service temporarily rate-limited, retry later",
+        code: 503
     }
 }
 

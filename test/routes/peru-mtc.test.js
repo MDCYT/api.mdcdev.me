@@ -1,10 +1,16 @@
-const { test } = require('node:test');
+const { test, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 const nock = require('nock');
 const request = require('supertest');
 const { createApp } = require('../helpers/setup');
+const ocr = require('../../src/utils/ocr');
+const mtcRouter = require('../../src/routes/v2/peru/mtc');
 
 const app = createApp();
+
+beforeEach(async () => {
+    await mtcRouter._test.resetMtcGuards();
+});
 
 const MTC = 'https://rec.mtc.gob.pe';
 const SESSION_COOKIE = 'mtc-session-abc123';
@@ -228,4 +234,210 @@ test('mtc/citv/centros: filtros inválidos -> 400', async () => {
 
     res = await request(app).get('/v2/peru/mtc/citv/centros?distrito=Miraflores');
     assert.equal(res.status, 400);
+});
+
+test('mtc/citv auto: OCR local resuelve al primer intento y nunca llama a la IA', async (t) => {
+    t.mock.method(ocr, 'isOcrConfigured', () => true);
+    t.mock.method(ocr, 'recognizeLocal', async () => ({ text: '123456', engine: 'local', model: 'tesseract.js' }));
+    t.mock.method(ocr, 'recognizeAi', async () => ({ text: 'XXXXXX', engine: 'ai', model: 'm' }));
+
+    mockCaptcha();
+    let seenCookie = null;
+    nock(MTC).get(/\/CITV\/JrCITVConsultarFiltro\?pArrParametros=/)
+        .reply(function () {
+            seenCookie = this.req.headers.cookie;
+            return [200, { orStatus: true, orResult: [JSON.stringify([CERT_ROW])] }];
+        });
+
+    const res = await request(app).get('/v2/peru/mtc/citv/placa/ABC123');
+    assert.equal(res.status, 200);
+    assert.equal(seenCookie, `ASP.NET_SessionId=${SESSION_COOKIE}`);
+    assert.deepEqual(res.body.query, { type: 'placa', value: 'ABC123' });
+    assert.equal(res.body.certificates.length, 1);
+
+    const call = ocr.recognizeLocal.mock.calls[0];
+    assert.match(call.arguments[0], /^data:image\/jpeg;base64,/);
+    assert.equal(call.arguments[1].mode, 'digits');
+    assert.equal(ocr.recognizeAi.mock.calls.length, 0);
+});
+
+test('mtc/citv auto: tope de 4 consultas reales (19002) -> 19003 sin llamar a la IA', async (t) => {
+    t.mock.method(ocr, 'isOcrConfigured', () => true);
+    t.mock.method(ocr, 'recognizeLocal', async () => ({ text: '000000', engine: 'local', model: 'tesseract.js' }));
+    t.mock.method(ocr, 'recognizeAi', async () => ({ text: 'AB12CD', engine: 'ai', model: 'm' }));
+
+    for (let i = 0; i < 4; i++) {
+        mockCaptcha();
+        nock(MTC).get(/\/CITV\/JrCITVConsultarFiltro\?pArrParametros=/)
+            .reply(200, { orStatus: false, orResult: null, orCodigo: '-1' });
+    }
+
+    const res = await request(app).get('/v2/peru/mtc/citv/placa/ABC123');
+    assert.equal(res.status, 502);
+    assert.equal(res.body.code, 19003);
+    assert.equal(ocr.recognizeLocal.mock.calls.length, 4);
+    assert.equal(ocr.recognizeAi.mock.calls.length, 0);
+});
+
+test('mtc/citv auto: resultado local que no son 6 dígitos no consulta al MTC', async (t) => {
+    t.mock.method(ocr, 'isOcrConfigured', () => false);
+    t.mock.method(ocr, 'recognizeLocal', async () => ({ text: '12345', engine: 'local', model: 'tesseract.js' }));
+
+    // Solo se interceptan los captcha: cualquier consulta a JrCITVConsultarFiltro
+    // sería un request no mockeado y el handler respondería 502 en vez de 19003.
+    for (let i = 0; i < 5; i++) mockCaptcha();
+
+    const res = await request(app).get('/v2/peru/mtc/citv/placa/ABC123');
+    assert.equal(res.status, 502);
+    assert.equal(res.body.code, 19003);
+    assert.equal(ocr.recognizeLocal.mock.calls.length, 5);
+});
+
+test('mtc/citv auto: OCR local falla 5 veces y sin IA -> 502 código 19003', async (t) => {
+    t.mock.method(ocr, 'isOcrConfigured', () => false);
+    t.mock.method(ocr, 'recognizeLocal', async () => {
+        const e = new Error('local down');
+        e.statusCode = 502;
+        throw e;
+    });
+    for (let i = 0; i < 5; i++) mockCaptcha();
+
+    const res = await request(app).get('/v2/peru/mtc/citv/placa/ABC123');
+    assert.equal(res.status, 502);
+    assert.equal(res.body.code, 19003);
+    assert.equal(ocr.recognizeLocal.mock.calls.length, 5);
+});
+
+test('mtc/citv auto: fallos de OCR en ambas fases -> 502 código 19003', async (t) => {
+    t.mock.method(ocr, 'isOcrConfigured', () => true);
+    t.mock.method(ocr, 'recognizeLocal', async () => ({ text: '12345', engine: 'local', model: 'tesseract.js' }));
+    t.mock.method(ocr, 'recognizeAi', async () => ({ text: 'ZZ', engine: 'ai', model: 'm' }));
+
+    for (let i = 0; i < 5 + 3; i++) mockCaptcha();
+
+    const res = await request(app).get('/v2/peru/mtc/citv/placa/ABC123');
+    assert.equal(res.status, 502);
+    assert.equal(res.body.code, 19003);
+    assert.equal(ocr.recognizeLocal.mock.calls.length, 5);
+    assert.equal(ocr.recognizeAi.mock.calls.length, 3);
+});
+
+test('mtc/citv auto: con un solo param -> 400', async () => {
+    let res = await request(app).get('/v2/peru/mtc/citv/placa/ABC123?captcha=AB12CD');
+    assert.equal(res.status, 400);
+
+    res = await request(app).get('/v2/peru/mtc/citv/placa/ABC123?session=11111111-1111-4111-8111-111111111111');
+    assert.equal(res.status, 400);
+});
+
+test('mtc/citv caché: resultado cacheado se sirve sin llamar al MTC (auto)', async (t) => {
+    t.mock.method(ocr, 'isOcrConfigured', () => false);
+    t.mock.method(ocr, 'recognizeLocal', async () => ({ text: '123456', engine: 'local', model: 'tesseract.js' }));
+    mockCaptcha();
+    nock(MTC).get(/\/CITV\/JrCITVConsultarFiltro\?pArrParametros=/)
+        .reply(200, { orStatus: true, orResult: [JSON.stringify([CERT_ROW])] });
+
+    const first = await request(app).get('/v2/peru/mtc/citv/placa/ZZZ999');
+    assert.equal(first.status, 200);
+
+    // Sin nocks: cualquier llamada al MTC fallaría -> el 200 sale del caché
+    const second = await request(app).get('/v2/peru/mtc/citv/placa/ZZZ999');
+    assert.equal(second.status, 200);
+    assert.equal(second.body.certificates.length, 1);
+    assert.equal(ocr.recognizeLocal.mock.calls.length, 1);
+});
+
+test('mtc/citv caché: resultado cacheado no consume la sesión (manual)', async () => {
+    mockCaptcha();
+    const sessionId = await getSession();
+    nock(MTC).get(/\/CITV\/JrCITVConsultarFiltro\?pArrParametros=/)
+        .reply(200, { orStatus: true, orResult: [JSON.stringify([CERT_ROW])] });
+
+    const first = await request(app).get(`/v2/peru/mtc/citv/placa/YYY888?session=${sessionId}&captcha=AB12CD`);
+    assert.equal(first.status, 200);
+
+    mockCaptcha();
+    const sessionId2 = await getSession();
+    // Hit de caché: no hay nock de consulta; el 200 viene del caché
+    const second = await request(app).get(`/v2/peru/mtc/citv/placa/YYY888?session=${sessionId2}&captcha=AB12CD`);
+    assert.equal(second.status, 200);
+    assert.equal(second.body.certificates.length, 1);
+
+    // La sesión sigue viva: reutilizarla en otra placa sí llega al MTC
+    nock(MTC).get(/\/CITV\/JrCITVConsultarFiltro\?pArrParametros=/)
+        .reply(200, { orStatus: true, orResult: [JSON.stringify([CERT_ROW])] });
+    const third = await request(app).get(`/v2/peru/mtc/citv/placa/WWW666?session=${sessionId2}&captcha=AB12CD`);
+    assert.equal(third.status, 200);
+});
+
+test('mtc/citv caché: 404 cacheado se sirve sin llamar al MTC', async () => {
+    mockCaptcha();
+    const sessionId = await getSession();
+    nock(MTC).get(/\/CITV\/JrCITVConsultarFiltro\?pArrParametros=/)
+        .reply(200, { orStatus: true, orResult: [JSON.stringify([])] });
+
+    const first = await request(app).get(`/v2/peru/mtc/citv/placa/XXX777?session=${sessionId}&captcha=AB12CD`);
+    assert.equal(first.status, 404);
+
+    const second = await request(app).get('/v2/peru/mtc/citv/placa/XXX777');
+    assert.equal(second.status, 404);
+});
+
+test('mtc/citv: 429 del MTC -> 503 código 19004 con Retry-After y fail-fast', async () => {
+    mockCaptcha();
+    const sessionId = await getSession();
+    nock(MTC).get(/\/CITV\/JrCITVConsultarFiltro\?pArrParametros=/)
+        .reply(429, 'error code: 1015');
+
+    const res = await request(app).get(`/v2/peru/mtc/citv/placa/BAN111?session=${sessionId}&captcha=AB12CD`);
+    assert.equal(res.status, 503);
+    assert.equal(res.body.code, 19004);
+    assert.match(res.headers['retry-after'] ?? '', /^\d+$/);
+
+    // Bloqueado: ni el captcha ni la consulta vuelven a tocar el MTC (sin nocks)
+    const captcha = await request(app).get('/v2/peru/mtc/citv/captcha');
+    assert.equal(captcha.status, 503);
+    assert.equal(captcha.body.code, 19004);
+
+    const query = await request(app).get('/v2/peru/mtc/citv/placa/BAN222');
+    assert.equal(query.status, 503);
+    assert.equal(query.body.code, 19004);
+});
+
+test('mtc/citv: 403 con error 1015 del MTC -> 503 código 19004', async () => {
+    mockCaptcha();
+    const sessionId = await getSession();
+    nock(MTC).get(/\/CITV\/JrCITVConsultarFiltro\?pArrParametros=/)
+        .reply(403, '<html>error code: 1015</html>');
+
+    const res = await request(app).get(`/v2/peru/mtc/citv/placa/BAN333?session=${sessionId}&captcha=AB12CD`);
+    assert.equal(res.status, 503);
+    assert.equal(res.body.code, 19004);
+    assert.match(res.headers['retry-after'] ?? '', /^\d+$/);
+});
+
+test('mtc/citv: presupuesto global de consultas agotado -> 503 código 19004', async () => {
+    for (let i = 0; i < 20; i++) assert.equal(mtcRouter._test.takeQueryToken(), true);
+    assert.equal(mtcRouter._test.takeQueryToken(), false);
+
+    mockCaptcha();
+    const sessionId = await getSession();
+    const res = await request(app).get(`/v2/peru/mtc/citv/placa/BUD111?session=${sessionId}&captcha=AB12CD`);
+    assert.equal(res.status, 503);
+    assert.equal(res.body.code, 19004);
+    const wait = parseInt(res.headers['retry-after'] ?? '0', 10);
+    assert.ok(wait >= 1 && wait <= 60);
+});
+
+test('mtc/citv auto: 429 a mitad del bucle -> 503 código 19004 inmediato', async (t) => {
+    t.mock.method(ocr, 'isOcrConfigured', () => false);
+    t.mock.method(ocr, 'recognizeLocal', async () => ({ text: '123456', engine: 'local', model: 'tesseract.js' }));
+    mockCaptcha();
+    nock(MTC).get(/\/CITV\/JrCITVConsultarFiltro\?pArrParametros=/)
+        .reply(429, 'error code: 1015');
+
+    const res = await request(app).get('/v2/peru/mtc/citv/placa/BAN444');
+    assert.equal(res.status, 503);
+    assert.equal(res.body.code, 19004);
+    assert.equal(ocr.recognizeLocal.mock.calls.length, 1);
 });

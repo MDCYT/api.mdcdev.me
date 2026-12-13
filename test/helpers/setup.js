@@ -13,6 +13,7 @@ delete process.env.RAPIDAPI_PROXY_SECRET;
 for (const key of Object.keys(process.env)) {
     if (
         key.startsWith('DB_') ||
+        key.startsWith('CF_') ||
         key.startsWith('SUPABASE_') ||
         key.startsWith('NEXT_PUBLIC_SUPABASE_') ||
         key.startsWith('TWITTER_')

@@ -1,0 +1,7 @@
+{
+  "message": "API de OCR",
+  "description": "Reconocimiento de texto en imágenes (PNG, JPEG, GIF, WebP; máx. 1 MB).",
+  "endpoints": {
+    "POST /": "Transcribe el texto de una imagen. Body JSON: { image: \"data:image/png;base64,…\" o base64 crudo, mode?: \"text\" | \"digits\" | \"alphanumeric\" }"
+  }
+}

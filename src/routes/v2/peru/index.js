@@ -14,7 +14,7 @@ router.get('/', (req, res) => {
       '/feriados': 'Feriados nacionales del Perú (no incluye días no laborables ad-hoc)',
       '/ubigeo': 'Códigos de ubigeo INEI (departamentos, provincias, distritos)',
       '/senamhi': 'Avisos meteorológicos y pronóstico del SENAMHI',
-      '/mtc': 'Certificados CITV y centros de inspección del MTC (/citv/captcha, /citv/placa/:placa, /citv/certificado/:numero, /citv/centros)',
+      '/mtc': 'Certificados CITV y centros de inspección del MTC (/citv/captcha, /citv/placa/:placa, /citv/certificado/:numero, /citv/centros; el captcha se resuelve automáticamente si no pasas session/captcha)',
     },
   });
 });

@@ -29,6 +29,7 @@
     "@octokit/rest": "^20.1.2",
     "@sentry/node": "^10.78.0",
     "@sentry/profiling-node": "^10.78.0",
+    "@tesseract.js-data/eng": "^1.0.0",
     "axios": "^1.22.0",
     "cheerio": "^1.2.0",
     "cors": "^2.8.6",
@@ -43,7 +44,8 @@
     "morgan": "^1.12.1",
     "mysql2": "^3.26.1",
     "rate-limit-redis": "^6.0.2",
-    "redis": "^4.7.1"
+    "redis": "^4.7.1",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
