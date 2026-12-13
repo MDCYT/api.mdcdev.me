@@ -1,5 +1,6 @@
 const { Router } = require('express');
 const axios = require('axios');
+const { HttpsProxyAgent } = require('https-proxy-agent');
 const crypto = require('crypto');
 const router = Router();
 
@@ -84,11 +85,25 @@ function queryRetryAfterSeconds() {
   return Math.max(1, Math.ceil((QUERY_WINDOW_MS - (Date.now() - queryWindow[0])) / 1000));
 }
 
+// Salida fija opcional (MTC_PROXY) para hosts cuya IP el MTC rechaza con 403
+let proxyAgent = null;
+let proxyAgentUrl = '';
+function mtcProxyOptions() {
+  const url = (process.env.MTC_PROXY || '').trim();
+  if (!url) return {};
+  if (url !== proxyAgentUrl) {
+    proxyAgent = new HttpsProxyAgent(url);
+    proxyAgentUrl = url;
+  }
+  return { httpsAgent: proxyAgent, proxy: false };
+}
+
 async function mtcGet(path, extraHeaders = {}) {
   try {
     return await axios.get(`${MTC}${path}`, {
       timeout: config.httpTimeoutMs,
       headers: { ...UA, ...extraHeaders },
+      ...mtcProxyOptions(),
     });
   } catch (err) {
     console.warn(`MTC ${path.split('?')[0]}: ${err.response ? `HTTP ${err.response.status}` : err.code || 'error de red'}`);
