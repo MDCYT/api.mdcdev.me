@@ -34,8 +34,8 @@ module.exports = {
       operationId: 'getPeruMtcCitvCaptcha', tags: [TAG],
       summary: L('Start a CITV query (captcha image)', 'Iniciar una consulta CITV (imagen captcha)'),
       description: L(
-        `${SRC.en} Returns a captcha image (data URI JPEG) bound to a short-lived session. Show ` + '`image`' + ` to your end user, then send their answer to a query endpoint within 5 minutes. Sessions are single-use and expire automatically. ${FLOW.en}`,
-        `${SRC.es} Devuelve una imagen captcha (data URI JPEG) vinculada a una sesión de corta duración. Muestra ` + '`image`' + ` a tu usuario final y luego envía su respuesta a un endpoint de consulta dentro de 5 minutos. Las sesiones son de un solo uso y expiran automáticamente. ${FLOW.es}`,
+        `${SRC.en} Step 1 of a certificate query: returns a captcha image (data URI JPEG) and a ` + '`sessionId`' + `. Show ` + '`image`' + ` to your end user — they must read the code — then send their answer with the ` + '`sessionId`' + ` to \`/citv/placa/{placa}\` or \`/citv/certificado/{numero}\` within 5 minutes. Sessions are single-use: request a new captcha after every query, whether it succeeded or failed.`,
+        `${SRC.es} Paso 1 de una consulta de certificado: devuelve una imagen captcha (data URI JPEG) y un ` + '`sessionId`' + `. Muestra ` + '`image`' + ` a tu usuario final — debe leer el código — y envía su respuesta con el ` + '`sessionId`' + ` a \`/citv/placa/{placa}\` o \`/citv/certificado/{numero}\` dentro de 5 minutos. Las sesiones son de un solo uso: solicita un captcha nuevo después de cada consulta, haya funcionado o no.`,
       ),
       responses: {
         200: ok('`{ sessionId, image: "data:image/jpeg;base64,…", expiresIn: 300 }`', '`{ sessionId, image: "data:image/jpeg;base64,…", expiresIn: 300 }`'),
